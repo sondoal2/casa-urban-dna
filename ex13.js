@@ -69,7 +69,7 @@ window.Ex13=(()=>{
   busflow:{t:['خطوط الباص · التداخل والنبض','Bus lines · overlap + pulse'],type:'busflow',src:'Studio GIS layers: Bus_Routes_Colored, Bus_Street_Overlap (Casabus, OSM)',frame:true},
   reloc:{t:['الترحيل بعد هدم الصفيح (حالات موثقة)','Rehousing after slum clearance (documented cases)'],type:'reloc',src:'Le Matin 2007; Toutain 2016 (Springer); Jeune Afrique 2008; "Losing or Gaining Home?" (2020) · positions OSM',frame:false},
   renewal:{t:['التجديد الحضري · مواقع ومشاريع','Urban renewal · sites and projects'],type:'renewal',src:'Studio GIS packages per arrondissement (Boundary + Renewal sites / Intervention zones, File GDB) · arrondissements OSM admin_level 10 · prep/renewal_layer.py',frame:false},
-  plans:{t:['تصاميم التهيئة الرسمية · الوكالة الحضرية','Official land-use plans · Agence urbaine'],type:'plans',src:'Agence urbaine de Casablanca, plans d’aménagement published on carto.auc.ma (DOCUMENTS_URBANISME), copied 20.11.2026 · georeferenced (EPSG:26191) and tiled z12–16 · 16 of 32 plans; the others returned blank or need a login',frame:false},
+  plans:{t:['تصاميم التهيئة الرسمية · الوكالة الحضرية','Official land-use plans · Agence urbaine'],type:'plans',src:'Agence urbaine de Casablanca, plans d’aménagement published on carto.auc.ma (DOCUMENTS_URBANISME), copied 20.11.2026 · georeferenced (EPSG:26191) and tiled z12–16 · 30 of 32 plans; Mohammedia and an older Sidi Moumen sheet are missing',frame:false},
   markets:{t:['الأسواق المعروفة (رسمية وغير رسمية)','Known markets (formal and informal)'],type:'markets',src:'Overture places (market names) · OSM · Derb Ghallef: CESEM/Economia 2008, CGEM, Wikipedia — locations approximate, hence the halo',frame:true},
   parking:{t:['المواقف · وحصّتها من كل مركز','Car parks · and their share of each centre'],type:'parking',src:'Studio GIS packages parking.lpkx (OSM amenity=parking, 336 polygons) + Centers_And_Parking_Final.lpkx (parking area per centre)',frame:true},
   photos:{t:['صور الشارع · Mapillary (اضغط نقطة)','Street photos · Mapillary (click a dot)'],type:'photos',src:'Mapillary contributors, CC BY-SA 4.0 · shown in the Mapillary viewer, not copied',frame:true},
@@ -570,7 +570,7 @@ window.Ex13=(()=>{
   history:[{l:['histext'],t:['كيف امتدت المدينة: من النواة إلى الحلقات','How the city spread: from the core to rings']},
    {l:['histplan','histbuild'],t:['الخرائط الأصلية والمباني المؤرخة','The original plans and the dated buildings']},
    {l:['histmig'],t:['حركة السكن داخل المدينة','Moves within the city']},{concl:true}],
-  renewal:[{l:['plans','renewal'],t:['تصاميم التهيئة الرسمية فوق الخريطة: 16 تصميمًا من الوكالة الحضرية، والمواقع فوقها','The official plans on the map: 16 plans from the Agence urbaine, with the sites on top']},
+  renewal:[{l:['plans','renewal'],t:['تصاميم التهيئة الرسمية فوق الخريطة: 30 تصميمًا من الوكالة الحضرية، والمواقع فوقها','The official plans on the map: 30 plans from the Agence urbaine, with the sites on top']},
    {l:['renewal'],t:['11 موقعًا في 6 مقاطعات: ترميم، إخلاء، وتنمية كبيرة','11 sites in 6 arrondissements: restoration, clearance, large development']},
    {l:['renewal','reloc'],t:['حين يعني التجديد هدمًا: إلى أين رُحّل الناس','When renewal means demolition: where people were moved']},{concl:true}]};
  let mi=0;
