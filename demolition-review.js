@@ -56,7 +56,7 @@ window.DemoReview=(()=>{
   ready=true;cur=Math.min(cur,cells.length-1);msg='';showYear(0);goCell(cur)}
  // suggestions = the automatic outlines (SAM, zoom 19) whose centre lies in the cell; the reviewer says yes / no / redraw
  const skey=c=>c.b.map(v=>Math.round(v)).join(',');
- let learned=null;fetch('data/demolition_learned.json?v='+Date.now()).then(r=>r.ok?r.json():null).then(d=>{learned=d;if(windows.has('demoReview')){refresh('demoReview');render()}}).catch(()=>{});
+ let learned=null;fetch('data/demolition_learned.json?v='+(location.hostname==='localhost'?Date.now():Math.floor(Date.now()/36e5))).then(r=>r.ok?r.json():null).then(d=>{learned=d;if(windows.has('demoReview')){refresh('demoReview');render()}}).catch(()=>{});
  const inRing=(x,y,r)=>{let o=false;for(let i=0,j=r.length-1;i<r.length;j=i++){const [xi,yi]=r[i],[xj,yj]=r[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)o=!o}return o};
  const taken=k=>{const r=k.rings[0];let n=0,h=0;for(let i=0;i<r.length;i+=Math.max(1,r.length>>4)){n++;if(sites.some(st=>inRing(r[i][0],r[i][1],st.ring)))h++}const cx=(k.b[0]+k.b[2])/2,cy=(k.b[1]+k.b[3])/2;return sites.some(st=>inRing(cx,cy,st.ring))||h/n>0.5};
  function suggestions(){const c=cells[cur];if(!c)return[];if(learned?.candidates)return learned.candidates.filter(k=>k.cell===c.id&&!taken(k)).sort((a,b)=>(a.kind===b.kind?0:a.kind==='gone'?-1:1)||b.area-a.area);return(window.PreciseScan?.candidates||[]).filter(k=>{if(k.method!=='sam'||!k.rings?.length||k.area<150)return false;const x=(k.b[0]+k.b[2])/2,y=(k.b[1]+k.b[3])/2;return x>=c.b[0]&&x<c.b[2]&&y>=c.b[1]&&y<c.b[3]}).sort((a,b)=>b.area-a.area)}

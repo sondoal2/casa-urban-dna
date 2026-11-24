@@ -231,3 +231,22 @@ body.tlOpen #moment13{top:150px!important;bottom:auto!important;max-height:calc(
 html[lang=he] #chapterMenu{direction:rtl}
 html[lang=he] .navigator>button{text-align:right;font-weight:400}
 html[lang=he] .menuLabel{letter-spacing:0}
+
+/* v0.6 — landing of 24.11.2026: the whole city drawn from our data (assets/landing.jpg, prep/landing_map.py), full bleed and tilted,
+   main streets glowing, the 174 erased sites in yellow. Only the name and one line. */
+#welcome{display:block;padding:0;background:#001410;overflow:hidden;perspective:1400px;perspective-origin:50% 0}
+#welcome .montage{position:absolute;inset:-6% -18% auto -18%;height:128%;width:auto;max-width:none;transform:rotateX(34deg) rotateZ(-6deg) scale(1.08);transform-origin:50% 0;animation:landDrift 60s ease-in-out infinite alternate;pointer-events:none}
+#welcome .montage img{width:100%;height:100%;object-fit:cover;object-position:58% 40%;filter:none;opacity:1}
+@keyframes landDrift{to{transform:rotateX(34deg) rotateZ(-4deg) scale(1.14) translateX(-2%)}}
+#welcome:before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,#001410 0%,#001410cc 14%,#00141000 42%,#00141000 78%,#001410e6 100%)}
+#welcome .welcomeCol{position:absolute;z-index:2;left:6vw;right:auto;top:13vh;width:auto;max-width:min(80vw,900px);display:block;direction:ltr}
+#welcome[dir=rtl] .welcomeCol,#welcome[dir=rtl] .welcomeFoot{direction:rtl}
+#welcome .welcomeTitle{position:static;display:inline-block;writing-mode:horizontal-tb;transform:none;background:#001410;padding:.12em .35em;font:600 clamp(28px,4.2vw,64px)/1.1 'Readex Pro',Arial,sans-serif;letter-spacing:.14em;color:#eae9e7;white-space:nowrap}
+#welcome #montageCaption{display:table;margin:.9em 0 0;background:#001410d9;padding:.25em .55em;font:300 clamp(13px,1.25vw,19px)/1.6 'Readex Pro','Noto Kufi Arabic',Arial,sans-serif;color:#d6d6d2;text-align:start}
+#welcome .welcomeFoot{position:absolute;z-index:2;left:6vw;bottom:6vh;width:auto;display:flex;gap:2.2em;align-items:baseline;direction:ltr}
+#welcome .welcomeName{display:block;background:#001410;padding:.3em .6em;font:600 clamp(11px,.9vw,14px) 'Readex Pro','Noto Kufi Arabic',Arial,sans-serif;letter-spacing:.12em;color:#eae9e7}
+#welcome #welcomeSource{margin:0;font-size:clamp(10px,.8vw,13px);color:#808183;letter-spacing:.06em}
+#welcome #enterAtlas{position:absolute;z-index:2;right:6vw;left:auto;bottom:6vh;margin:0;padding:0 0 .35em;background:none;border:0;border-bottom:1px solid #FFC20E;color:#eae9e7;font-size:clamp(13px,1vw,16px)}
+#welcome #skipMontage{display:none}
+@media(max-width:700px){#welcome .montage{inset:-4% -60% auto -60%;height:120%}#welcome .welcomeCol{top:16vh;left:16px;max-width:calc(100vw - 32px)}#welcome .welcomeFoot{left:16px;bottom:64px;flex-direction:column;gap:.6em}#welcome #enterAtlas{right:16px;bottom:24px}}
+@media(prefers-reduced-motion:reduce){#welcome .montage{animation:none}}
