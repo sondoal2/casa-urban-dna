@@ -53,7 +53,7 @@ window.Atlas=(()=>{
  function skipIntro(){introToken++;$('#welcome').classList.add('gone');$('#welcome').setAttribute('aria-hidden','true')}
  async function welcome(){
   const cover=$('#welcome'),caption=$('#montageCaption'),source=$('#welcomeSource'),ar=Locale.language==='ar';
-  cover.classList.remove('gone','settled');cover.removeAttribute('aria-hidden');localize();
+  cover.style.transition='none';cover.style.transform='';cover.classList.remove('gone','settled');cover.removeAttribute('aria-hidden');requestAnimationFrame(()=>{cover.style.transition=''});localize();
   // One picture, no flicker (17.11.2026): the map drawn from the survey (prep/welcome_map.py), in the language of the booklet and the deck.
   // 174 = the sites with status 'gone' in data/demolition_v4.json. The five old frames (welcome-1 to -5.jpg) stay in assets/, unused.
   caption.dir=source.dir=ar?'rtl':'ltr';
@@ -63,9 +63,11 @@ window.Atlas=(()=>{
  }
  $('#enterAtlas').onclick=()=>{skipIntro();setMenu(false)};$('#skipMontage').onclick=()=>{skipIntro();setMenu(false)};
  // Natural scroll (27.11.2026): a wheel tick down, a swipe up or the down keys enter the atlas, like scrolling past a cover.
- {const w=$('#welcome');let ty=null;const go=()=>{if(w.classList.contains('gone'))return;skipIntro();setMenu(false)};
-  w.addEventListener('wheel',e=>{if(e.deltaY>6)go()},{passive:true});w.addEventListener('touchstart',e=>{ty=e.touches[0].clientY},{passive:true});
-  w.addEventListener('touchmove',e=>{if(ty!==null&&ty-e.touches[0].clientY>40){ty=null;go()}},{passive:true});
+ {const w=$('#welcome');let ty=null,acc=0,spring=null;const go=()=>{if(w.classList.contains('gone'))return;clearTimeout(spring);w.style.transition='';void w.offsetHeight;w.style.transform='translateY(-100%)';skipIntro();setMenu(false)};
+  // the cover slides up under the wheel or the finger; past a third of the screen it leaves on its own, released earlier it springs back
+  const drag=d=>{if(w.classList.contains('gone'))return;acc=Math.max(0,acc+d);if(acc>innerHeight*.33){acc=0;go();return}w.style.transition='none';w.style.transform='translateY('+(-acc)+'px)';clearTimeout(spring);spring=setTimeout(()=>{acc=0;w.style.transition='';w.style.transform=''},180)};
+  w.addEventListener('wheel',e=>drag(e.deltaY),{passive:true});w.addEventListener('touchstart',e=>{ty=e.touches[0].clientY},{passive:true});
+  w.addEventListener('touchmove',e=>{if(ty===null)return;const y=e.touches[0].clientY;drag(ty-y);ty=y},{passive:true});w.addEventListener('touchend',()=>{ty=null},{passive:true});
   document.addEventListener('keydown',e=>{if(['ArrowDown','PageDown',' '].includes(e.key)&&!w.classList.contains('gone')&&!e.target.closest('input,textarea,select'))go()})}
  localize();welcome();return A;
 })();
