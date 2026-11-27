@@ -250,3 +250,67 @@ html[lang=he] .menuLabel{letter-spacing:0}
 #welcome #skipMontage{display:none}
 @media(max-width:700px){#welcome .montage{inset:-4% -60% auto -60%;height:120%}#welcome .welcomeCol{top:16vh;left:16px;max-width:calc(100vw - 32px)}#welcome .welcomeFoot{left:16px;bottom:64px;flex-direction:column;gap:.6em}#welcome #enterAtlas{right:16px;bottom:24px}}
 @media(prefers-reduced-motion:reduce){#welcome .montage{animation:none}}
+/* v0.9 — 27.11.2026, the plan language (06 PROTOTYPES, plan 1:2000 v10): grey paper #202020, white lines by weight, blocks #505155,
+   one yellow #FFC20E = the page's argument, names as bare text, no boxes, no grain, nothing pulses.
+   Three voices: Barlow (the drawing), Georgia / Noto Naskh (the argument), IBM Plex Mono (the record). */
+:root{--paper:#202020;--ink:#F3F3ED;--accent:#FFC20E;--line:#6A6B6F;--muted:#A6A7AB;--sans:'Barlow','Noto Kufi Arabic',Arial,sans-serif;--serif:Georgia,'Noto Naskh Arabic',serif;--mono:'IBM Plex Mono',Consolas,monospace}
+body{background:#202020;color:#F3F3ED;font-family:var(--sans)}html[lang=ar] body{font-family:'Noto Kufi Arabic','Barlow',Tahoma,sans-serif}
+body::after{display:none}
+#welcome{background:#202020;color:#F3F3ED;font-family:var(--sans)}
+#welcome:before{background:linear-gradient(180deg,#202020 0%,#202020b3 10%,#20202000 36%,#20202000 80%,#202020e6 100%)}
+#welcome .welcomeTitle{background:transparent;padding:0;font:500 clamp(28px,4.2vw,64px)/1.1 'Barlow',Arial,sans-serif;letter-spacing:.16em;color:#F3F3ED}
+#welcome #montageCaption{background:transparent;padding:0;max-width:30em;font:400 clamp(15px,1.4vw,23px)/1.5 Georgia,'Noto Naskh Arabic',serif;color:#E8E8E6}
+#welcome .welcomeName{background:transparent;padding:0;font:500 clamp(11px,.85vw,13px)/1.3 'Barlow',Arial,sans-serif;letter-spacing:.14em;color:#F3F3ED}
+#welcome #welcomeSource{font:400 clamp(10px,.8vw,12px)/1.6 var(--mono);letter-spacing:0;color:#A6A7AB}
+#welcome #enterAtlas{font:500 clamp(13px,1vw,16px)/1 'Barlow',Arial,sans-serif;letter-spacing:.1em;color:#F3F3ED;border-bottom:1px solid #FFC20E}
+#welcome #enterAtlas:hover,#welcome #enterAtlas:focus-visible{color:#FFC20E;border-bottom-color:#FFC20E}
+.brand.lockup,body.dark .brand.lockup{background:transparent;padding:0;color:#F3F3ED}
+.brand.lockup .logo-ar{font:500 22px/1.6 'Noto Kufi Arabic',Tahoma,sans-serif;letter-spacing:0}
+.brand.lockup .logo-en{font:500 20px/1.05 'Barlow',Arial,sans-serif;letter-spacing:.06em}
+.brand.lockup .logo-dot{color:#FFC20E;font:300 19px 'Barlow',Arial,sans-serif}
+.brand.lockup .logo-sub{font:400 9px/1.8 var(--mono);letter-spacing:.12em;color:#A6A7AB}
+.headerActions>button,.navigator>button,body.dark #currentChapter,body.dark #language,body:not(.dark) #currentChapter,body:not(.dark) #language{background:transparent;color:#F3F3ED;font:500 14px/1.2 'Barlow',Arial,sans-serif;letter-spacing:.08em;padding:7px 0}
+.navigator>button span{font-family:'Barlow',Arial,sans-serif}.navigator.open>button{color:#FFC20E}
+.navigator #chapterMenu .menuHome>button,.navigator #chapterMenu .menuMorph>button,.navigator #chapterMenu .menuGrid button,.navigator #chapterMenu .menuBack,.navigator #chapterMenu .menuMorph>.menuLabel,.navigator #chapterMenu .menuEnd{background:transparent;color:#F3F3ED;font:500 14px/1.35 'Barlow',Arial,sans-serif;letter-spacing:.04em;padding:3px 0;text-shadow:0 0 6px #202020,0 0 2px #202020}
+.navigator #chapterMenu .menuGrid button{font-size:12px}.navigator #chapterMenu .menuMorph>.menuLabel,.navigator #chapterMenu .menuEnd{font:400 10px/1.6 var(--mono);color:#A6A7AB;letter-spacing:.08em}
+.navigator #chapterMenu .menuHome>button small,.navigator #chapterMenu .menuMorph>button small{font:400 10px var(--mono);color:#A6A7AB}
+.navigator #chapterMenu .menuHome>button:not(:disabled):hover,.navigator #chapterMenu .menuMorph>button:hover,.navigator #chapterMenu .menuGrid button:hover,#langMenu button:hover,#langMenu button[aria-current=true]{color:#FFC20E}
+.navigator #chapterMenu .menuHome>button:disabled{color:#8C8D91}
+.navigator #chapterMenu #mapTools button,#mapTools button{background:transparent;border:1px solid #6A6B6F;color:#F3F3ED;height:26px;width:30px;font:13px 'Barlow',Arial,sans-serif}#mapTools button.active,.navigator #chapterMenu #mapTools button.active{background:#FFC20E;color:#1A1A1A;border-color:#FFC20E}
+#chapterMenu .menuDemo small,#chapterMenu .menuDemo span{color:#F3F3ED}
+html[lang=ar] .navigator #chapterMenu .menuHome>button,html[lang=ar] .navigator #chapterMenu .menuMorph>button,html[lang=ar] .navigator #chapterMenu .menuGrid button,html[lang=he] .navigator #chapterMenu .menuHome>button,html[lang=he] .navigator #chapterMenu .menuMorph>button{font-family:'Noto Kufi Arabic',Tahoma,sans-serif;font-weight:500}
+#langMenu button{background:transparent;color:#F3F3ED;font:500 13px/1.6 'Barlow',Arial,sans-serif;text-shadow:0 0 6px #202020}
+#mapReadout,body.dark #mapReadout{background:transparent;color:#A6A7AB;font:400 10px/1.4 var(--mono);letter-spacing:.06em;padding:0}
+#activeMode,body:not(.dark) #activeMode{background:transparent;color:#A6A7AB;font:400 10px/1.4 var(--mono);letter-spacing:.06em;padding:0}
+.win,.win .winbar,.win .winbody,.win.minimized .winbar{background:#2C2C2C}.win{border:1px solid #6A6B6F;box-shadow:none}
+.wintitle{font:500 10px 'Barlow',Arial,sans-serif;letter-spacing:.12em;color:#F3F3ED}.wintitle small{font:400 9px var(--mono);color:#A6A7AB}
+.win p,.win label,.win button,.win input,.win select,.win textarea{font-family:var(--sans)}
+.win .lead{font:400 22px/1.3 Georgia,'Noto Naskh Arabic',serif;letter-spacing:0;color:#F3F3ED}
+.win .sub,.metric span,.note,.tiny,.stateLabel,.chip,.source-list,#tip{font-family:var(--mono)}.win .sub,.metric span,.note,.tiny,.stateLabel{color:#A6A7AB}
+.metrics{background:#6A6B6F}.metric{background:#2C2C2C}.metric b{font:400 22px 'Barlow',Arial,sans-serif;color:#F3F3ED}
+.win button.action{background:#F3F3ED;color:#1A1A1A;font:500 10px/1.6 'Barlow',Arial,sans-serif;letter-spacing:.08em}.win button.action:hover{background:#FFC20E;color:#1A1A1A}
+.win input,.win select,.win textarea{background:#202020;color:#F3F3ED;border:1px solid #6A6B6F}
+.dataTable th{background:#202020;border-color:#6A6B6F}.dataTable td{border-color:#3A3A3A}.dataTable tbody tr:hover{background:#202020}
+.familyRow,.similarRow,.changeRow,.sample,.savedItem{border-color:#3A3A3A}.familyRow:hover,.similarRow:hover,.changeRow:hover{background:#202020}
+#tip{background:#2C2C2C;color:#F3F3ED;border:1px solid #6A6B6F;font-size:10px}#toast{background:#F3F3ED;color:#1A1A1A;font-family:var(--sans)}
+#loadingState{background:#2C2C2C;color:#F3F3ED;border:1px solid #6A6B6F;font-family:var(--mono)}
+#transition{background-color:#202020}#transition span{background:#2C2C2C;color:#F3F3ED;font-family:'Barlow',Arial,sans-serif;letter-spacing:.2em}
+#moment13{background:#2C2C2Cf2;border:1px solid #6A6B6F;border-top:2px solid #F3F3ED;color:#F3F3ED;font-family:var(--sans)}
+#moment13 .mHead,#moment13 .mSub,#moment13 .kRow .src,#moment13 .mKeyT{font-family:var(--mono);color:#A6A7AB}#moment13 .mNo{color:#FFC20E}
+#moment13 .mText{font:400 16px/1.5 Georgia,'Noto Naskh Arabic',serif;color:#F3F3ED}
+#moment13 .chip{border-color:#6A6B6F;color:#C9CACD}#moment13 .chip.on{border-color:#F3F3ED;color:#F3F3ED;background:#202020}
+#moment13 .mKey,#moment13 .mNav{border-color:#3A3A3A}#moment13 .mDots i{background:#6A6B6F}#moment13 .mDots i.on{background:#F3F3ED}#moment13 .mNav button:hover{background:#202020}
+#drawer13{background:#2C2C2Cf7;border-color:#6A6B6F;color:#F3F3ED;font-family:var(--sans)}
+#sq13{background:#2C2C2Cd9;border:1px solid #6A6B6F}#sq13 .sqLbl{font-family:var(--mono);color:#A6A7AB}#sq13 .sqC{border-color:#3A3A3A!important;color:#F3F3ED}#sq13 .sqC b{color:#F3F3ED}#sq13 .sqC:hover{background:#202020!important}
+#timeline13{background:linear-gradient(0deg,#2C2C2Cf2 70%,#2C2C2C00)!important;border-top:1px solid #6A6B6F!important;color:#F3F3ED;font-family:var(--sans)}
+#timeline13 .tlHead b,#timeline13 .tlMore,#timeline13 .tlItem small{font-family:var(--mono);color:#A6A7AB}#timeline13 .chrono .ty,#timeline13 .chrono .tl,#timeline13 .chrono .tv{font-family:'IBM Plex Mono',monospace;fill:#A6A7AB}
+#timeline13 .chrono .cur{stroke:#FFC20E}#timeline13 .chrono .curb{fill:#FFC20E}#timeline13 .chrono .cury{fill:#1A1A1A}
+#tlYear{color:#F3F3ED}#tlYear .y{font:300 88px/1 'Barlow',Arial,sans-serif;letter-spacing:0}#tlYear .era,#tlYear .grow,#tlYear .km{background:#2C2C2Cb3;font-family:var(--mono);color:#C9CACD}
+#base13 .baseIcon,#exp13 .expArrow{background:#2C2C2C;color:#F3F3ED;border:1px solid #6A6B6F}#base13 .baseMenu,#exp13 .expMenu{background:#2C2C2Cf5;border:1px solid #6A6B6F;color:#C9CACD;font-family:var(--sans)}#base13 .baseMenu b{color:#F3F3ED;font-family:var(--mono)}#exp13 .expMenu button{background:#202020;color:#F3F3ED;border:1px solid #6A6B6F}#exp13 .expArrow:hover{background:#FFC20E;color:#1A1A1A}
+.ex13{color:#F3F3ED;font-family:var(--sans)}.ex13 .q{font:400 15px/1.4 Georgia,'Noto Naskh Arabic',serif}.ex13 .form{color:#FFC20E}.ex13 .src,.ex13 .note,.ex13 .lg small{font-family:var(--mono);color:#A6A7AB}.ex13 .row{border-color:#3A3A3A}.ex13 .row:not(.on) label{color:#A6A7AB}
+.ex13 .act,.ex13 .exp button,.ex13 .seg button{background:#202020;color:#F3F3ED;border:1px solid #6A6B6F}.ex13 .act:hover,.ex13 .exp button:hover{border-color:#FFC20E}.ex13 .seg .on{background:#FFC20E;border-color:#FFC20E;color:#1A1A1A}.ex13 input[type=range]{accent-color:#FFC20E}
+.ex13 .base13{border-color:#6A6B6F}.ex13 .base13 summary{color:#F3F3ED;font-family:var(--mono)}.ex13 .exp,.ex13 .tools13{border-color:#3A3A3A}
+#swipeCaption,#imageryAttribution{background:#2C2C2Cdd;color:#C9CACD;font-family:var(--mono)}
+#wipe13{display:none}
+.periodRail{background:#6A6B6F}.periodRail button{background:#202020;color:#F3F3ED}.periodRail button[aria-pressed=true]{background:#F3F3ED;color:#1A1A1A}
+.traceHelp,.caseReadiness{background:#202020;border-color:#F3F3ED}.caseReadiness{border-inline-start-color:#FFC20E}

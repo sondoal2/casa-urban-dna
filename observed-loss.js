@@ -38,7 +38,7 @@ window.ObservedLoss=(()=>{
 })();
 // Threatened places (data/threatened.json, press-sourced): a halo that pulses on its own light canvas, so the
 // map itself is not redrawn. Shown from the first view, with the demolished settlement outlined.
-window.Threats=(()=>{let T=null,cv=null,cx=null,on=true,DM=null,upTo=9999,showDM=true;let WS=null;fetch('data/wadi_study.json?v=1').then(r=>r.ok?r.json():null).then(d=>{WS=d}).catch(()=>{});fetch('data/threatened.json?v=2').then(r=>r.ok?r.json():null).then(d=>{T=d;start()}).catch(()=>{});
+window.Threats=(()=>{let T=null,cv=null,cx=null,on=true,DM=null,upTo=9999,showDM=true,wadiOn=false;let WS=null;fetch('data/wadi_study.json?v=1').then(r=>r.ok?r.json():null).then(d=>{WS=d}).catch(()=>{});fetch('data/threatened.json?v=2').then(r=>r.ok?r.json():null).then(d=>{T=d;start()}).catch(()=>{});
  // reviewed demolition (data/demolition_v4.json, WORKFLOW_رصد_الهدم.md): only sites checked by eye, coloured by the phase
  // in which they disappeared — 2015–2021 slow · 2021–2023 first acceleration · 2024–2026 World Cup wave. Automatic
  // detections and the older mixed files (demolition.json, demolition_v3.json) are never shown to the public.
@@ -55,40 +55,39 @@ window.Threats=(()=>{let T=null,cv=null,cx=null,on=true,DM=null,upTo=9999,showDM
  function loop(t){requestAnimationFrame(loop);if(!cx)return;
   if(!on||!T||window.Ex13World||typeof screen!=='function'||typeof view==='undefined'){if(drawn){cx.clearRect(0,0,cv.width,cv.height);drawn=false;lastSig=''}return}
   const p0=screen(0,0),p1=screen(1000,1000),sig=[Math.round(p0[0]*4),Math.round(p0[1]*4),Math.round(p1[0]*4),Math.round(p1[1]*4),cv.width,cv.height,showDM,upTo,DM?DM.g.length:0,WS?1:0,Locale.language].join('|'),obj=[T,DM,WS];
-  const same=drawn&&sig===lastSig&&lastObj&&obj.every((o,i)=>o===lastObj[i]),pulsing=(T&&T.threatened&&T.threatened.length>0)||(showDM&&DM&&DM.g.some(g=>g.status==='threatened'));
+  const same=drawn&&sig===lastSig&&lastObj&&obj.every((o,i)=>o===lastObj[i]),pulsing=false;   // 27.11.2026: nothing pulses in the plan language; the layer repaints only when the map moves
   if(same&&(!pulsing||t-lastT<50))return;
   lastSig=sig;lastObj=obj;lastT=t;drawn=true;cx.clearRect(0,0,cv.width,cv.height);
   // demolished: gold — traced outline where we have one, else a dashed circle at the documented place
-  for(const s of T.demolished){cx.strokeStyle='rgba(244,242,236,.85)';cx.fillStyle='rgba(244,242,236,.06)';cx.lineWidth=1.1;
+  for(const s of T.demolished){cx.strokeStyle='rgba(255,255,255,.35)';cx.fillStyle='rgba(0,0,0,.18)';cx.lineWidth=.8;
    if(s.rings){cx.beginPath();for(const r of s.rings)r.forEach((p,i)=>{const [x,y]=screen(p[0],p[1]);i?cx.lineTo(x,y):cx.moveTo(x,y)});cx.closePath();cx.fill('evenodd');cx.stroke()}
    else{const [x,y]=screen(s.x,s.y),R=Math.max(7,s.r*view.s);if(!near(x,y,R))continue;cx.setLineDash([4,3]);cx.beginPath();cx.arc(x,y,R,0,7);cx.fill();cx.stroke();cx.setLineDash([])}}
   // team wadi study (data/wadi_study.json): flood-affected areas by impact level, approximate flood extent,
   // the bed still visible (solid) and no longer visible (dashed), buildings damaged in the 2010 flood
-  if(WS&&showDM){const ring=r=>{r.forEach((p,i)=>{const [x,y]=screen(p[0],p[1]);i?cx.lineTo(x,y):cx.moveTo(x,y)});cx.closePath()};
+  if(WS&&showDM&&wadiOn){const ring=r=>{r.forEach((p,i)=>{const [x,y]=screen(p[0],p[1]);i?cx.lineTo(x,y):cx.moveTo(x,y)});cx.closePath()};
    const A={low:.10,medium:.18,high:.30};
    for(const a of WS.affected){cx.fillStyle='rgba(90,169,255,'+(A[a.level]||.12)+')';cx.beginPath();for(const pg of a.polys)for(const r of pg)ring(r);cx.fill('evenodd')}
    cx.beginPath();for(const pg of WS.flood_extent)for(const r of pg)ring(r);cx.fillStyle='rgba(90,169,255,.22)';cx.fill('evenodd');cx.strokeStyle='rgba(150,200,255,.95)';cx.lineWidth=1.4;cx.stroke();
    const ln=(rs,dash,w)=>{cx.lineCap='round';cx.lineJoin='round';const tr=()=>{cx.beginPath();for(const r of rs)r.forEach((p,i)=>{const [x,y]=screen(p[0],p[1]);i?cx.lineTo(x,y):cx.moveTo(x,y)})};cx.setLineDash([]);tr();cx.strokeStyle='rgba(90,169,255,.28)';cx.lineWidth=w+10;cx.stroke();tr();cx.strokeStyle='rgba(90,169,255,.5)';cx.lineWidth=w+4;cx.stroke();cx.setLineDash(dash);tr();cx.strokeStyle='#f4f2ec';cx.lineWidth=w;cx.stroke();cx.setLineDash([])};
    ln(WS.hidden,[7,6],2);ln(WS.visible,[],3.2);
    for(const d of WS.damaged_2010){const [x,y]=screen(d.p[0],d.p[1]);if(!near(x,y,8))continue;cx.fillStyle='#f4f2ec';cx.strokeStyle='#5aa9ff';cx.lineWidth=2.5;cx.beginPath();cx.moveTo(x,y-6);cx.lineTo(x+6,y);cx.lineTo(x,y+6);cx.lineTo(x-6,y);cx.closePath();cx.fill();cx.stroke()}}
-  if(DM&&showDM)for(const g of DM.g){if(g.status!=='threatened'&&g.gone>upTo)continue;cx.beginPath();for(const r of g.rings){r.forEach((p,i)=>{const [x,y]=screen(p[0],p[1]);i?cx.lineTo(x,y):cx.moveTo(x,y)});cx.closePath()}if(g.status==='threatened'){cx.setLineDash([5,4]);cx.strokeStyle='rgba(234,233,231,'+(0.55+0.45*Math.sin(t/300))+')';cx.lineWidth=1.6;cx.stroke();cx.setLineDash([]);continue}
-   // erased = yellow only (palette of 18.11.2026); the two periods are told apart by shape, not colour: 2015-21 an outline, 2022-26 a solid fill
-   const col=PH[g.ph]?.col||'#FFC20E';if(g.ph>0){cx.fillStyle=col;cx.fill('evenodd')}cx.strokeStyle=col;cx.lineWidth=1.4;cx.stroke();
+  if(DM&&showDM)for(const g of DM.g){if(g.status!=='threatened'&&g.gone>upTo)continue;cx.beginPath();for(const r of g.rings){r.forEach((p,i)=>{const [x,y]=screen(p[0],p[1]);i?cx.lineTo(x,y):cx.moveTo(x,y)});cx.closePath()}if(g.status==='threatened'){if(g.id==='D0062'){cx.fillStyle='#FFC20E';cx.fill('evenodd')}cx.strokeStyle='#FFC20E';cx.lineWidth=1.4;cx.stroke();continue}   // on the list = the only yellow; Er-Rhamna (D0062) filled
+   // erased = ink (identity rule of 26.11.2026): a black hole in the grey city with a hairline edge; the period is in the record (hover)
+   cx.fillStyle='#000000';cx.fill('evenodd');cx.strokeStyle='rgba(255,255,255,.45)';cx.lineWidth=.7;cx.stroke();
    // tiny cities: keep a visible mark when the polygon is under a few pixels
-   const [x0,y0]=screen(g.b[0],g.b[3]),[x1,y1]=screen(g.b[2],g.b[1]);if(x1-x0<5){cx.fillStyle=PH[g.ph]?.col||'#FFC20E';cx.beginPath();cx.arc((x0+x1)/2,(y0+y1)/2,2.2,0,7);cx.fill()}}
+   const [x0,y0]=screen(g.b[0],g.b[3]),[x1,y1]=screen(g.b[2],g.b[1]);if(x1-x0<5){cx.fillStyle='#000000';cx.beginPath();cx.arc((x0+x1)/2,(y0+y1)/2,2.2,0,7);cx.fill()}}
   // 1:500 frame proposed for exercise 2.1: the four sites cleared 2023-2026 beside the still-visible stretch of the wadi
   // (D0230, D0234, D0231, D0232); 420 x 297 m = one A1 sheet at 1:500. Carrieres Centrales kept as a reference square.
-  if(DM&&showDM){const ar=Locale.language==='ar',ids=['D0230','D0234','D0231','D0232'],gs=ids.map(i=>DM.g.find(z=>z.id===i)).filter(Boolean);
+  if(DM&&showDM&&wadiOn){const ar=Locale.language==='ar',ids=['D0230','D0234','D0231','D0232'],gs=ids.map(i=>DM.g.find(z=>z.id===i)).filter(Boolean);
    const box=(cxw,cyw,hw,hh,lab)=>{const [x0,y0]=screen(cxw-hw,cyw+hh),[x1,y1]=screen(cxw+hw,cyw-hh);if(!near((x0+x1)/2,(y0+y1)/2,x1-x0))return;
     cx.strokeStyle='#f4f2ec';cx.lineWidth=1.6;cx.setLineDash([6,4]);cx.strokeRect(x0,y0,x1-x0,y1-y0);cx.setLineDash([]);
     cx.font='600 12px system-ui,sans-serif';cx.fillStyle='#f4f2ec';cx.textBaseline='bottom';cx.fillText(lab,x0,y0-4)};
    if(gs.length){const mx=gs.reduce((a,g)=>a+(g.b[0]+g.b[2])/2,0)/gs.length,my=gs.reduce((a,g)=>a+(g.b[1]+g.b[3])/2,0)/gs.length;
     box(mx,my,210,148.5,'1:500 · A1 · '+(ar?'ضفة الوادي الظاهر · 2023–2026':'bank of the visible wadi · 2023–2026'))}
    box(3495,17598,100,100,'1:500 · '+(ar?'مرجع: كاريان سنطرال':'ref: Carrières Centrales'))}
-  // threatened: White Echo, pulsing (yellow is for what was erased, nothing else)
+  // threatened (press): a still yellow ring, dashed where the place is approximate (yellow = on the list, the page's one argument)
   for(const s of T.threatened){const [x,y]=screen(s.x,s.y),R=Math.max(10,s.r*view.s);if(!near(x,y,R))continue;
-   for(let k=0;k<2;k++){const ph=(((t/2400)+k/2+Math.abs(s.x%7)/7)%1+1)%1,rr=R*(.6+ph*1.4);cx.strokeStyle=`rgba(234,233,231,${(1-ph)*.75})`;cx.lineWidth=1.5;cx.setLineDash(s.approx?[4,4]:[]);cx.beginPath();cx.arc(x,y,rr,0,7);cx.stroke()}
-   cx.setLineDash([]);cx.fillStyle='#EAE9E7';cx.beginPath();cx.arc(x,y,3,0,7);cx.fill()}
+   cx.strokeStyle='#FFC20E';cx.lineWidth=1.2;cx.setLineDash(s.approx?[4,4]:[]);cx.beginPath();cx.arc(x,y,R,0,7);cx.stroke();cx.setLineDash([]);cx.fillStyle='#FFC20E';cx.beginPath();cx.arc(x,y,2.5,0,7);cx.fill()}
   // incidents: a small triangle (filled = collapse, outline = controversy)
   for(const s of T.incidents){const [x,y]=screen(s.x,s.y);if(!near(x,y,10))continue;cx.beginPath();cx.moveTo(x,y-8);cx.lineTo(x+7,y+5);cx.lineTo(x-7,y+5);cx.closePath();
    if(s.kind==='controversy'){cx.strokeStyle='#f4f2ec';cx.lineWidth=1.4;cx.stroke()}else{cx.fillStyle='#f4f2ec';cx.fill();cx.strokeStyle='#0e0e0e';cx.lineWidth=1;cx.stroke()}}}
@@ -98,7 +97,7 @@ window.Threats=(()=>{let T=null,cv=null,cx=null,on=true,DM=null,upTo=9999,showDM
   for(const s of T.threatened){const [x,y]=screen(s.x,s.y);if(Math.hypot(px-x,py-y)<Math.max(10,s.r*view.s))return s}
   if(DM&&showDM){const [wx,wy]=world(px,py);for(const g of DM.g){if(g.status!=='threatened'&&g.gone>upTo)continue;const [x0,y0]=screen(g.b[0],g.b[3]),[x1,y1]=screen(g.b[2],g.b[1]);if(px>=x0-4&&px<=x1+4&&py>=y0-4&&py<=y1+4){const ar=Locale.language==='ar',ty=TY[g.type]||TY.slum,ph=PH[g.ph]||PH[2];if(g.status==='threatened')return{ar:`مهدد بالهدم · ${g.ha.toFixed(2)} هكتار`,en:`Threatened with demolition · ${g.ha.toFixed(2)} ha`,src:(g.source?g.source+' · ':'')+'Esri Wayback '+(DM.meta.releases?.[2026]||'2026')};return{ar:`هُدم بين ${g.before} و${g.gone} · ${ty[0]} · ${g.ha.toFixed(2)} هكتار · ${ph.ar}`,en:`Demolished between ${g.before} and ${g.gone} · ${ty[1]} · ${g.ha.toFixed(2)} ha · ${ph.en}`,src:(g.source?g.source+' · ':'')+'Esri Wayback '+(DM.meta.releases?.[g.before]||g.before)+' vs '+(DM.meta.releases?.[g.gone]||g.gone)+' · checked by eye'}}}}
   for(const s of T.demolished){if(s.rings){const [wx,wy]=world(px,py);let c=false;for(const r of s.rings)for(let i=0,j=r.length-1;i<r.length;j=i++){const a=r[i],b=r[j];if((a[1]>wy)!==(b[1]>wy)&&wx<(b[0]-a[0])*(wy-a[1])/(b[1]-a[1])+a[0])c=!c}if(c)return s}else{const [x,y]=screen(s.x,s.y);if(Math.hypot(px-x,py-y)<Math.max(7,s.r*view.s))return s}}
-  if(WS&&showDM){const [wx,wy]=world(px,py),tol=9/view.s;
+  if(WS&&showDM&&wadiOn){const [wx,wy]=world(px,py),tol=9/view.s;
    const nearLine=rs=>{for(const r of rs)for(let i=0;i<r.length-1;i++){const ax=r[i][0],ay=r[i][1],bx=r[i+1][0],by=r[i+1][1],dx=bx-ax,dy=by-ay,L=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((wx-ax)*dx+(wy-ay)*dy)/L));if(Math.hypot(wx-ax-t*dx,wy-ay-t*dy)<tol)return true}return false};
    const inRing=r=>{let c=false;for(let i=0,j=r.length-1;i<r.length;j=i++){const xi=r[i][0],yi=r[i][1],xj=r[j][0],yj=r[j][1];if((yi>wy)!==(yj>wy)&&wx<(xj-xi)*(wy-yi)/(yj-yi)+xi)c=!c}return c};
    const inPolys=pgs=>pgs.some(pg=>inRing(pg[0])&&!pg.slice(1).some(inRing));
@@ -114,4 +113,4 @@ window.Threats=(()=>{let T=null,cv=null,cx=null,on=true,DM=null,upTo=9999,showDM
   return null}
  // the demolition gets its own entry in the menu: the scan with its reviewed results
  document.addEventListener('click',e=>{if(!e.target.closest('[data-demolition]'))return;e.preventDefault();e.stopPropagation();if(typeof setMenu==='function')setMenu(false);if(window.Ex13?.active)Ex13.close();window.ChangeScan?.openStudy()},true);
- return{hit,set visible(v){on=v},get demolitions(){return DM},get upTo(){return upTo},set upTo(y){upTo=y},hitSite(px,py){if(!DM||!showDM||window.Ex13World)return null;const [wx,wy]=world(px,py);let best=null;for(const g of DM.g){if(g.status!=='threatened'&&g.gone>upTo)continue;if(wx<g.b[0]||wx>g.b[2]||wy<g.b[1]||wy>g.b[3])continue;let c=false;for(const r of g.rings)for(let i=0,j=r.length-1;i<r.length;j=i++){const a=r[i],b=r[j];if((a[1]>wy)!==(b[1]>wy)&&wx<(b[0]-a[0])*(wy-a[1])/(b[1]-a[1])+a[0])c=!c}if(c&&(!best||g.area<best.area))best=g}return best},get showDemolition(){return showDM},set showDemolition(v){showDM=v}}})();
+ return{hit,set visible(v){on=v},get demolitions(){return DM},get upTo(){return upTo},set upTo(y){upTo=y},hitSite(px,py){if(!DM||!showDM||window.Ex13World)return null;const [wx,wy]=world(px,py);let best=null;for(const g of DM.g){if(g.status!=='threatened'&&g.gone>upTo)continue;if(wx<g.b[0]||wx>g.b[2]||wy<g.b[1]||wy>g.b[3])continue;let c=false;for(const r of g.rings)for(let i=0,j=r.length-1;i<r.length;j=i++){const a=r[i],b=r[j];if((a[1]>wy)!==(b[1]>wy)&&wx<(b[0]-a[0])*(wy-a[1])/(b[1]-a[1])+a[0])c=!c}if(c&&(!best||g.area<best.area))best=g}return best},get showDemolition(){return showDM},set showDemolition(v){showDM=v},get wadi(){return wadiOn},set wadi(v){wadiOn=!!v;lastSig=''}}})();

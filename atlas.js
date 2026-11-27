@@ -61,5 +61,11 @@ window.Atlas=(()=>{
   source.textContent=ar?'الشوارع: OpenStreetMap · المسح: إعداد الفريق':'Streets: OpenStreetMap · Survey: the authors';
   cover.classList.add('settled')
  }
- $('#enterAtlas').onclick=()=>{skipIntro();setMenu(false)};$('#skipMontage').onclick=()=>{skipIntro();setMenu(false)};localize();welcome();return A;
+ $('#enterAtlas').onclick=()=>{skipIntro();setMenu(false)};$('#skipMontage').onclick=()=>{skipIntro();setMenu(false)};
+ // Natural scroll (27.11.2026): a wheel tick down, a swipe up or the down keys enter the atlas, like scrolling past a cover.
+ {const w=$('#welcome');let ty=null;const go=()=>{if(w.classList.contains('gone'))return;skipIntro();setMenu(false)};
+  w.addEventListener('wheel',e=>{if(e.deltaY>6)go()},{passive:true});w.addEventListener('touchstart',e=>{ty=e.touches[0].clientY},{passive:true});
+  w.addEventListener('touchmove',e=>{if(ty!==null&&ty-e.touches[0].clientY>40){ty=null;go()}},{passive:true});
+  document.addEventListener('keydown',e=>{if(['ArrowDown','PageDown',' '].includes(e.key)&&!w.classList.contains('gone')&&!e.target.closest('input,textarea,select'))go()})}
+ localize();welcome();return A;
 })();
