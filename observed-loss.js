@@ -71,11 +71,11 @@ window.Threats=(()=>{let T=null,cv=null,cx=null,on=true,DM=null,upTo=9999,showDM
    const ln=(rs,dash,w)=>{cx.lineCap='round';cx.lineJoin='round';const tr=()=>{cx.beginPath();for(const r of rs)r.forEach((p,i)=>{const [x,y]=screen(p[0],p[1]);i?cx.lineTo(x,y):cx.moveTo(x,y)})};cx.setLineDash([]);tr();cx.strokeStyle='rgba(90,169,255,.28)';cx.lineWidth=w+10;cx.stroke();tr();cx.strokeStyle='rgba(90,169,255,.5)';cx.lineWidth=w+4;cx.stroke();cx.setLineDash(dash);tr();cx.strokeStyle='#f4f2ec';cx.lineWidth=w;cx.stroke();cx.setLineDash([])};
    ln(WS.hidden,[7,6],2);ln(WS.visible,[],3.2);
    for(const d of WS.damaged_2010){const [x,y]=screen(d.p[0],d.p[1]);if(!near(x,y,8))continue;cx.fillStyle='#f4f2ec';cx.strokeStyle='#5aa9ff';cx.lineWidth=2.5;cx.beginPath();cx.moveTo(x,y-6);cx.lineTo(x+6,y);cx.lineTo(x,y+6);cx.lineTo(x-6,y);cx.closePath();cx.fill();cx.stroke()}}
-  if(DM&&showDM)for(const g of DM.g){if(g.status!=='threatened'&&g.gone>upTo)continue;cx.beginPath();for(const r of g.rings){r.forEach((p,i)=>{const [x,y]=screen(p[0],p[1]);i?cx.lineTo(x,y):cx.moveTo(x,y)});cx.closePath()}if(g.status==='threatened'){if(g.id==='D0062'){cx.fillStyle='#FFC20E';cx.fill('evenodd')}cx.strokeStyle='#FFC20E';cx.lineWidth=1.4;cx.stroke();continue}   // on the list = the only yellow; Er-Rhamna (D0062) filled
-   // erased = ink (identity rule of 26.11.2026): a black hole in the grey city with a hairline edge; the period is in the record (hover)
-   cx.fillStyle='#000000';cx.fill('evenodd');cx.strokeStyle='rgba(255,255,255,.45)';cx.lineWidth=.7;cx.stroke();
+  if(DM&&showDM)for(const g of DM.g){if(g.status!=='threatened'&&g.gone>upTo)continue;cx.beginPath();for(const r of g.rings){r.forEach((p,i)=>{const [x,y]=screen(p[0],p[1]);i?cx.lineTo(x,y):cx.moveTo(x,y)});cx.closePath()}if(g.status==='threatened'){if(g.id==='D0062'){cx.fillStyle='rgba(243,243,237,.14)';cx.fill('evenodd')}cx.setLineDash([5,4]);cx.strokeStyle='rgba(243,243,237,.9)';cx.lineWidth=1.4;cx.stroke();cx.setLineDash([]);continue}   // on the list: a still white dashed edge; Er-Rhamna (D0062) lightly filled
+   // erased = yellow (her call 27.11.2026, 'the demolition was nicer before'); the two periods are told apart by shape: 2015-21 an outline, 2022-26 a solid fill
+   const col='#FFC20E';if(g.ph>0){cx.fillStyle=col;cx.fill('evenodd')}cx.strokeStyle=col;cx.lineWidth=1.4;cx.stroke();
    // tiny cities: keep a visible mark when the polygon is under a few pixels
-   const [x0,y0]=screen(g.b[0],g.b[3]),[x1,y1]=screen(g.b[2],g.b[1]);if(x1-x0<5){cx.fillStyle='#000000';cx.beginPath();cx.arc((x0+x1)/2,(y0+y1)/2,2.2,0,7);cx.fill()}}
+   const [x0,y0]=screen(g.b[0],g.b[3]),[x1,y1]=screen(g.b[2],g.b[1]);if(x1-x0<5){cx.fillStyle='#FFC20E';cx.beginPath();cx.arc((x0+x1)/2,(y0+y1)/2,2.2,0,7);cx.fill()}}
   // 1:500 frame proposed for exercise 2.1: the four sites cleared 2023-2026 beside the still-visible stretch of the wadi
   // (D0230, D0234, D0231, D0232); 420 x 297 m = one A1 sheet at 1:500. Carrieres Centrales kept as a reference square.
   if(DM&&showDM&&wadiOn){const ar=Locale.language==='ar',ids=['D0230','D0234','D0231','D0232'],gs=ids.map(i=>DM.g.find(z=>z.id===i)).filter(Boolean);
@@ -85,9 +85,9 @@ window.Threats=(()=>{let T=null,cv=null,cx=null,on=true,DM=null,upTo=9999,showDM
    if(gs.length){const mx=gs.reduce((a,g)=>a+(g.b[0]+g.b[2])/2,0)/gs.length,my=gs.reduce((a,g)=>a+(g.b[1]+g.b[3])/2,0)/gs.length;
     box(mx,my,210,148.5,'1:500 · A1 · '+(ar?'ضفة الوادي الظاهر · 2023–2026':'bank of the visible wadi · 2023–2026'))}
    box(3495,17598,100,100,'1:500 · '+(ar?'مرجع: كاريان سنطرال':'ref: Carrières Centrales'))}
-  // threatened (press): a still yellow ring, dashed where the place is approximate (yellow = on the list, the page's one argument)
+  // threatened (press): a still white ring, dashed where the place is approximate (yellow is for what was erased)
   for(const s of T.threatened){const [x,y]=screen(s.x,s.y),R=Math.max(10,s.r*view.s);if(!near(x,y,R))continue;
-   cx.strokeStyle='#FFC20E';cx.lineWidth=1.2;cx.setLineDash(s.approx?[4,4]:[]);cx.beginPath();cx.arc(x,y,R,0,7);cx.stroke();cx.setLineDash([]);cx.fillStyle='#FFC20E';cx.beginPath();cx.arc(x,y,2.5,0,7);cx.fill()}
+   cx.strokeStyle='rgba(243,243,237,.9)';cx.lineWidth=1.2;cx.setLineDash(s.approx?[4,4]:[]);cx.beginPath();cx.arc(x,y,R,0,7);cx.stroke();cx.setLineDash([]);cx.fillStyle='#F3F3ED';cx.beginPath();cx.arc(x,y,2.5,0,7);cx.fill()}
   // incidents: a small triangle (filled = collapse, outline = controversy)
   for(const s of T.incidents){const [x,y]=screen(s.x,s.y);if(!near(x,y,10))continue;cx.beginPath();cx.moveTo(x,y-8);cx.lineTo(x+7,y+5);cx.lineTo(x-7,y+5);cx.closePath();
    if(s.kind==='controversy'){cx.strokeStyle='#f4f2ec';cx.lineWidth=1.4;cx.stroke()}else{cx.fillStyle='#f4f2ec';cx.fill();cx.strokeStyle='#0e0e0e';cx.lineWidth=1;cx.stroke()}}}
