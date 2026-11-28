@@ -64,7 +64,7 @@ window.City3D=(()=>{
   cv.style.zIndex=tilt?3:0;
   const d=Math.min(devicePixelRatio||1,1.5),W=innerWidth,H=innerHeight;if(cv.width!==Math.round(W*d)){cv.width=Math.round(W*d);cv.height=Math.round(H*d)}
   gl.viewport(0,0,cv.width,cv.height);const light=document.body.classList.contains('lightMap');
-  if(tilt)gl.clearColor(0,0,0,0);else gl.clearColor(.125,.125,.125,1);gl.clearStencil(0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT|gl.STENCIL_BUFFER_BIT);
+  if(tilt)gl.clearColor(0,0,0,0);else gl.clearColor(.086,.086,.086,1);gl.clearStencil(0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT|gl.STENCIL_BUFFER_BIT);
   const th=tilt?opt.theta:0,K=Math.cos(th);
   if(opt.roads&&rbuf){gl.useProgram(rprog);const U=n=>gl.getUniformLocation(rprog,n);gl.uniform2f(U('uO'),origin[0],origin[1]);gl.uniform2f(U('uC'),view.x,view.y);gl.uniform2f(U('uHalf'),W/2,H/2);gl.uniform1f(U('uS'),view.s);gl.uniform1f(U('uK'),K);
    gl.disable(gl.DEPTH_TEST);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.bindBuffer(gl.ARRAY_BUFFER,rbuf);const a=gl.getAttribLocation(rprog,'aP');gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.SHORT,false,0,0);
@@ -72,7 +72,7 @@ window.City3D=(()=>{
   gl.useProgram(prog);const U=n=>gl.getUniformLocation(prog,n);
   gl.uniform2f(U('uO'),origin[0],origin[1]);gl.uniform2f(U('uC'),view.x,view.y);gl.uniform2f(U('uHalf'),W/2,H/2);gl.uniform1f(U('uS'),view.s);gl.uniform1f(U('uE'),tilt?opt.exag:1);gl.uniform1f(U('uK'),K);gl.uniform1f(U('uZ'),Math.sin(th));
   const az=opt.sun.az*Math.PI/180;gl.uniform2f(U('uSun'),Math.sin(az),Math.cos(az));gl.uniform1f(U('uL'),1/Math.tan(Math.max(2,opt.sun.alt)*Math.PI/180));gl.uniform1f(U('uMsHi'),opt.msHi?1:0);
-  const bc=opt.fg?[.85,.84,.81]:[.173,.173,.173];gl.uniform3fv(U('uBase'),bc);
+  const bc=opt.fg?[.85,.84,.81]:[.137,.137,.137];gl.uniform3fv(U('uBase'),bc);
   const aP=gl.getAttribLocation(prog,'aP'),aS=gl.getAttribLocation(prog,'aS');gl.bindBuffer(gl.ARRAY_BUFFER,buf.p);gl.enableVertexAttribArray(aP);gl.vertexAttribPointer(aP,3,gl.SHORT,false,0,0);
   gl.bindBuffer(gl.ARRAY_BUFFER,buf.s);gl.enableVertexAttribArray(aS);gl.vertexAttribPointer(aS,2,gl.UNSIGNED_BYTE,true,0,0);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,buf.i);
   if(opt.shadow&&opt.sun.alt>0){gl.disable(gl.DEPTH_TEST);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.enable(gl.STENCIL_TEST);gl.stencilFunc(gl.EQUAL,0,255);gl.stencilOp(gl.KEEP,gl.KEEP,gl.INCR);

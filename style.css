@@ -39,7 +39,7 @@ body.dark .brand.lockup{background:#0e0e0ec9;color:#fff;padding:5px 7px}body.dar
 #welcome #welcomeSource{font-size:10px}
 }
 /* v0.6 — building-level change atlas */
-.changeToolbar{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}.changeToolbar .action{margin:0!important}.changeSources,.captureFields{display:grid;grid-template-columns:1fr 1fr;gap:10px}.changeSources select{max-width:100%;min-width:0}.periodRail{display:flex;align-items:stretch;gap:1px;margin:12px 0;background:#555;direction:ltr}.periodRail button{flex:1;min-width:0;padding:10px 6px;background:#242424;color:#eee;font-size:10px}.periodRail button[aria-pressed=true]{background:#eae9e7;color:#001410}.periodRail small{display:block;font:8px/1.5 'Readex Pro',Arial;margin-top:5px;overflow-wrap:anywhere}.changeRow{display:flex;align-items:center;gap:10px;width:100%;padding:10px 3px;background:none;color:#eee;text-align:start;border-bottom:1px solid #3a3a38}.changeRow>i,.caseHeading>i{width:9px;height:9px;flex-shrink:0}.changeRow>span{flex:1;min-width:0}.changeRow b{font-size:10px;font-weight:500;overflow-wrap:anywhere}.changeRow small{display:block;color:#aaa;font-size:8px;line-height:1.9;margin-top:3px}.changeRow em{font-style:normal}.changeRow:hover{background:#242424}.changeRegister{max-height:270px;overflow:auto}.traceHelp{font-size:10px;line-height:1.9;border-inline-start:2px solid #eae9e7;padding:8px 10px;background:#222}.traceHelp>b{display:block}.imagerySection>select[data-case-filter]{margin:9px 0}.caseHeading{display:flex;align-items:center;gap:9px;margin-bottom:12px}.caseHeading>span{flex:1;font-size:12px;overflow-wrap:anywhere}.caseHeading small{display:block;font-size:9px;color:#bbb;margin-top:4px}.caseHeading>b{font-size:9px;font-weight:400;padding:4px 6px;border:1px solid #555}.evidencePair{display:grid;grid-template-columns:1fr 1fr;gap:8px;direction:ltr}.evidencePair figure{margin:0;min-width:0}.evidencePair figcaption{font-size:9px;line-height:1.8;min-height:34px}.evidencePair canvas{display:block;width:100%;height:auto;aspect-ratio:1;background:#202020;border:1px solid #555}.evidencePair figure>small{display:block;font-size:8px;line-height:1.8;color:#aaa;margin-top:4px}.reviewCheck{display:flex;align-items:flex-start;gap:8px;font-size:10px;line-height:1.9;margin:9px 0}.reviewCheck input{accent-color:#eae9e7}.caseReadiness{padding:9px;border-inline-start:2px solid #ffb347;font-size:9px;line-height:1.9;background:#242424}.win[data-id=changeCase] .fieldLabel textarea{min-height:80px}.captureFields .fieldLabel input{width:100%;min-width:0}.menuHome>button[data-transform-open]{animation-delay:.04s}.win[data-id=transform] .fieldLabel select{width:100%}@media(max-width:600px){.captureFields,.changeSources{grid-template-columns:1fr}.caseHeading{flex-wrap:wrap}.evidencePair{gap:5px}.periodRail button{font-size:9px;padding:9px 4px}}
+.changeToolbar{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}.changeToolbar .action{margin:0!important}.changeSources,.captureFields{display:grid;grid-template-columns:1fr 1fr;gap:10px}.changeSources select{max-width:100%;min-width:0}.periodRail{display:flex;align-items:stretch;gap:1px;margin:12px 0;background:#555;direction:ltr}.periodRail button{flex:1;min-width:0;padding:10px 6px;background:#242424;color:#eee;font-size:10px}.periodRail button[aria-pressed=true]{background:#eae9e7;color:#001410}.periodRail small{display:block;font:8px/1.5 'Readex Pro',Arial;margin-top:5px;overflow-wrap:anywhere}.changeRow{display:flex;align-items:center;gap:10px;width:100%;padding:10px 3px;background:none;color:#eee;text-align:start;border-bottom:1px solid #3a3a38}.changeRow>i,.caseHeading>i{width:9px;height:9px;flex-shrink:0}.changeRow>span{flex:1;min-width:0}.changeRow b{font-size:10px;font-weight:500;overflow-wrap:anywhere}.changeRow small{display:block;color:#aaa;font-size:8px;line-height:1.9;margin-top:3px}.changeRow em{font-style:normal}.changeRow:hover{background:#242424}.changeRegister{max-height:270px;overflow:auto}.traceHelp{font-size:10px;line-height:1.9;border-inline-start:2px solid #eae9e7;padding:8px 10px;background:#222}.traceHelp>b{display:block}.imagerySection>select[data-case-filter]{margin:9px 0}.caseHeading{display:flex;align-items:center;gap:9px;margin-bottom:12px}.caseHeading>span{flex:1;font-size:12px;overflow-wrap:anywhere}.caseHeading small{display:block;font-size:9px;color:#bbb;margin-top:4px}.caseHeading>b{font-size:9px;font-weight:400;padding:4px 6px;border:1px solid #555}.evidencePair{display:grid;grid-template-columns:1fr 1fr;gap:8px;direction:ltr}.evidencePair figure{margin:0;min-width:0}.evidencePair figcaption{font-size:9px;line-height:1.8;min-height:34px}.evidencePair canvas{display:block;width:100%;height:auto;aspect-ratio:1;background:#161616;border:1px solid #555}.evidencePair figure>small{display:block;font-size:8px;line-height:1.8;color:#aaa;margin-top:4px}.reviewCheck{display:flex;align-items:flex-start;gap:8px;font-size:10px;line-height:1.9;margin:9px 0}.reviewCheck input{accent-color:#eae9e7}.caseReadiness{padding:9px;border-inline-start:2px solid #ffb347;font-size:9px;line-height:1.9;background:#242424}.win[data-id=changeCase] .fieldLabel textarea{min-height:80px}.captureFields .fieldLabel input{width:100%;min-width:0}.menuHome>button[data-transform-open]{animation-delay:.04s}.win[data-id=transform] .fieldLabel select{width:100%}@media(max-width:600px){.captureFields,.changeSources{grid-template-columns:1fr}.caseHeading{flex-wrap:wrap}.evidencePair{gap:5px}.periodRail button{font-size:9px;padding:9px 4px}}
 /* v0.7 — reveal in sequence; floating sheets without title bars */
 .navigator:not(.open) #chapterMenu .menuHome>button,.navigator:not(.open) #chapterMenu .menuMorph>button{animation:none}.navigator.open #chapterMenu .menuHome>button,.navigator.open #chapterMenu .menuMorph>button{animation:menuItemReveal .18s both;animation-delay:var(--reveal-delay,0ms)}@keyframes menuItemReveal{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
 .win{border:0;box-shadow:none;background:#121212f5}.winbar{background:transparent;border:0;height:26px;min-height:26px}.wintitle{font-size:9px;color:#d6d6cf;font-weight:400}.wincontrols button{border:0;width:24px;font-size:14px;opacity:.55}.wincontrols button:hover,.wincontrols button:focus-visible{opacity:1}.win .winbody{border-top:0}.win.minimized{height:26px!important;min-height:26px}.win.minimized .winbar{background:#111d}.win[data-id=changeCase] .caseHeading{padding-top:3px}@media(prefers-reduced-motion:reduce){.navigator.open #chapterMenu .menuHome>button,.navigator.open #chapterMenu .menuMorph>button{animation:none}}
@@ -250,14 +250,14 @@ html[lang=he] .menuLabel{letter-spacing:0}
 #welcome #skipMontage{display:none}
 @media(max-width:700px){#welcome .montage{inset:-4% -60% auto -60%;height:120%}#welcome .welcomeCol{top:16vh;left:16px;max-width:calc(100vw - 32px)}#welcome .welcomeFoot{left:16px;bottom:64px;flex-direction:column;gap:.6em}#welcome #enterAtlas{right:16px;bottom:24px}}
 @media(prefers-reduced-motion:reduce){#welcome .montage{animation:none}}
-/* v0.9 — 27.11.2026, the plan language (06 PROTOTYPES, plan 1:2000 v10): grey paper #202020, white lines by weight, blocks #505155,
+/* v0.9 — 27.11.2026, the plan language (06 PROTOTYPES, plan 1:2000 v10): grey paper #161616, white lines by weight, blocks #505155,
    one yellow #FFC20E = the page's argument, names as bare text, no boxes, no grain, nothing pulses.
    Type stays Readex Pro / Noto Kufi (her call 27.11 evening: the font before was nicer); the Explore items keep their black strips. */
-:root{--paper:#202020;--ink:#F3F3ED;--accent:#FFC20E;--line:#6A6B6F;--muted:#A6A7AB;--sans:'Readex Pro','Noto Kufi Arabic',Arial,sans-serif;--serif:'Readex Pro','Noto Kufi Arabic',Arial,sans-serif;--mono:'Readex Pro','Noto Kufi Arabic',Arial,sans-serif}
-body{background:#202020;color:#F3F3ED;font-family:var(--sans)}html[lang=ar] body{font-family:'Noto Kufi Arabic','Readex Pro',Tahoma,sans-serif}
+:root{--paper:#161616;--ink:#F3F3ED;--accent:#FFC20E;--line:#6A6B6F;--muted:#A6A7AB;--sans:'Readex Pro','Noto Kufi Arabic',Arial,sans-serif;--serif:'Readex Pro','Noto Kufi Arabic',Arial,sans-serif;--mono:'Readex Pro','Noto Kufi Arabic',Arial,sans-serif}
+body{background:#161616;color:#F3F3ED;font-family:var(--sans)}html[lang=ar] body{font-family:'Noto Kufi Arabic','Readex Pro',Tahoma,sans-serif}
 body::after{display:none}
-#welcome{background:#202020;color:#F3F3ED;font-family:var(--sans);transition:opacity .5s,visibility .5s,transform .55s cubic-bezier(.2,.8,.2,1);will-change:transform}#welcome.gone{transform:translateY(-100%)}
-#welcome:before{background:linear-gradient(180deg,#202020 0%,#202020b3 10%,#20202000 36%,#20202000 80%,#202020e6 100%)}
+#welcome{background:#161616;color:#F3F3ED;font-family:var(--sans);transition:opacity .5s,visibility .5s,transform .55s cubic-bezier(.2,.8,.2,1);will-change:transform}#welcome.gone{transform:translateY(-100%)}
+#welcome:before{background:linear-gradient(180deg,#161616 0%,#161616b3 10%,#16161600 36%,#16161600 80%,#161616e6 100%)}
 #welcome .welcomeTitle{background:transparent;padding:0;font:600 clamp(28px,4.2vw,64px)/1.1 'Readex Pro',Arial,sans-serif;letter-spacing:.14em;color:#F3F3ED}
 #welcome #montageCaption{background:transparent;padding:0;max-width:34em;font:300 clamp(13px,1.3vw,20px)/1.6 'Readex Pro','Noto Kufi Arabic',Arial,sans-serif;color:#E8E8E6}
 #welcome .welcomeName{background:transparent;padding:0;font:500 clamp(11px,.85vw,13px)/1.3 'Readex Pro',Arial,sans-serif;letter-spacing:.14em;color:#F3F3ED}
@@ -282,38 +282,38 @@ html[lang=ar] .navigator #chapterMenu .menuHome>button,html[lang=ar] .navigator 
 #langMenu button{background:#0A0A0A;color:#fff;font:700 13px/1.35 Arial,sans-serif;text-shadow:none}
 #mapReadout,body.dark #mapReadout{background:transparent;color:#A6A7AB;font:400 10px/1.4 var(--mono);letter-spacing:.06em;padding:0}
 #activeMode,body:not(.dark) #activeMode{background:transparent;color:#A6A7AB;font:400 10px/1.4 var(--mono);letter-spacing:.06em;padding:0}
-.win,.win .winbar,.win .winbody,.win.minimized .winbar{background:#2C2C2C}.win{border:1px solid #6A6B6F;box-shadow:none}
+.win,.win .winbar,.win .winbody,.win.minimized .winbar{background:#232323}.win{border:1px solid #6A6B6F;box-shadow:none}
 .wintitle{font:500 10px 'Readex Pro',Arial,sans-serif;letter-spacing:.12em;color:#F3F3ED}.wintitle small{font:400 9px var(--mono);color:#A6A7AB}
 .win p,.win label,.win button,.win input,.win select,.win textarea{font-family:var(--sans)}
 .win .lead{font:400 22px/1.3 'Readex Pro','Noto Kufi Arabic',Arial,sans-serif;letter-spacing:0;color:#F3F3ED}
 .win .sub,.metric span,.note,.tiny,.stateLabel,.chip,.source-list,#tip{font-family:var(--mono)}.win .sub,.metric span,.note,.tiny,.stateLabel{color:#A6A7AB}
-.metrics{background:#6A6B6F}.metric{background:#2C2C2C}.metric b{font:400 22px 'Readex Pro',Arial,sans-serif;color:#F3F3ED}
+.metrics{background:#6A6B6F}.metric{background:#232323}.metric b{font:400 22px 'Readex Pro',Arial,sans-serif;color:#F3F3ED}
 .win button.action{background:#F3F3ED;color:#1A1A1A;font:500 10px/1.6 'Readex Pro',Arial,sans-serif;letter-spacing:.08em}.win button.action:hover{background:#FFC20E;color:#1A1A1A}
-.win input,.win select,.win textarea{background:#202020;color:#F3F3ED;border:1px solid #6A6B6F}
-.dataTable th{background:#202020;border-color:#6A6B6F}.dataTable td{border-color:#3A3A3A}.dataTable tbody tr:hover{background:#202020}
-.familyRow,.similarRow,.changeRow,.sample,.savedItem{border-color:#3A3A3A}.familyRow:hover,.similarRow:hover,.changeRow:hover{background:#202020}
-#tip{background:#2C2C2C;color:#F3F3ED;border:1px solid #6A6B6F;font-size:10px}#toast{background:#F3F3ED;color:#1A1A1A;font-family:var(--sans)}
-#loadingState{background:#2C2C2C;color:#F3F3ED;border:1px solid #6A6B6F;font-family:var(--mono)}
-#transition{background-color:#202020}#transition span{background:#2C2C2C;color:#F3F3ED;font-family:'Readex Pro',Arial,sans-serif;letter-spacing:.2em}
-#moment13{background:#2C2C2Cf2;border:1px solid #6A6B6F;border-top:2px solid #F3F3ED;color:#F3F3ED;font-family:var(--sans)}
+.win input,.win select,.win textarea{background:#161616;color:#F3F3ED;border:1px solid #6A6B6F}
+.dataTable th{background:#161616;border-color:#6A6B6F}.dataTable td{border-color:#2E2E2E}.dataTable tbody tr:hover{background:#161616}
+.familyRow,.similarRow,.changeRow,.sample,.savedItem{border-color:#2E2E2E}.familyRow:hover,.similarRow:hover,.changeRow:hover{background:#161616}
+#tip{background:#232323;color:#F3F3ED;border:1px solid #6A6B6F;font-size:10px}#toast{background:#F3F3ED;color:#1A1A1A;font-family:var(--sans)}
+#loadingState{background:#232323;color:#F3F3ED;border:1px solid #6A6B6F;font-family:var(--mono)}
+#transition{background-color:#161616}#transition span{background:#232323;color:#F3F3ED;font-family:'Readex Pro',Arial,sans-serif;letter-spacing:.2em}
+#moment13{background:#232323f2;border:1px solid #6A6B6F;border-top:2px solid #F3F3ED;color:#F3F3ED;font-family:var(--sans)}
 #moment13 .mHead,#moment13 .mSub,#moment13 .kRow .src,#moment13 .mKeyT{font-family:var(--mono);color:#A6A7AB}#moment13 .mNo{color:#FFC20E}
 #moment13 .mText{font:400 16px/1.5 'Readex Pro','Noto Kufi Arabic',Arial,sans-serif;color:#F3F3ED}
-#moment13 .chip{border-color:#6A6B6F;color:#C9CACD}#moment13 .chip.on{border-color:#F3F3ED;color:#F3F3ED;background:#202020}
-#moment13 .mKey,#moment13 .mNav{border-color:#3A3A3A}#moment13 .mDots i{background:#6A6B6F}#moment13 .mDots i.on{background:#F3F3ED}#moment13 .mNav button:hover{background:#202020}
-#drawer13{background:#2C2C2Cf7;border-color:#6A6B6F;color:#F3F3ED;font-family:var(--sans)}
-#sq13{background:#2C2C2Cd9;border:1px solid #6A6B6F}#sq13 .sqLbl{font-family:var(--mono);color:#A6A7AB}#sq13 .sqC{border-color:#3A3A3A!important;color:#F3F3ED}#sq13 .sqC b{color:#F3F3ED}#sq13 .sqC:hover{background:#202020!important}
-#timeline13{background:linear-gradient(0deg,#2C2C2Cf2 70%,#2C2C2C00)!important;border-top:1px solid #6A6B6F!important;color:#F3F3ED;font-family:var(--sans)}
+#moment13 .chip{border-color:#6A6B6F;color:#C9CACD}#moment13 .chip.on{border-color:#F3F3ED;color:#F3F3ED;background:#161616}
+#moment13 .mKey,#moment13 .mNav{border-color:#2E2E2E}#moment13 .mDots i{background:#6A6B6F}#moment13 .mDots i.on{background:#F3F3ED}#moment13 .mNav button:hover{background:#161616}
+#drawer13{background:#232323f7;border-color:#6A6B6F;color:#F3F3ED;font-family:var(--sans)}
+#sq13{background:#232323d9;border:1px solid #6A6B6F}#sq13 .sqLbl{font-family:var(--mono);color:#A6A7AB}#sq13 .sqC{border-color:#2E2E2E!important;color:#F3F3ED}#sq13 .sqC b{color:#F3F3ED}#sq13 .sqC:hover{background:#161616!important}
+#timeline13{background:linear-gradient(0deg,#232323f2 70%,#23232300)!important;border-top:1px solid #6A6B6F!important;color:#F3F3ED;font-family:var(--sans)}
 #timeline13 .tlHead b,#timeline13 .tlMore,#timeline13 .tlItem small{font-family:var(--mono);color:#A6A7AB}#timeline13 .chrono .ty,#timeline13 .chrono .tl,#timeline13 .chrono .tv{fill:#A6A7AB}
 #timeline13 .chrono .cur{stroke:#FFC20E}#timeline13 .chrono .curb{fill:#FFC20E}#timeline13 .chrono .cury{fill:#1A1A1A}
-#tlYear{color:#F3F3ED}#tlYear .y{font:300 88px/1 'Readex Pro',Arial,sans-serif;letter-spacing:0}#tlYear .era,#tlYear .grow,#tlYear .km{background:#2C2C2Cb3;font-family:var(--mono);color:#C9CACD}
-#base13 .baseIcon,#exp13 .expArrow{background:#2C2C2C;color:#F3F3ED;border:1px solid #6A6B6F}#base13 .baseMenu,#exp13 .expMenu{background:#2C2C2Cf5;border:1px solid #6A6B6F;color:#C9CACD;font-family:var(--sans)}#base13 .baseMenu b{color:#F3F3ED;font-family:var(--mono)}#exp13 .expMenu button{background:#202020;color:#F3F3ED;border:1px solid #6A6B6F}#exp13 .expArrow:hover{background:#FFC20E;color:#1A1A1A}
-.ex13{color:#F3F3ED;font-family:var(--sans)}.ex13 .q{font:400 15px/1.4 'Readex Pro','Noto Kufi Arabic',Arial,sans-serif}.ex13 .form{color:#FFC20E}.ex13 .src,.ex13 .note,.ex13 .lg small{font-family:var(--mono);color:#A6A7AB}.ex13 .row{border-color:#3A3A3A}.ex13 .row:not(.on) label{color:#A6A7AB}
-.ex13 .act,.ex13 .exp button,.ex13 .seg button{background:#202020;color:#F3F3ED;border:1px solid #6A6B6F}.ex13 .act:hover,.ex13 .exp button:hover{border-color:#FFC20E}.ex13 .seg .on{background:#FFC20E;border-color:#FFC20E;color:#1A1A1A}.ex13 input[type=range]{accent-color:#FFC20E}
-.ex13 .base13{border-color:#6A6B6F}.ex13 .base13 summary{color:#F3F3ED;font-family:var(--mono)}.ex13 .exp,.ex13 .tools13{border-color:#3A3A3A}
-#swipeCaption,#imageryAttribution{background:#2C2C2Cdd;color:#C9CACD;font-family:var(--mono)}
+#tlYear{color:#F3F3ED}#tlYear .y{font:300 88px/1 'Readex Pro',Arial,sans-serif;letter-spacing:0}#tlYear .era,#tlYear .grow,#tlYear .km{background:#232323b3;font-family:var(--mono);color:#C9CACD}
+#base13 .baseIcon,#exp13 .expArrow{background:#232323;color:#F3F3ED;border:1px solid #6A6B6F}#base13 .baseMenu,#exp13 .expMenu{background:#232323f5;border:1px solid #6A6B6F;color:#C9CACD;font-family:var(--sans)}#base13 .baseMenu b{color:#F3F3ED;font-family:var(--mono)}#exp13 .expMenu button{background:#161616;color:#F3F3ED;border:1px solid #6A6B6F}#exp13 .expArrow:hover{background:#FFC20E;color:#1A1A1A}
+.ex13{color:#F3F3ED;font-family:var(--sans)}.ex13 .q{font:400 15px/1.4 'Readex Pro','Noto Kufi Arabic',Arial,sans-serif}.ex13 .form{color:#FFC20E}.ex13 .src,.ex13 .note,.ex13 .lg small{font-family:var(--mono);color:#A6A7AB}.ex13 .row{border-color:#2E2E2E}.ex13 .row:not(.on) label{color:#A6A7AB}
+.ex13 .act,.ex13 .exp button,.ex13 .seg button{background:#161616;color:#F3F3ED;border:1px solid #6A6B6F}.ex13 .act:hover,.ex13 .exp button:hover{border-color:#FFC20E}.ex13 .seg .on{background:#FFC20E;border-color:#FFC20E;color:#1A1A1A}.ex13 input[type=range]{accent-color:#FFC20E}
+.ex13 .base13{border-color:#6A6B6F}.ex13 .base13 summary{color:#F3F3ED;font-family:var(--mono)}.ex13 .exp,.ex13 .tools13{border-color:#2E2E2E}
+#swipeCaption,#imageryAttribution{background:#232323dd;color:#C9CACD;font-family:var(--mono)}
 #wipe13{display:none}
-.periodRail{background:#6A6B6F}.periodRail button{background:#202020;color:#F3F3ED}.periodRail button[aria-pressed=true]{background:#F3F3ED;color:#1A1A1A}
-.traceHelp,.caseReadiness{background:#202020;border-color:#F3F3ED}.caseReadiness{border-inline-start-color:#FFC20E}
+.periodRail{background:#6A6B6F}.periodRail button{background:#161616;color:#F3F3ED}.periodRail button[aria-pressed=true]{background:#F3F3ED;color:#1A1A1A}
+.traceHelp,.caseReadiness{background:#161616;border-color:#F3F3ED}.caseReadiness{border-inline-start-color:#FFC20E}
 /* 28.11.2026 — the wheel zoom moves the canvas with a CSS transform every frame; the old 0.5 s transition on #map (left over from the tilt view) was easing every step and every repaint reset, which read as pulses. No transition, own compositor layer. */
 #map,#windLayer,#busLayer{transition:none}#map{will-change:transform}#threatLayer{display:none}
 /* 28.11.2026 — the landing fold: what the atlas holds, under 'more' */
@@ -322,7 +322,7 @@ html[lang=ar] .navigator #chapterMenu .menuHome>button,html[lang=ar] .navigator 
 #welcome #welcomeMoreText{margin-top:1.6vh;max-width:34em;max-height:34vh;overflow:auto;font:300 clamp(12px,1vw,16px)/1.65 'Readex Pro','Noto Kufi Arabic',Arial,sans-serif;color:#C9CACD;text-align:start}
 #welcome #welcomeMoreText p{margin:0 0 .55em}#welcome #welcomeMoreText[hidden]{display:none}
 @media(max-width:700px){#welcome #welcomeMoreText{max-height:26vh;font-size:12px}}
-#welcome.more:before{background:linear-gradient(180deg,#202020 0%,#202020f0 42%,#202020b3 60%,#20202000 82%,#202020e6 100%)}
+#welcome.more:before{background:linear-gradient(180deg,#161616 0%,#161616f0 42%,#161616b3 60%,#16161600 82%,#161616e6 100%)}
 /* 28.11.2026 — place search: a black strip in the header like the Explore items; results as black strips under it */
 #searchBox{position:relative;align-self:flex-start}
 #placeSearch{width:min(210px,22vw);height:31px;background:#0A0A0A;color:#fff;border:0;border-radius:0;padding:0 10px;font:500 13px/31px 'Readex Pro','Noto Kufi Arabic',Arial,sans-serif;outline:0}
@@ -372,7 +372,7 @@ html[lang=ar] #searchResults button,html[lang=he] #searchResults button{directio
 #scaleLadder{position:fixed;left:24px;bottom:40px;z-index:25;display:flex;gap:1px;direction:ltr}
 #scaleLadder button{display:flex;flex-direction:column;align-items:flex-start;gap:1px;background:#0A0A0A;color:#C9CACD;border:0;padding:5px 9px;cursor:pointer;font:500 12px/1.2 'Readex Pro','Noto Kufi Arabic',Arial,sans-serif}
 #scaleLadder button small{font-size:9px;color:#8C8D91}#scaleLadder button:hover,#scaleLadder button.on{color:#FFFFFF}#scaleLadder button.on small{color:#FFC20E}
-#scaleLadder #go3d{color:#fff;border-inline-start:1px solid #3A3A3A}#scaleLadder #go3d b{font-weight:700}
+#scaleLadder #go3d{color:#fff;border-inline-start:1px solid #2E2E2E}#scaleLadder #go3d b{font-weight:700}
 #go3d:hover{color:#FFC20E}
 #view3d{position:fixed;inset:0;z-index:180;background:#3a3936}#view3d[hidden]{display:none}
 #view3d .v3dCanvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab}
@@ -384,3 +384,6 @@ html[lang=ar] #searchResults button,html[lang=he] #searchResults button{directio
 #noticeCard[hidden]{display:none}#noticeCard b{display:block;font-size:15px}#noticeCard .ncDate{display:block;color:#FFC20E;font-size:12px;margin:2px 0 6px}
 #noticeCard p{margin:0 0 6px}#noticeCard .ncWarn{color:#A6A7AB;font-size:12px}#noticeCard a{color:#C9CACD;font-size:11px}
 @media(max-width:700px){#scaleLadder{bottom:86px;left:12px}#scaleLadder button{padding:4px 6px;font-size:11px}#noticeCard{bottom:150px}}
+/* 28.11.2026 — the cover, minimal (her call): no picture behind it, only the name, one sentence, more, enter, on the matte black */
+#welcome .montage{display:none!important}#welcome:before{display:none}
+#welcome .welcomeCol{top:50%;transform:translateY(-62%)}
