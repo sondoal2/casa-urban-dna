@@ -11,11 +11,15 @@
    Data: prep/scene3d_v3.py (her KARYAN - 3D BASE.3dm), prep/district_ground.py (streets). Three.js r160 (import map). */
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {LineSegments2} from 'three/addons/lines/LineSegments2.js';
+import {LineSegmentsGeometry} from 'three/addons/lines/LineSegmentsGeometry.js';
+import {LineMaterial} from 'three/addons/lines/LineMaterial.js';
 const L=(ar,en)=>window.Locale&&(Locale.language==='ar'||Locale.language==='he')?ar:en;
 const GROUND=(new URLSearchParams(location.search).get('ground')||'R').toUpperCase().replace(/[^A-ER]/g,'')||'R';   // the ground texture (prep/ground_texture.py): R = her reference, crisp white roads
 const FOV=32,DEG=Math.PI/180,C33=Math.cos(33.3*DEG),S33=Math.sin(33.3*DEG),EXH=420;
 let M=null,B=null,KH=null,buildP=null,ready=false,R,scene,camP,camO,cam,ctrl,cv,ui,bar,legend,need=true,anim=null,zoomS=null,mid=null,hmid=null;
 let night=false,axo=false,active=false,hemi,sun,model,glass,glassEdge,ctxMat,iso,foot,corners,labels,headMat,haloMat,poolMat,disGeo,disInner=[],base0=0;
+let nightEdge=null,fatMats=[],labelsPainted=false;
 let ex=0,exGoal=0,cityK=-1,sky=0x141414;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms)),tick=()=>sleep(0),ease=u=>u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2;
 function arr(n){const a=M.arrays[n];if(a.type==='f32')return new Float32Array(B,a.offset,a.length);const i=new Int16Array(B,a.offset,a.length),f=new Float32Array(a.length);for(let k=0;k<a.length;k++)f[k]=i[k]/10;return f}
@@ -52,8 +56,13 @@ function frondTexture(){const w=64,h=256,c=document.createElement('canvas');c.wi
  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t}
 function glowTexture(){const n=128,c=document.createElement('canvas');c.width=c.height=n;const g=c.getContext('2d'),r=g.createRadialGradient(n/2,n/2,0,n/2,n/2,n/2);
  r.addColorStop(0,'rgba(255,252,245,1)');r.addColorStop(.3,'rgba(255,250,240,.5)');r.addColorStop(1,'rgba(255,250,240,0)');g.fillStyle=r;g.fillRect(0,0,n,n);return new THREE.CanvasTexture(c)}
-function label(text){const f='500 34px Arial,sans-serif',c=document.createElement('canvas'),g=c.getContext('2d');g.font=f;const w=Math.ceil(g.measureText(text).width)+10;c.width=w;c.height=46;g.font=f;g.fillStyle='#fff';g.textBaseline='middle';g.fillText(text,5,24);
- const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,opacity:.8,depthWrite:false}));s.scale.set(34*w/46,34,1);return s}
+function label(text){const s=new THREE.Sprite(new THREE.SpriteMaterial({transparent:true,opacity:.92,depthWrite:false,depthTest:false}));s.renderOrder=10;s.userData.text=text;paintLabel(s);return s}
+function paintLabel(s){const k=4,H=30,f=`400 ${24*k}px Arial,Helvetica,sans-serif`,c=document.createElement('canvas'),g=c.getContext('2d');g.font=f;const w=Math.ceil(g.measureText(s.userData.text).width)+8*k;c.width=w;c.height=32*k;
+ g.font=f;g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.fillText(s.userData.text,w/2,17*k);
+ const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;if(s.material.map)s.material.map.dispose();s.material.map=t;s.material.needsUpdate=true;s.scale.set(H*w/c.height,H,1)}
+// a line with a width in pixels (LineSegments2): the numbered contours and the night outline
+function fat(pos,{linewidth=1.5,opacity=1,color=0xffffff}={}){const g=new LineSegmentsGeometry();g.setPositions(pos);const m=new LineMaterial({color,linewidth,transparent:true,opacity,depthWrite:false});
+ m.resolution.set(innerWidth,innerHeight);fatMats.push(m);return new LineSegments2(g,m)}
 const build=()=>buildP||(buildP=make().catch(e=>{buildP=null;throw e}));
 async function make(){
  [M,B]=await Promise.all([fetch('data/scene3d_v3.json?v=4').then(r=>r.json()),fetch('data/scene3d_v3.bin?v=4').then(r=>r.arrayBuffer())]);
@@ -83,13 +92,22 @@ async function make(){
  {const gm=new THREE.MeshLambertMaterial({color:0x8a8a88});add(model,grid(KH,M.kar_grid,K[0],K[1],true),gm,0,1);
   new THREE.TextureLoader().load('assets/ground_'+GROUND+'.jpg?v=6',t=>{t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;gm.map=t;gm.color.set(0xffffff);gm.needsUpdate=true;need=true})}
  {const sg=skirt();add(model,sg,new THREE.MeshLambertMaterial({map:earthTexture(),color:0xffffff}),0,0);const ed=sg.userData.edge,lp=[];for(let k=0;k<ed.length-1;k++)lp.push(...ed[k],...ed[k+1]);
-  model.add(lines(new Float32Array(lp),new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.55})))}
+  model.add(lines(new Float32Array(lp),new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.55})));
+  // at night the cut block gets its whole outline (her 28.11: "at night an outline for the piece of land"): the top edge, the four corners, the base
+  const cn=[[K[0],K[1]],[K[2],K[1]],[K[2],K[3]],[K[0],K[3]]].map(([fx,fy])=>{const x=fx-c[0],z=-(fy-c[1]);let b=ed[0],bd=1e9;for(const q of ed){const d=Math.hypot(q[0]-x,q[2]-z);if(d<bd){bd=d;b=q}}return [x,b[1],z]});
+  const np=[...lp];cn.forEach((q,i)=>{const r=cn[(i+1)%4];np.push(q[0],q[1],q[2],q[0],base0,q[2],q[0],base0,q[2],r[0],base0,r[2])});
+  nightEdge=fat(np,{linewidth:1.4,opacity:0});model.add(nightEdge)}
  const con=arr('contours');model.add(lines(con,new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.4})));
  labels=new THREE.Group();labels.visible=false;model.add(labels);
- {const x0=K[0]-c[0],x1=K[2]-c[0],z0=-(K[3]-c[1]),z1=-(K[1]-c[1]),seen=new Set(),placed=[];
+ // axo: every 4 m the contour is drawn thicker and runs out past the cut edge to its number (her 28.11: "the line the number stands for a bit
+ // thicker and sticking out"); the numbers sharp, centred on the end of their line
+ {const x0=K[0]-c[0],x1=K[2]-c[0],z0=-(K[3]-c[1]),z1=-(K[1]-c[1]),seen=new Set(),placed=[],idx=[],LEAD=14,OFF=30;
+  for(let i=0;i<con.length;i+=6){const l1=Math.round(con[i+1]-.25+M.zmin),l2=Math.round(con[i+4]-.25+M.zmin);if(l1%4===0&&l1===l2)idx.push(con[i],con[i+1],con[i+2],con[i+3],con[i+4],con[i+5])}
   for(let i=0;i<con.length;i+=3){const x=con[i],y=con[i+1],z=con[i+2],side=Math.abs(x-x0)<3?'w':Math.abs(x-x1)<3?'e':Math.abs(z-z0)<3?'n':Math.abs(z-z1)<3?'s':null;if(!side)continue;
    const lev=Math.round(y-.25+M.zmin);if(lev%4)continue;const key=side+lev;if(seen.has(key)||placed.some(q=>q[0]===side&&Math.hypot(q[1]-x,q[2]-z)<75))continue;seen.add(key);placed.push([side,x,z]);
-   const s=label(String(lev));s.position.set(x+(side==='w'?-28:side==='e'?28:0),y+4,z+(side==='n'?-22:side==='s'?22:0));labels.add(s)}}
+   const ox=side==='w'?-1:side==='e'?1:0,oz=side==='n'?-1:side==='s'?1:0;idx.push(x,y,z,x+ox*LEAD,y,z+oz*LEAD);
+   const s=label(String(lev));s.position.set(x+ox*OFF,y,z+oz*OFF);labels.add(s)}
+  labels.add(fat(idx,{linewidth:1.8,opacity:.85}))}
  await tick();
  // her model: blocks grey, buildings white (courtyards as drawn), mosques; pitches and markings; the erased as yellow dashed ghosts
  add(model,geo(arr('blocks')),new THREE.MeshLambertMaterial({color:0xa9a9a5}),1,1);
@@ -149,10 +167,10 @@ function lamps(){const o=new THREE.Object3D(),grey=new THREE.MeshLambertMaterial
 // the lift (axonometric): the block rises EXH metres, the ground under it comes back up, the void's edge and the lines down to it appear
 function applyEx(){const e=ease(Math.min(1,Math.max(0,ex)));model.position.y=EXH*e;sink(1-e);
  const K=M.kar,c=M.c,p=corners.geometry.attributes.position;[[K[0],K[1]],[K[2],K[1]],[K[2],K[3]],[K[0],K[3]]].forEach(([fx,fy],i)=>{const x=fx-c[0],z=-(fy-c[1]),g=groundY(fx,fy);p.setXYZ(i*2,x,g,z);p.setXYZ(i*2+1,x,base0+EXH*e,z)});p.needsUpdate=true;corners.computeLineDistances();
- corners.material.opacity=.6*e;foot.material.opacity=.7*e;iso.material.opacity=.07*e;ctxMat.opacity=1-.5*e;labels.visible=e>.5;need=true}
+ corners.material.opacity=.6*e;foot.material.opacity=.7*e;iso.material.opacity=.07*e;ctxMat.opacity=1-.5*e;labels.visible=e>.5;if(labels.visible&&!labelsPainted){labelsPainted=true;labels.children.forEach(o=>{if(o.isSprite)paintLabel(o)})}need=true}
 function setNight(on){night=on;hemi.intensity=on?.12:1;hemi.color.set(on?0x8d98ab:0xffffff);sun.intensity=on?0:2.3;sky=on?0x0a0a0b:0x141414;scene.background.set(sky);
- poolMat.opacity=on?.8:.34;haloMat.opacity=on?1:.85;haloMat.size=on?11:9;glass.material.opacity=on?.14:.22;glassEdge.material.opacity=on?.42:.5;need=true;bar?.querySelector('[data-n]')?.classList.toggle('on',on)}
-function size(){if(!R||!cv.parentNode)return;const w=innerWidth,h=innerHeight;R.setSize(w,h,false);camP.aspect=w/h;camP.updateProjectionMatrix();const s=camO.userData.span||1900;camO.left=-s*w/h/2;camO.right=s*w/h/2;camO.top=s/2;camO.bottom=-s/2;camO.updateProjectionMatrix();need=true}
+ poolMat.opacity=on?.8:.34;haloMat.opacity=on?1:.85;haloMat.size=on?11:9;glass.material.opacity=on?.14:.22;glassEdge.material.opacity=on?.42:.5;if(nightEdge)nightEdge.material.opacity=on?.9:0;need=true;bar?.querySelector('[data-n]')?.classList.toggle('on',on)}
+function size(){if(!R||!cv.parentNode)return;const w=innerWidth,h=innerHeight;R.setSize(w,h,false);camP.aspect=w/h;camP.updateProjectionMatrix();const s=camO.userData.span||1900;camO.left=-s*w/h/2;camO.right=s*w/h/2;camO.top=s/2;camO.bottom=-s/2;camO.updateProjectionMatrix();fatMats.forEach(m=>m.resolution.set(w,h));need=true}
 function cityFade(){if(legend&&!legend.classList.contains('far'))legend.classList.add('far')}   /* the city is always there, dim (no map layer any more) */
 function loop(){if(!active&&!anim)return;requestAnimationFrame(loop);const ch=ctrl.update();if(anim)step();if(zoomS)zoomStep();
  if(Math.abs(ex-exGoal)>.002){ex+=(exGoal-ex)*.07;if(Math.abs(ex-exGoal)<=.002)ex=exGoal;applyEx()}cityFade();if(ch||need||anim||zoomS){R.render(scene,cam);need=false}}
@@ -201,4 +219,4 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&active)exit()});
 (function wait(){if(!window.DNA?.ready){setTimeout(wait,1000);return}setTimeout(()=>(window.requestIdleCallback||setTimeout)(()=>build().catch(e=>console.warn('3D',e)),{timeout:9000}),7000)})();
 (function mount(){const a=document.getElementById('scaleLadder');if(!a){setTimeout(mount,500);return}if(document.getElementById('go3d'))return;const b=document.createElement('button');b.id='go3d';b.type='button';b.onclick=()=>active?exit():enter();a.appendChild(b);door(active);
  a.addEventListener('click',e=>{if(active&&e.target.closest('[data-k]'))exit()},true);new MutationObserver(()=>{if(!document.getElementById('go3d')){a.appendChild(b);door(active)}}).observe(a,{childList:true})})();
-window.View3D={open:enter,close:exit,setNight,setAxo,get ready(){return ready},get active(){return active},get debug(){return{scene,cam,camP,camO,ctrl,R,fly,pose,mapPose,setAxo,setNight,cityFade,applyEx,setEx:v=>{ex=exGoal=v;applyEx()}}}};
+window.View3D={open:enter,close:exit,setNight,setAxo,get ready(){return ready},get active(){return active},get debug(){return{scene,cam,camP,camO,ctrl,R,fly,pose,mapPose,setAxo,setNight,cityFade,applyEx,setEx:v=>{ex=exGoal=v;applyEx()},fatMats,labels,paintLabel}}};
