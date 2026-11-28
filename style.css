@@ -443,3 +443,12 @@ html[lang=ar] #searchResults button,html[lang=he] #searchResults button{directio
 #view3d.wait::after{content:attr(data-wait);position:absolute;inset:0;display:grid;place-items:center;color:#C9CACD;font:400 14px 'Readex Pro','Noto Kufi Arabic',Arial,sans-serif}
 #view3d .v3dBar{bottom:22px}
 #go3d small{font-size:9px}
+/* 3D legend: the city map's land uses (shown from afar, fading with it) and the model's own three things */
+#view3d .v3dLegend{position:absolute;right:22px;bottom:74px;display:grid;gap:8px;background:#0A0A0A;color:#C9CACD;padding:9px 12px;font:400 11px/1.3 'Readex Pro','Noto Kufi Arabic',Arial,sans-serif;pointer-events:none}
+#view3d .v3dLegend>div{display:grid;gap:4px}
+#view3d .v3dLegend .lgCity{display:none;opacity:var(--k,0)}
+#view3d .v3dLegend.far .lgCity{display:grid}
+#view3d .v3dLegend span{display:flex;align-items:center;gap:8px;white-space:nowrap}
+#view3d .v3dLegend i{display:inline-block;width:14px;height:10px;flex:none}
+#view3d .v3dLegend i.ln{height:2px;background:#fff}
+#view3d .v3dLegend i.gl{background:rgba(243,245,247,.3);outline:1px solid rgba(255,255,255,.6);outline-offset:-1px}

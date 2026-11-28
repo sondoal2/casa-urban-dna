@@ -13,7 +13,12 @@ import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 const L=(ar,en)=>window.Locale&&(Locale.language==='ar'||Locale.language==='he')?ar:en;
 const FOV=32,DEG=Math.PI/180,C33=Math.cos(33.3*DEG),S33=Math.sin(33.3*DEG);
 let M=null,B=null,KH=null,buildP=null,ready=false,R,scene,camP,camO,cam,ctrl,cv,ui,bar,need=true,anim=null,zoomS=null,mid=null,hmid=null;
-let night=false,axo=false,active=false,hemi,sun,lampHead,pools,glass,glassEdge,topMat,sky=0x161616;
+let night=false,axo=false,active=false,hemi,sun,lampHead,pools,glass,glassEdge,topMat,sky=0x161616,cityMat=null,cityK=-1,legend=null;
+// the city map's legend (the colours of prep/district_ground.py), and the model's own
+const LU=[['#585855','سكن','Housing'],['#767570','تجارة','Commerce'],['#343A42','صناعة','Industry'],['#3A4A3C','خضرة','Green'],['#46483A','زراعة','Farmland'],['#404040','مقبرة','Cemetery']];
+// the city map shows from afar and is gone by the karyan view (perspective distance, or the axonometric's span)
+function cityFade(){const d=axo?(camO.userData.span||1500)/camO.zoom*1.744:cam.position.distanceTo(ctrl.target),k=Math.min(1,Math.max(0,(d-1700)/1700));
+ if(Math.abs(k-cityK)<.004)return;cityK=k;if(cityMat)cityMat.opacity=cityMat.map?.96*k:0;if(legend){legend.style.setProperty('--k',k.toFixed(3));legend.classList.toggle('far',k>.04)}need=true}
 const sleep=ms=>new Promise(r=>setTimeout(r,ms)),tick=()=>sleep(0);
 function arr(n){const a=M.arrays[n];if(a.type==='f32')return new Float32Array(B,a.offset,a.length);const i=new Int16Array(B,a.offset,a.length),f=new Float32Array(a.length);for(let k=0;k<a.length;k++)f[k]=i[k]/10;return f}
 function geo(pos){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.computeVertexNormals();return g}
@@ -51,9 +56,12 @@ async function make(){
  Object.assign(sun.shadow.camera,{left:-720,right:720,top:540,bottom:-540,near:100,far:4200});sun.shadow.camera.updateProjectionMatrix();sun.shadow.bias=-.0004;sun.shadow.normalBias=.6;scene.add(sun,sun.target);
  await tick();
  const D=M.dis,K=M.kar,add=(g,m,cast,recv)=>{const o=new THREE.Mesh(g,m);o.castShadow=!!cast;o.receiveShadow=!!recv;scene.add(o);return o};
- // outside: the district, dark; the city on it dim but in 3D
- {const g=grid(arr('dis_h'),M.dis_grid,D[0],D[1],false,(x,y,s)=>x>=K[0]&&x+s<=K[2]&&y>=K[1]&&y+s<=K[3]),p=g.attributes.position;   // the coarse ground steps down under the square, never through it
-  for(let i=0;i<p.count;i++){const fx=p.getX(i)+M.c[0],fy=-p.getZ(i)+M.c[1];if(fx>K[0]-1&&fx<K[2]+1&&fy>K[1]-1&&fy<K[3]+1)p.setY(i,p.getY(i)-20)}g.computeVertexNormals();add(g,new THREE.MeshLambertMaterial({color:0x242424}),0,1)}
+ // outside: the district, dark; on it a printed map of the city (land use, streets; prep/district_ground.py) that fades as the camera
+ // closes in on the karyan (her call 28.11), and the city's buildings dim but in 3D
+ {const g=grid(arr('dis_h'),M.dis_grid,D[0],D[1],true,(x,y,s)=>x>=K[0]&&x+s<=K[2]&&y>=K[1]&&y+s<=K[3]),p=g.attributes.position;   // the coarse ground steps down under the square, never through it
+  for(let i=0;i<p.count;i++){const fx=p.getX(i)+M.c[0],fy=-p.getZ(i)+M.c[1];if(fx>K[0]-1&&fx<K[2]+1&&fy>K[1]-1&&fy<K[3]+1)p.setY(i,p.getY(i)-20)}g.computeVertexNormals();add(g,new THREE.MeshLambertMaterial({color:0x242424}),0,1);
+  cityMat=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});const ov=new THREE.Mesh(g,cityMat);ov.renderOrder=1;scene.add(ov);
+  new THREE.TextureLoader().load('assets/district_ground.jpg?v=1',t=>{t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;cityMat.map=t;cityMat.needsUpdate=true;cityK=-1;need=true})}
  add(geo(arr('ctx')),new THREE.MeshLambertMaterial({color:0x3a3a3a}),0,0);
  scene.add(new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position',new THREE.BufferAttribute(arr('ctx_edges'),3)),new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.09})));
  await tick();
@@ -111,7 +119,7 @@ async function photo(){const P=M.photo,K=M.kar,A=P.A,W2=2100,H2=1480,c=document.
 function setNight(on){night=on;hemi.intensity=on?.14:1;hemi.color.set(on?0x8d98ab:0xffffff);sun.intensity=on?0:2.3;sky=on?0x0b0b0c:0x161616;scene.background.set(sky);
  lampHead.material.color.set(on?0xffffff:0xd6d6d2);pools.material.opacity=on?.55:0;glass.material.opacity=on?.2:.3;need=true;bar?.querySelector('[data-n]')?.classList.toggle('on',on)}
 function size(){if(!R||!cv.parentNode)return;const w=innerWidth,h=innerHeight;R.setSize(w,h,false);camP.aspect=w/h;camP.updateProjectionMatrix();const s=camO.userData.span||1500;camO.left=-s*w/h/2;camO.right=s*w/h/2;camO.top=s/2;camO.bottom=-s/2;camO.updateProjectionMatrix();need=true}
-function loop(){if(!active&&!anim)return;requestAnimationFrame(loop);const ch=ctrl.update();if(anim)step();if(zoomS)zoomStep();if(ch||need||anim||zoomS){R.render(scene,cam);need=false}}
+function loop(){if(!active&&!anim)return;requestAnimationFrame(loop);const ch=ctrl.update();if(anim)step();if(zoomS)zoomStep();cityFade();if(ch||need||anim||zoomS){R.render(scene,cam);need=false}}
 function clampTarget(){const D=M.dis,c=M.c,t=ctrl.target;t.x=Math.min(Math.max(t.x,D[0]-c[0]),D[2]-c[0]);t.z=Math.min(Math.max(t.z,-(D[3]-c[1])),-(D[1]-c[1]))}
 // the camera exactly at the map's view, from straight above, north up (so the change of mode keeps every line where it was)
 function mapPose(){const v=window.view||(typeof view!=='undefined'?view:null),Hh=innerHeight;if(!v)return pose('district');const ax=v.x-7590,ay=v.y-17400,fx=C33*ax+S33*ay+515,fy=-S33*ax+C33*ay+305;
@@ -130,8 +138,11 @@ function onWheel(e){if(!ready||!active)return;e.preventDefault();e.stopPropagati
  zoomS={goal,p};need=true}
 function zoomStep(){const d=cam.position.distanceTo(ctrl.target),nd=d+(zoomS.goal-d)*.16,f=nd/d;cam.position.sub(zoomS.p).multiplyScalar(f).add(zoomS.p);ctrl.target.sub(zoomS.p).multiplyScalar(f).add(zoomS.p);clampTarget();if(Math.abs(nd-zoomS.goal)<.5)zoomS=null;need=true}
 function mountUI(){if(!ui){ui=document.createElement('section');ui.id='view3d';ui.hidden=true;document.body.appendChild(ui);ui.addEventListener('wheel',onWheel,{capture:true,passive:false})}
- if(cv&&cv.parentNode!==ui){ui.innerHTML='';ui.appendChild(cv)}
+ if(cv&&cv.parentNode!==ui){ui.innerHTML='';ui.appendChild(cv);if(bar)ui.appendChild(bar);if(legend)ui.appendChild(legend)}
  if(!bar){bar=document.createElement('div');bar.className='v3dBar';ui.appendChild(bar)}
+ if(!legend){legend=document.createElement('div');legend.className='v3dLegend';ui.appendChild(legend)}
+ legend.innerHTML=`<div class="lgCity">${LU.map(([c,a,e])=>`<span><i style="background:${c}"></i>${L(a,e)}</span>`).join('')}<span><i class="ln"></i>${L('شوارع','Streets')}</span><span><i style="background:#3a3a3a"></i>${L('مباني المدينة','City buildings')}</span></div>`+
+  `<div class="lgModel"><span><i style="background:#dcdbd7"></i>${L('مباني (ملف الراينو)','Buildings (her Rhino file)')}</span><span><i class="gl"></i>${L('بيوت الكاريان','Karyan houses')}</span><span><i style="background:#FFC20E"></i>${L('مهدوم','Erased')}</span></div>`;cityK=-1;
  bar.innerHTML=[['district',L('المقاطعة','district')],['karyan',L('الكاريان','karyan')],['near',L('أقرب','closer')]].map(([k,t])=>`<button data-v="${k}">${t}</button>`).join('')+`<span class="v3dSep"></span>`+
   `<button data-a class="${axo?'on':''}">${L('أكسونومتري','axonometric')}</button><button data-n class="${night?'on':''}">${L('ليل','night')}</button>`+
   `<span class="v3dI" title="${M?.sources||''} — ${L('اسحب: تحريك · الزر الأيمن: تدوير · العجلة: تقريب','drag: move · right-drag: turn · wheel: zoom')}">i</span><button class="v3dX">2D</button>`;
@@ -153,4 +164,4 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&active)exit()});
 (function wait(){if(!window.DNA?.ready){setTimeout(wait,1000);return}setTimeout(()=>(window.requestIdleCallback||setTimeout)(()=>build().catch(e=>console.warn('3D',e)),{timeout:9000}),7000)})();
 (function mount(){const a=document.getElementById('scaleLadder');if(!a){setTimeout(mount,500);return}if(document.getElementById('go3d'))return;const b=document.createElement('button');b.id='go3d';b.type='button';b.onclick=()=>active?exit():enter();a.appendChild(b);door(active);
  a.addEventListener('click',e=>{if(active&&e.target.closest('[data-k]'))exit()},true);new MutationObserver(()=>{if(!document.getElementById('go3d')){a.appendChild(b);door(active)}}).observe(a,{childList:true})})();
-window.View3D={open:enter,close:exit,setNight,setAxo,get ready(){return ready},get active(){return active},get debug(){return{scene,cam,camP,camO,ctrl,R,fly,pose,mapPose,setAxo,setNight}}};
+window.View3D={open:enter,close:exit,setNight,setAxo,get ready(){return ready},get active(){return active},get debug(){return{scene,cam,camP,camO,ctrl,R,fly,pose,mapPose,setAxo,setNight,cityFade}}};
