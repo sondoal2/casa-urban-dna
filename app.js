@@ -19,8 +19,8 @@ function toast(s){$('#toast').textContent=Locale.translate(s);$('#toast').classL
 function fit(box=meta.bounds){fit.box=box;view.x=(box[0]+box[2])/2;view.y=(box[1]+box[3])/2;view.s=Math.min(Math.max(W-80,W*.5,1)/(box[2]-box[0]),Math.max(H-130,H*.5,1)/(box[3]-box[1]))*.88;if(W<700)view.s=Math.min(Math.max(W,1)/(box[2]-box[0]),Math.max(H-200,H*.5,1)/(box[3]-box[1]))*.9;if(!(view.s>0))view.s=.02;render()}
 // 28.11.2026: the atlas has no data beyond Casablanca, so the wheel stops where the whole data extent fills the screen (a hair past fit())
 // and the view centre cannot leave that extent by more than a quarter of the screen; the 1.3 world map (Ex13World) is free.
-function minScale(){if(window.Ex13World)return 2e-5;if(!meta)return .007;const b=meta.bounds;return Math.min(Math.max(W-80,W*.5,1)/(b[2]-b[0]),Math.max(H-130,H*.5,1)/(b[3]-b[1]))*.88*.9}
-function clampView(){if(!meta||window.Ex13World)return;const b=meta.bounds,mx=W/(4*view.s),my=H/(4*view.s);view.x=Math.max(b[0]-mx,Math.min(b[2]+mx,view.x));view.y=Math.max(b[1]-my,Math.min(b[3]+my,view.y))}
+function minScale(){if(window.Ex13World)return 2e-5;if(!meta)return .007;const b=window.Morocco?.bounds||meta.bounds;   /* with Morocco loaded the wheel goes out to the whole country */return Math.min(Math.max(W-80,W*.5,1)/(b[2]-b[0]),Math.max(H-130,H*.5,1)/(b[3]-b[1]))*.88*.9}
+function clampView(){if(!meta||window.Ex13World)return;const b=window.Morocco?.bounds||meta.bounds,mx=W/(4*view.s),my=H/(4*view.s);view.x=Math.max(b[0]-mx,Math.min(b[2]+mx,view.x));view.y=Math.max(b[1]-my,Math.min(b[3]+my,view.y))}
 function zoom(f,x=W/2,y=H/2){if(ready)beginGesture();let a=world(x,y);view.s=Math.max(minScale(),Math.min(8,view.s*f));let b=world(x,y);view.x+=a[0]-b[0];view.y+=a[1]-b[1];clampView();render()}
 function pathFor(rings){let p=new Path2D();for(let r of rings){r.forEach((v,i)=>i?p.lineTo(v[0],-v[1]):p.moveTo(v[0],-v[1]));}return p}
 let renderPending=false,renderTimer=null,gestureBase=null,fastFrame=false;   // fastFrame: a frame painted mid-gesture (27.11.2026): the pre-rendered masks stand in for the vectors up to s .65, so no frame costs more than a few ms
@@ -28,15 +28,15 @@ const roadIndex=new Map(),renderCell=600;
 function indexRoad(r){for(let x=Math.floor(r.b[0]/renderCell);x<=Math.floor(r.b[2]/renderCell);x++)for(let y=Math.floor(r.b[1]/renderCell);y<=Math.floor(r.b[3]/renderCell);y++){let k=x+','+y;if(!roadIndex.has(k))roadIndex.set(k,[]);roadIndex.get(k).push(r)}}
 function inView(index,size,box){const out=new Set();for(let x=Math.floor(box[0]/size);x<=Math.floor(box[2]/size);x++)for(let y=Math.floor(box[1]/size);y<=Math.floor(box[3]/size);y++){let list=index.get(x+','+y);if(list)for(let item of list)if(overlap(item.b,box))out.add(item)}return out}
 function beginGesture(){if(!gestureBase)gestureBase={...view};$('#tip').hidden=true}
-function render(){if(gestureBase&&ready&&!drawMode){const r=view.s/gestureBase.s,tx=(gestureBase.x-view.x)*view.s,ty=(view.y-gestureBase.y)*view.s;canvas.style.transform=(document.body.classList.contains('tilt13')?'perspective(1300px) rotateX(50deg) scale(1.45) ':'')+`translate(${tx}px,${ty}px) scale(${r})`;clearTimeout(renderTimer);renderTimer=setTimeout(()=>{gestureBase=null;paint()},60);window.City3D?.draw();
+function render(){if(gestureBase&&ready&&!drawMode){const r=view.s/gestureBase.s,tx=(gestureBase.x-view.x)*view.s,ty=(view.y-gestureBase.y)*view.s;canvas.style.transform=(document.body.classList.contains('tilt13')?'perspective(1300px) rotateX(50deg) scale(1.45) ':'')+`translate(${tx}px,${ty}px) scale(${r})`;window.Sea?.follow(canvas.style.transform);clearTimeout(renderTimer);renderTimer=setTimeout(()=>{gestureBase=null;paint()},60);window.City3D?.draw();
   // 28.11.2026: a zoom-in rides the compositor alone (no repaint until the wheel rests), like a tile map; the frame is repainted mid-gesture only
   // when it stops covering the screen: zooming out past 15 % or panning past 12 % of the view, and then at most every 120 ms.
   if((r<.85||Math.abs(tx)>W*.12||Math.abs(ty)>H*.12)&&performance.now()-(window.__lastPaint||0)>120){window.__lastPaint=performance.now();gestureBase=null;fastFrame=true;requestAnimationFrame(paint)}return}if(renderPending)return;renderPending=true;requestAnimationFrame(paint)}
 function endGesture(){gestureBase=null;clearTimeout(renderTimer);render()}
-function paint(){renderPending=false;canvas.style.transform='';gestureBase=null;const d=Math.min(devicePixelRatio||1,1.5);if(canvas.width!==Math.round(W*d)||canvas.height!==Math.round(H*d)){canvas.width=Math.round(W*d);canvas.height=Math.round(H*d)}ctx.setTransform(d,0,0,d,0,0);// the GPU draws buildings + streets underneath in 1.3 (City3D), so the canvas keeps only the data on top
+function paint(){renderPending=false;canvas.style.transform='';gestureBase=null;const d=Math.min(devicePixelRatio||1,1.5);if(canvas.width!==Math.round(W*d)||canvas.height!==Math.round(H*d)){canvas.width=Math.round(W*d);canvas.height=Math.round(H*d)}ctx.setTransform(d,0,0,d,0,0);window.Sea?.hide();// the GPU draws buildings + streets underneath in 1.3 (City3D), so the canvas keeps only the data on top
 const glb=!!(window.Ex13?.active&&window.City3D?.ready&&!window.Imagery?.state.enabled&&!window.Ex13World&&!light);window.GLBase=glb;if(glb&&!((window.TiltK||1)<1))ctx.clearRect(0,0,W,H);else{ctx.fillStyle=light?'#f4f4f0':'#161616';ctx.fillRect(0,0,W,H)}if(!ready&&!window.Atlas?.rastersReady)return;
  let bounds=currentBounds();const tk=window.TiltK||1;if(tk<1){const m=(bounds[3]-bounds[1])*.6;bounds=[bounds[0],bounds[1],bounds[2],bounds[3]+m]}ctx.save();ctx.translate(W/2-view.x*view.s,H/2+view.y*view.s*tk);ctx.scale(view.s,view.s*tk);
- if(window.Sea&&!glb)Sea.paint(ctx,view.s,light);
+ if(window.Sea&&!glb)Sea.paint(ctx,view.s,light,bounds);if(window.Morocco&&!glb){Morocco.paint(ctx,bounds,view.s,light);Morocco.after(ctx,bounds,view.s,light)}
  if(window.Imagery)Imagery.paintBase(ctx,bounds);
  if(window.Imagery)Imagery.vectorsStart(ctx);
  const aerial=window.Imagery?.state.enabled;
@@ -48,14 +48,15 @@ const glb=!!(window.Ex13?.active&&window.City3D?.ready&&!window.Imagery?.state.e
  const ex13=window.Ex13?.active;
  if(window.Atlas&&!ex13)Atlas.paint(ctx,bounds);
  if(window.Ex13)Ex13.paint(ctx,bounds);
- if(window.Imagery){Imagery.vectorsEnd(ctx);if(!window.Ex13World&&!window.Ex13?.active)Imagery.drawBounds(ctx,ex13?{samplesOnly:true}:undefined);}
+ if(window.Imagery){Imagery.vectorsEnd(ctx);if(!window.Ex13World&&!window.Ex13?.active&&view.s>.015)Imagery.drawBounds(ctx,ex13?{samplesOnly:true}:undefined);}
  if(!ex13){
   if(window.Transform)Transform.paint(ctx,bounds);
   if(window.ObservedLoss)ObservedLoss.paint(ctx,bounds);
   if(window.ChangeScan)ChangeScan.paint(ctx,bounds);if(window.PreciseScan)PreciseScan.paint(ctx,bounds);if(window.DemoReview)DemoReview.paint(ctx,bounds);
  }
  for(let b of [hovered,selected]){if(!b)continue;if(!b.path)b.path=pathFor(b.r);ctx.fillStyle=b===selected?'#FFFFFF':'#A6A7AB';ctx.fill(b.path,'evenodd');ctx.lineWidth=1.4/view.s;ctx.strokeStyle=light?'#111':'#fff';ctx.stroke(b.path)}ctx.restore();
- if(window.Threats?.paintOn&&!ex13)Threats.paintOn(ctx);
+ if(window.Morocco)Morocco.labels(ctx,view,W,H);
+ if(window.Threats?.paintOn&&!ex13&&view.s>.004)Threats.paintOn(ctx);   /* out at the scale of Morocco Casablanca is one lit spot */
  if(window.Archive)Archive.paint(ctx);
  if(window.Search)Search.paint(ctx);
  for(let key of ['A','B']){let s=samples[key];if(s)drawBox(s.box,key)}if(draft)drawBox(draft,drawMode||'A');
@@ -161,6 +162,16 @@ function decodeRoads(c){return c.id.map((id,i)=>({id,t:c.types[c.t[i]],n:c.n[i]|
 async function boot(){try{/* raster first (28.11.2026): the small meta file sets the view, the masks draw the city at once, the vectors follow in the background */meta=await fetch('data/meta.json?v=1').then(r=>{if(!r.ok)throw Error('meta dataset unavailable');return r.json()});fit();const atlasReady=window.Atlas?Atlas.initialize().then(()=>{$('#loadingState').hidden=true;render()}).catch(()=>{}):Promise.resolve();[buildings,roads]=await Promise.all(['buildings.c','roads.c'].map(async n=>{let r=await fetch('data/'+n+'.json?v=1');if(!r.ok)throw Error(n+' dataset unavailable');return r.json()}));buildings=decodeBuildings(buildings);roads=decodeRoads(roads);setTimeout(loadMSBuildings,1500);$('#loadStatus').textContent='Indexing '+fmt(buildings.length)+' real building footprints…';await new Promise(r=>setTimeout(r,0));for(let b of buildings){byId.set(b.id,b);indexBuilding(b)}for(let r of roads){r.g=group(r.t);let p=r.r.flat();r.b=[Math.min(...p.map(p=>p[0])),Math.min(...p.map(p=>p[1])),Math.max(...p.map(p=>p[0])),Math.max(...p.map(p=>p[1]))];indexRoad(r)}saved=saved.filter(s=>Array.isArray(s.box)&&s.box.length===4&&s.box.every(Number.isFinite)).map(s=>({...sampleStats(s.box),name:s.name}));ready=true;$('#loadStatus').textContent=fmt(buildings.length)+' footprints / '+fmt(roads.length)+' street features — ready.';$('#counts').innerHTML=fmt(buildings.length)+' BUILDING FOOTPRINTS<br>'+fmt(roads.length)+' STREET FEATURES';$('#statusCount').textContent=fmt(buildings.length)+' / '+fmt(roads.length);render();await atlasReady;if(window.Imagery){try{await Imagery.initialize();Atlas.mode='footprints';Atlas.localize();render()}catch{toast(Locale.language==='ar'?'تعذّر تحميل إطار الدراسة؛ بقية بيانات الخريطة متاحة.':'Study boundaries failed to load; other map data remains available.')}}$('#loadingState').hidden=true;Locale.localize();window.DNA={get buildings(){return buildings},get roads(){return roads},sampleStats,clipRing,ringArea,get ready(){return ready}}}catch(e){$('#loadStatus').textContent='Could not load datasets. Reload to retry.';$('#loadingLabel').textContent=Locale.translate('Could not load datasets. Reload to retry.');$('#counts').textContent=e.message;toast('Data loading failed: '+e.message);console.error(e)}}boot();
 // The sea (27.11.2026, the plan language): a flat tone one step darker than the paper, the coast a white line of constant width.
 // data/coast.json = the shore run of the Casablanca prefecture boundary, extended to the frame edges (see its note).
-window.Sea=(()=>{let sea=null,coast=null,tex=null,pat=null;const im=new Image();im.onload=()=>{tex=im;pat=null;render()};im.src='assets/sea.jpg?v=1';fetch('data/coast.json?v=1').then(r=>r.ok?r.json():null).then(d=>{if(!d)return;const P=pts=>{const p=new Path2D();pts.forEach((v,i)=>i?p.lineTo(v[0],-v[1]):p.moveTo(v[0],-v[1]));return p};sea=P(d.sea);sea.closePath();coast=P(d.coast);render()}).catch(()=>{});
- // the sea as a photograph (28.11.2026): dist/assets/sea.jpg (prep/sea_texture.py) as a pattern fixed to the screen, 1 texture px = 1 css px at any zoom
- return{paint(ctx,s,light){if(!sea)return;ctx.fillStyle=light?'#E3E3DF':'#0E0E0E';if(tex&&!light){pat??=ctx.createPattern(tex,'repeat');try{pat.setTransform(ctx.getTransform().inverse().scale(Math.min(devicePixelRatio||1,1.5)))}catch{}ctx.fillStyle=pat}ctx.fill(sea);ctx.strokeStyle=light?'#111':'#FFFFFF';ctx.lineWidth=1.1/s;ctx.lineJoin='round';ctx.stroke(coast)}}})();
+window.Sea=(()=>{let sea=null,coast=null,lay=null,A=null,B=null;fetch('data/coast.json?v=1').then(r=>r.ok?r.json():null).then(d=>{if(!d)return;const P=pts=>{const p=new Path2D();pts.forEach((v,i)=>i?p.lineTo(v[0],-v[1]):p.moveTo(v[0],-v[1]));return p};sea=P(d.sea);sea.closePath();coast=P(d.coast.slice(1,-1));render()}).catch(()=>{});   /* the shore only: the two ends of coast.json are straight extensions */
+ // The sea as a photograph held by the map (28.11.2026, her call: "don't let the map dance over the sea when I zoom"): dist/assets/sea.jpg
+ // (prep/sea_texture.py) is a CSS layer under the map canvas, fixed to the ground in two octaves (sqrt2 x 2^k and twice that, metres per texture
+ // px) blended by the zoom, so the swell neither swims nor pops; during a gesture it rides the same CSS transform as the canvas. The canvas
+ // leaves the sea transparent: with Morocco loaded (morocco.js) it draws the land only, else it punches out Casablanca's sea. A pattern fill
+ // on the canvas cost 40 ms a frame; the GPU layer costs nothing.
+ const layer=()=>{if(lay)return lay;lay=document.createElement('div');lay.id='seaLayer';lay.hidden=true;lay.innerHTML='<i></i><i></i>';const m=document.getElementById('map');m.parentNode.insertBefore(lay,m);[A,B]=lay.children;return lay};
+ return{hide(){if(lay)lay.hidden=true},follow(t){if(lay&&!lay.hidden)lay.style.transform=t},
+  paint(ctx,s,light,b){if(!sea)return;if(light){ctx.fillStyle='#E3E3DF';ctx.fill(sea)}else{const L=layer(),e=Math.log2(1/s),k=Math.floor(e),f=e-k,t=2**k*Math.SQRT2,tile=1024*t*s,ox=W/2-view.x*s,oy=H/2+view.y*s;
+   A.style.backgroundSize=tile+'px';A.style.backgroundPosition=(ox%tile)+'px '+(oy%tile)+'px';B.style.backgroundSize=2*tile+'px';B.style.backgroundPosition=(ox%(2*tile))+'px '+(oy%(2*tile))+'px';B.style.opacity=f.toFixed(3);L.style.transform='';L.hidden=false;
+   const land=window.Morocco?.landPath;if(land){ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,ctx.canvas.width,ctx.canvas.height);ctx.restore();ctx.fillStyle='#161616';ctx.fill(land,'evenodd')}
+   else{ctx.globalCompositeOperation='destination-out';ctx.fill(sea);ctx.globalCompositeOperation='source-over'}}
+  ctx.strokeStyle=light?'#111':'#FFFFFF';ctx.lineWidth=1.1/s;ctx.lineJoin='round';ctx.stroke(coast)}}})();

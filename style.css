@@ -432,3 +432,7 @@ html[lang=ar] #searchResults button,html[lang=he] #searchResults button{directio
 #bookView .bkBar button{background:none;border:0;color:#A6A7AB;font:500 16px/1 'Readex Pro',Arial,sans-serif;padding:3px 9px;cursor:pointer}
 #bookView .bkBar button:hover,#bookView .bkBar button:focus-visible{color:#FFC20E;outline:0}
 #bookView .bkN{min-width:76px;text-align:center;color:#C9CACD;font-variant-numeric:tabular-nums}
+/* 28.11.2026 — the sea as a GPU layer under the map canvas (app.js Sea): two octaves of sea.jpg, fixed to the ground */
+#seaLayer{position:fixed;inset:0;z-index:0;pointer-events:none;background:#0E0E0E;will-change:transform;overflow:hidden}
+#seaLayer[hidden]{display:none}
+#seaLayer i{position:absolute;inset:0;background:url(assets/sea.jpg?v=1) repeat}
