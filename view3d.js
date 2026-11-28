@@ -77,7 +77,7 @@ async function make(){
  // the karyan square, a block that can lift: its ground (streets and open land) mid grey, dark sides, soft contours (numbered on its edge, axo)
  model=new THREE.Group();scene.add(model);
  {const gm=new THREE.MeshLambertMaterial({color:0x8a8a88});add(model,grid(KH,M.kar_grid,K[0],K[1],true),gm,0,1);
-  new THREE.TextureLoader().load('assets/ground_'+GROUND+'.jpg?v=2',t=>{t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;gm.map=t;gm.color.set(0xffffff);gm.needsUpdate=true;need=true})}
+  new THREE.TextureLoader().load('assets/ground_'+GROUND+'.jpg?v=3',t=>{t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;gm.map=t;gm.color.set(0xffffff);gm.needsUpdate=true;need=true})}
  {const sg=skirt();add(model,sg,new THREE.MeshLambertMaterial({map:earthTexture(),color:0xffffff}),0,0);const ed=sg.userData.edge,lp=[];for(let k=0;k<ed.length-1;k++)lp.push(...ed[k],...ed[k+1]);
   model.add(lines(new Float32Array(lp),new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.55})))}
  const con=arr('contours');model.add(lines(con,new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.4})));
