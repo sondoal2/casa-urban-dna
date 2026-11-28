@@ -323,3 +323,16 @@ html[lang=ar] .navigator #chapterMenu .menuHome>button,html[lang=ar] .navigator 
 #welcome #welcomeMoreText p{margin:0 0 .55em}#welcome #welcomeMoreText[hidden]{display:none}
 @media(max-width:700px){#welcome #welcomeMoreText{max-height:26vh;font-size:12px}}
 #welcome.more:before{background:linear-gradient(180deg,#202020 0%,#202020f0 42%,#202020b3 60%,#20202000 82%,#202020e6 100%)}
+/* 28.11.2026 — place search: a black strip in the header like the Explore items; results as black strips under it */
+#searchBox{position:relative;align-self:flex-start}
+#placeSearch{width:min(230px,28vw);height:31px;background:#0A0A0A;color:#fff;border:0;border-radius:0;padding:0 10px;font:500 13px/31px 'Readex Pro','Noto Kufi Arabic',Arial,sans-serif;outline:0}
+#placeSearch::placeholder{color:#8C8D91}#placeSearch:focus{box-shadow:inset 0 -1px 0 #FFC20E}
+html[lang=ar] #placeSearch,html[lang=he] #placeSearch{direction:rtl}
+#searchResults{position:absolute;top:100%;left:0;margin-top:3px;display:flex;flex-direction:column;align-items:stretch;min-width:100%;max-width:380px;z-index:120}
+#searchResults[hidden]{display:none}
+#searchResults button{display:flex;align-items:baseline;justify-content:space-between;gap:14px;background:#0A0A0A;color:#fff;border:0;padding:4px 10px;margin:0 0 1px;text-align:start;font:600 13px/1.5 'Readex Pro','Noto Kufi Arabic',Arial,sans-serif;cursor:pointer;white-space:nowrap}
+#searchResults button span{overflow:hidden;text-overflow:ellipsis}
+#searchResults button small{font:400 10px 'Readex Pro','Noto Kufi Arabic',Arial,sans-serif;color:#8C8D91;flex:none}
+#searchResults button.on,#searchResults button:hover{color:#FFC20E}
+html[lang=ar] #searchResults button,html[lang=he] #searchResults button{direction:rtl}
+@media(max-width:700px){#placeSearch{width:34vw;font-size:12px}}
