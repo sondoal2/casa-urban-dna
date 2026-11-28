@@ -6,7 +6,7 @@
    - the karyan square (1:2 000, the model frame): one drawn ground (asphalt carriageways, blocks with their pavements, medians,
      dirt roads, pitches, open soil; 2.2 streets + her plan), its 2 m contours, her buildings white with their edges, the 5 817
      houses in yellow card, matte model trees (an old one here and there), the lamps;
-   - every building x1 / x3 / x6 (trees and lamps stay true); relief x2 always.
+   - the city around x1 / x3 / x6 (her call 28.11: no exaggeration at the karyan scale, the square stays true); relief x2 always.
    Geometry comes ready from prep/scene3d_v2.py (data/scene3d_v2.json + .bin, assets/rhamna_ground.jpg): the page only wraps arrays,
    in the background once the map is in, and warms the GPU, so the button opens at once. Three.js r160 (import map). */
 import * as THREE from 'three';
@@ -17,8 +17,7 @@ const stretch=[],tick=()=>new Promise(r=>setTimeout(r,0));
 function arr(n){const a=M.arrays[n];if(a.type==='f32')return new Float32Array(B,a.offset,a.length);const i=new Int16Array(B,a.offset,a.length),f=new Float32Array(a.length);for(let k=0;k<a.length;k++)f[k]=i[k]/10;return f}
 function geo(pos,base){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));if(base)g.setAttribute('aBase',new THREE.BufferAttribute(base,1));return g}
 // heights follow the x1 / x3 / x6 switch: y = base + (y - base) * k; the foot of every wall sinks 2 m so nothing floats on a slope
-function stretchable(mat){mat.onBeforeCompile=s=>{s.uniforms.uK={value:K};mat.userData.s=s;s.vertexShader='attribute float aBase;\nuniform float uK;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nif(transformed.y<aBase+.05)transformed.y-=2.;\ntransformed.y=aBase+(transformed.y-aBase)*uK;')};stretch.push(mat);return mat}
-const depthOf=()=>stretchable(new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking}));
+function stretchable(mat,fixed){mat.onBeforeCompile=s=>{s.uniforms.uK={value:fixed?1:K};mat.userData.s=s;s.vertexShader='attribute float aBase;\nuniform float uK;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nif(transformed.y<aBase+.05)transformed.y-=2.;\ntransformed.y=aBase+(transformed.y-aBase)*uK;')};if(!fixed)stretch.push(mat);return mat}   /* fixed = the karyan square: only the sunk feet */
 function setK(k){K=k;for(const m of stretch)if(m.userData.s)m.userData.s.uniforms.uK.value=k;need=true;ui?.querySelectorAll('[data-k]').forEach(b=>b.classList.toggle('on',+b.dataset.k===k))}
 function grid(h,[nx,ny,st],x0,y0,lift,withUV,skip){const pos=new Float32Array(nx*ny*3),uv=withUV?new Float32Array(nx*ny*2):null,idx=[],c=M.c;
  for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const k=j*nx+i;pos[k*3]=x0+i*st-c[0];pos[k*3+1]=(h[k]-M.zmin)*M.ex+lift;pos[k*3+2]=-(y0+j*st-c[1]);if(uv){uv[k*2]=i/(nx-1);uv[k*2+1]=j/(ny-1)}}
@@ -57,11 +56,11 @@ async function make(){
  await tick();
  const kg=new THREE.Group();kg.position.y=1;scene.add(kg);   // everything in the karyan square stands on its ground, lifted 1 m above the district
  // her buildings: white matte, with their edges
- {const g=geo(arr('bld'),arr('bld_base'));g.computeVertexNormals();const m=new THREE.Mesh(g,stretchable(new THREE.MeshLambertMaterial({color:0xf2f1ee,side:THREE.DoubleSide})));m.customDepthMaterial=depthOf();m.castShadow=m.receiveShadow=true;kg.add(m);
-  kg.add(new THREE.LineSegments(geo(arr('bld_edges'),arr('bld_ebase')),stretchable(new THREE.LineBasicMaterial({color:0x2a2a2a,transparent:true,opacity:.5}))))}
+ {const g=geo(arr('bld'),arr('bld_base'));g.computeVertexNormals();const m=new THREE.Mesh(g,stretchable(new THREE.MeshLambertMaterial({color:0xf2f1ee,side:THREE.DoubleSide}),true));m.castShadow=m.receiveShadow=true;kg.add(m);
+  kg.add(new THREE.LineSegments(geo(arr('bld_edges'),arr('bld_ebase')),stretchable(new THREE.LineBasicMaterial({color:0x2a2a2a,transparent:true,opacity:.5}),true)))}
  await tick();
  // the karyan: yellow card (a little light of its own, so the yellow stays the atlas yellow in shade)
- {const pos=arr('houses'),g=geo(pos,arr('houses_base'));g.computeVertexNormals();const m=new THREE.Mesh(g,stretchable(new THREE.MeshLambertMaterial({color:0xffc20e,emissive:0xffc20e,emissiveIntensity:.1,side:THREE.DoubleSide})));m.customDepthMaterial=depthOf();m.castShadow=m.receiveShadow=true;kg.add(m);
+ {const pos=arr('houses'),g=geo(pos,arr('houses_base'));g.computeVertexNormals();const m=new THREE.Mesh(g,stretchable(new THREE.MeshLambertMaterial({color:0xffc20e,emissive:0xffc20e,emissiveIntensity:.1,side:THREE.DoubleSide}),true));m.castShadow=m.receiveShadow=true;kg.add(m);
   let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(let i=0;i<pos.length;i+=3){const x=pos[i],z=pos[i+2];if(x<x0)x0=x;if(x>x1)x1=x;if(z<z0)z0=z;if(z>z1)z1=z}
   const fx=(x0+x1)/2+M.c[0],fy=-(z0+z1)/2+M.c[1];hmid=new THREE.Vector3((x0+x1)/2,groundY(fx,fy),(z0+z1)/2)}
  mid=new THREE.Vector3(0,groundY(M.c[0],M.c[1]),0);
