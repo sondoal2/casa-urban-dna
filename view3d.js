@@ -12,6 +12,7 @@
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 const L=(ar,en)=>window.Locale&&(Locale.language==='ar'||Locale.language==='he')?ar:en;
+const GROUND=(new URLSearchParams(location.search).get('ground')||'A').toUpperCase().replace(/[^A-E]/g,'')||'A';   // the ground texture (A-E, prep/ground_texture.py); A until she chooses
 const FOV=32,DEG=Math.PI/180,C33=Math.cos(33.3*DEG),S33=Math.sin(33.3*DEG),EXH=420;
 let M=null,B=null,KH=null,buildP=null,ready=false,R,scene,camP,camO,cam,ctrl,cv,ui,bar,legend,need=true,anim=null,zoomS=null,mid=null,hmid=null;
 let night=false,axo=false,active=false,hemi,sun,model,glass,glassEdge,ctxMat,iso,foot,corners,labels,headMat,haloMat,poolMat,disGeo,disInner=[],base0=0;
@@ -27,12 +28,18 @@ function grid(h,[nx,ny,st],x0,y0,uv,skip){const pos=new Float32Array(nx*ny*3),u=
 function groundY(fx,fy){const [nx,ny,st]=M.kar_grid,k=M.kar;if(fx<k[0]||fx>k[2]||fy<k[1]||fy>k[3])return 0;const c=Math.min((fx-k[0])/st,nx-1.001),r=Math.min((fy-k[1])/st,ny-1.001),i=r|0,j=c|0,a=r-i,b=c-j,h=(p,q)=>KH[p*nx+q];
  return h(i,j)*(1-a)*(1-b)+h(i,j+1)*(1-a)*b+h(i+1,j)*a*(1-b)+h(i+1,j+1)*a*b-M.zmin}
 // the square's sides: black, from its edge down below the lowest ground, so it reads as a block cut out of the earth
-function skirt(){const [nx,ny,st]=M.kar_grid,K=M.kar,c=M.c;let lo=1e9;for(const v of KH)lo=Math.min(lo,v);base0=lo-M.zmin-14;const pos=[];
+function skirt(){const [nx,ny,st]=M.kar_grid,K=M.kar,c=M.c;let lo=1e9;for(const v of KH)lo=Math.min(lo,v);base0=lo-M.zmin-26;const pos=[],uv=[];let run=0;
  const P=(i,j)=>[K[0]+i*st-c[0],KH[j*nx+i]-M.zmin,-(K[1]+j*st-c[1])];
  const edge=[];for(let i=0;i<nx;i++)edge.push(P(i,0));for(let j=1;j<ny;j++)edge.push(P(nx-1,j));for(let i=nx-2;i>=0;i--)edge.push(P(i,ny-1));for(let j=ny-2;j>=0;j--)edge.push(P(0,j));
- for(let k=0;k<edge.length-1;k++){const a=edge[k],b=edge[k+1];pos.push(a[0],a[1],a[2],a[0],base0,a[2],b[0],b[1],b[2],b[0],b[1],b[2],a[0],base0,a[2],b[0],base0,b[2])}
- const K2=[[K[0],K[1]],[K[2],K[1]],[K[2],K[3]],[K[0],K[3]]].map(([x,y])=>[x-c[0],base0,-(y-c[1])]);pos.push(...K2[0],...K2[2],...K2[1],...K2[0],...K2[3],...K2[2]);   // its underside
- return geo(new Float32Array(pos))}
+ for(let k=0;k<edge.length-1;k++){const a=edge[k],b=edge[k+1],L=Math.hypot(b[0]-a[0],b[2]-a[2]),u0=run/60,u1=(run+L)/60,v=y=>(y-base0)/34;run+=L;
+  pos.push(a[0],a[1],a[2],a[0],base0,a[2],b[0],b[1],b[2],b[0],b[1],b[2],a[0],base0,a[2],b[0],base0,b[2]);uv.push(u0,v(a[1]),u0,0,u1,v(b[1]),u1,v(b[1]),u0,0,u1,0)}
+ const K2=[[K[0],K[1]],[K[2],K[1]],[K[2],K[3]],[K[0],K[3]]].map(([x,y])=>[x-c[0],base0,-(y-c[1])]);pos.push(...K2[0],...K2[2],...K2[1],...K2[0],...K2[3],...K2[2]);uv.push(0,0,0,0,0,0,0,0,0,0,0,0);   // its underside
+ const g=geo(new Float32Array(pos));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.userData.edge=edge;return g}
+// the earth of the cut faces: dark strata, uneven, with grain (a block cut out of the ground, not an extrusion: her call 28.11)
+function earthTexture(){const w=512,h=256,c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.fillStyle='#1b1b1b';g.fillRect(0,0,w,h);
+ let y=0;while(y<h){const t=6+Math.random()*22,v=20+Math.floor(Math.random()*16);g.fillStyle=`rgb(${v},${v},${v})`;g.beginPath();g.moveTo(0,y);for(let x=0;x<=w;x+=16)g.lineTo(x,y+Math.sin(x/37+y)*2.2);for(let x=w;x>=0;x-=16)g.lineTo(x,y+t+Math.sin(x/29+y)*2.2);g.closePath();g.fill();y+=t}
+ const im=g.getImageData(0,0,w,h);for(let i=0;i<im.data.length;i+=4){const n=(Math.random()-.5)*26;im.data[i]+=n;im.data[i+1]+=n;im.data[i+2]+=n}g.putImageData(im,0,0);
+ const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;return t}
 function leafTexture(){const n=128,c=document.createElement('canvas');c.width=c.height=n;const g=c.getContext('2d');g.lineWidth=1.1;g.strokeStyle='rgba(40,40,36,.5)';g.fillStyle='#f6f5f0';
  for(let k=0;k<26;k++){const x=16+Math.random()*96,y=16+Math.random()*96,r=4+Math.random()*7,a=Math.random()*Math.PI;g.save();g.translate(x,y);g.rotate(a);g.beginPath();g.ellipse(0,0,r,r*.55,0,0,Math.PI*2);g.fill();g.stroke();g.beginPath();g.moveTo(-r*.8,0);g.lineTo(r*.8,0);g.stroke();g.restore()}
  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return t}
@@ -45,7 +52,7 @@ function label(text){const f='500 34px Arial,sans-serif',c=document.createElemen
  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,opacity:.8,depthWrite:false}));s.scale.set(34*w/46,34,1);return s}
 const build=()=>buildP||(buildP=make().catch(e=>{buildP=null;throw e}));
 async function make(){
- [M,B]=await Promise.all([fetch('data/scene3d_v3.json?v=2').then(r=>r.json()),fetch('data/scene3d_v3.bin?v=2').then(r=>r.arrayBuffer())]);
+ [M,B]=await Promise.all([fetch('data/scene3d_v3.json?v=3').then(r=>r.json()),fetch('data/scene3d_v3.bin?v=3').then(r=>r.arrayBuffer())]);
  KH=arr('kar_h');
  cv=document.createElement('canvas');cv.className='v3dCanvas';
  R=new THREE.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});R.setPixelRatio(Math.min(devicePixelRatio||1,1.75));R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.outputColorSpace=THREE.SRGBColorSpace;
@@ -60,8 +67,8 @@ async function make(){
  // language, only outside the boundary DIM"): the district is the same ground and the same white volumes as the square, at about half the light
  {disGeo=grid(arr('dis_h'),M.dis_grid,D[0],D[1],true,(x,y,s)=>x>=K[0]&&x+s<=K[2]&&y>=K[1]&&y+s<=K[3]);const p=disGeo.attributes.position;
   for(let i=0;i<p.count;i++){const fx=p.getX(i)+c[0],fy=-p.getZ(i)+c[1];if(fx>K[0]-1&&fx<K[2]+1&&fy>K[1]-1&&fy<K[3]+1)disInner.push(i,p.getY(i))}sink(1);
-  add(scene,disGeo,new THREE.MeshLambertMaterial({color:0x3a3a38}),0,1)}
- ctxMat=new THREE.MeshLambertMaterial({color:0x737371,transparent:true,opacity:1});add(scene,geo(arr('ctx')),ctxMat,0,1);
+  add(scene,disGeo,new THREE.MeshLambertMaterial({color:0x323231}),0,1)}
+ ctxMat=new THREE.MeshLambertMaterial({color:0x262626,transparent:true,opacity:1});add(scene,geo(arr('ctx')),ctxMat,0,1);
  // axonometric only: a faint isometric grid under the sheet, the karyan's footprint dashed on it, and the dashed lines up to the lifted block
  iso=new THREE.GridHelper(16000,320,0xffffff,0xffffff);iso.material.transparent=true;iso.material.opacity=0;iso.material.depthWrite=false;iso.position.y=-3;iso.rotation.y=0;scene.add(iso);
  foot=lines(arr('fr_kar'),new THREE.LineDashedMaterial({color:0xffffff,transparent:true,opacity:0,dashSize:14,gapSize:9}));scene.add(foot);
@@ -69,8 +76,10 @@ async function make(){
  await tick();
  // the karyan square, a block that can lift: its ground (streets and open land) mid grey, dark sides, soft contours (numbered on its edge, axo)
  model=new THREE.Group();scene.add(model);
- add(model,grid(KH,M.kar_grid,K[0],K[1],false),new THREE.MeshLambertMaterial({color:0x7c7c78}),0,1);
- add(model,skirt(),new THREE.MeshLambertMaterial({color:0x2a2a2a}),0,0);
+ {const gm=new THREE.MeshLambertMaterial({color:0x8a8a88});add(model,grid(KH,M.kar_grid,K[0],K[1],true),gm,0,1);
+  new THREE.TextureLoader().load('assets/ground_'+GROUND+'.jpg?v=1',t=>{t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;gm.map=t;gm.color.set(0xffffff);gm.needsUpdate=true;need=true})}
+ {const sg=skirt();add(model,sg,new THREE.MeshLambertMaterial({map:earthTexture(),color:0xffffff}),0,0);const ed=sg.userData.edge,lp=[];for(let k=0;k<ed.length-1;k++)lp.push(...ed[k],...ed[k+1]);
+  model.add(lines(new Float32Array(lp),new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.55})))}
  const con=arr('contours');model.add(lines(con,new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.4})));
  labels=new THREE.Group();labels.visible=false;model.add(labels);
  {const x0=K[0]-c[0],x1=K[2]-c[0],z0=-(K[3]-c[1]),z1=-(K[1]-c[1]),seen=new Set(),placed=[];
@@ -79,9 +88,10 @@ async function make(){
    const s=label(String(lev));s.position.set(x+(side==='w'?-28:side==='e'?28:0),y+4,z+(side==='n'?-22:side==='s'?22:0));labels.add(s)}}
  await tick();
  // her model: blocks grey, buildings white (courtyards as drawn), mosques; pitches and markings; the erased as yellow dashed ghosts
- add(model,geo(arr('blocks')),new THREE.MeshLambertMaterial({color:0xbebeba}),1,1);
- const white=new THREE.MeshLambertMaterial({color:0xf4f3ef});add(model,geo(arr('bld')),white,1,1);add(model,geo(arr('mosque')),white,1,1);
- add(model,geo(arr('pitch')),new THREE.MeshLambertMaterial({color:0x9c9c98,polygonOffset:true,polygonOffsetFactor:-1}),0,1);
+ add(model,geo(arr('blocks')),new THREE.MeshLambertMaterial({color:0xa9a9a5}),1,1);
+ add(model,geo(arr('bld')),new THREE.MeshLambertMaterial({color:0x232323}),1,1);model.add(lines(arr('bld_e'),new THREE.LineBasicMaterial({color:0x5c5c5c})));
+ add(model,geo(arr('mosque')),new THREE.MeshLambertMaterial({color:0x8f8f8b}),1,1);model.add(lines(arr('mos_e'),new THREE.LineBasicMaterial({color:0xb8b8b4})));
+ add(model,geo(arr('pitch')),new THREE.MeshLambertMaterial({color:0x6e6e6b,polygonOffset:true,polygonOffsetFactor:-1}),0,1);
  model.add(lines(arr('marks'),new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.85})));
  model.add(lines(arr('gone_l'),new THREE.LineDashedMaterial({color:0xffc20e,dashSize:1.6,gapSize:1.1})));
  await tick();
@@ -98,9 +108,9 @@ async function make(){
 function sink(k){if(!disGeo)return;const p=disGeo.attributes.position;for(let i=0;i<disInner.length;i+=2)p.setY(disInner[i],disInner[i+1]-20*k);p.needsUpdate=true;disGeo.computeVertexNormals()}
 // her trees, drawn leaves (an old one, twice the size, here and there)
 function trees(){const T=arr('trees'),n=T.length/4,rnd=(()=>{let s=11;return()=>(s=(s*16807)%2147483647)/2147483647})(),o=new THREE.Object3D(),leaf=leafTexture(),frond=frondTexture();
- const SP=[['ficus',.45,[7,11],0xb9c9a4,110],['jacaranda',.15,[6,9],0xc9b8e6,80],['olive',.15,[4,6.5],0xd0d4c6,55],['eucalyptus',.12,[12,18],0xbcc9b0,80],['palm',.13,[10,15],0xd2d4b0,0]];
+ const SP=[['ficus',.45,[7,11],0xcfcfcc,110],['jacaranda',.15,[6,9],0xdadad7,80],['olive',.15,[4,6.5],0xe0e0dd,55],['eucalyptus',.12,[12,18],0xc6c6c3,80],['palm',.13,[10,15],0xd6d6d3,0]];   /* monochrome: no colour but the yellow */
  const list=[];for(let t=0;t<n;t++){let u=rnd(),k=0;while(k<SP.length-1&&u>SP[k][1]){u-=SP[k][1];k++}let h=SP[k][2][0]+rnd()*(SP[k][2][1]-SP[k][2][0]);if(k!==4&&rnd()<1/12)h*=1.9;list.push([T[t*4],T[t*4+1],T[t*4+2],k,h*(T[t*4+3]||1)])}
- const trunk=new THREE.InstancedMesh(new THREE.CylinderGeometry(.16,.26,1,6).translate(0,.5,0),new THREE.MeshLambertMaterial({color:0x4d4a46}),n);trunk.castShadow=true;
+ const trunk=new THREE.InstancedMesh(new THREE.CylinderGeometry(.16,.26,1,6).translate(0,.5,0),new THREE.MeshLambertMaterial({color:0x3a3a3a}),n);trunk.castShadow=true;
  list.forEach(([x,y,z,k,h],i)=>{const th=k===4?h*.94:k===3?h*.45:h*.38,w=k===4?1.3:1+h/14;o.position.set(x,y,z);o.rotation.set(0,0,0);o.scale.set(w,th,w);o.updateMatrix();trunk.setMatrixAt(i,o.matrix)});trunk.frustumCulled=false;model.add(trunk);
  SP.forEach((sp,k)=>{const mine=list.filter(t=>t[3]===k);if(!mine.length)return;
   if(k===4){const fr=new THREE.InstancedMesh(new THREE.PlaneGeometry(1.7,6.2).translate(0,3.1,0),new THREE.MeshLambertMaterial({map:frond,alphaTest:.45,alphaToCoverage:true,side:THREE.DoubleSide,color:sp[3]}),mine.length*14);let m=0;
@@ -166,7 +176,7 @@ function mountUI(){if(!ui){ui=document.createElement('section');ui.id='view3d';u
   `<button data-a class="${axo?'on':''}">${L('أكسونومتري','axonometric')}</button><button data-n class="${night?'on':''}">${L('ليل','night')}</button>`+
   `<span class="v3dI" title="${M?.sources||''} — ${L('اسحب: تحريك · الزر الأيمن: تدوير · العجلة: تقريب','drag: move · right-drag: turn · wheel: zoom')}">i</span><button class="v3dX">2D</button>`;
  bar.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{if(axo)setAxo(false);fly(pose(b.dataset.v))});bar.querySelector('[data-a]').onclick=()=>setAxo(!axo);bar.querySelector('[data-n]').onclick=()=>setNight(!night);bar.querySelector('.v3dX').onclick=exit;
- legend.innerHTML=`<div class="lgModel"><span><i class="gl"></i>${L('بيوت الكاريان','Karyan houses')}</span><span><i class="ye"></i>${L('مهدوم','Erased')}</span><span><i style="background:#f4f3ef"></i>${L('المباني · ملف الراينو','Buildings · her Rhino file')}</span><span><i style="background:#bebeba"></i>${L('البلوكات','Blocks')}</span><span><i class="lp"></i>${L('لمبات: فراشة · ר','Lamps: butterfly · ר')}</span></div>`+
+ legend.innerHTML=`<div class="lgModel"><span><i class="gl"></i>${L('بيوت الكاريان','Karyan houses')}</span><span><i class="ye"></i>${L('مهدوم','Erased')}</span><span><i style="background:#232323;outline:1px solid #6a6a6a"></i>${L('المباني · ملف الراينو','Buildings · her Rhino file')}</span><span><i style="background:#8f8f8b"></i>${L('المساجد','Mosques')}</span><span><i style="background:#a9a9a5"></i>${L('الأرصفة','Sidewalks')}</span><span><i style="background:#b3b3b1"></i>${L('الشوارع','Streets')}</span><span><i class="lp"></i>${L('لمبات: فراشة · ר','Lamps: butterfly · ר')}</span></div>`+
   `<div class="lgCity"><span><i style="background:#5a5a58"></i>${L('المدينة حوله (خافتة)','The city around (dim)')}</span></div>`;cityK=-1}
 function door(on){const b=document.getElementById('go3d');if(b)b.innerHTML=on?'<b>2D</b><small dir="ltr">'+L('الخريطة','map')+'</small>':'<b>3D</b><small dir="ltr">1:2 000</small>'}
 async function enter(){if(active)return;active=true;door(true);mountUI();ui.hidden=false;if(!ready){ui.classList.add('on','wait');ui.dataset.wait=L('يبني المشهد…','building the scene…')}
