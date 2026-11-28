@@ -45,7 +45,7 @@ window.Search=(()=>{
  function paint(ctx){if(!hit||typeof screen!=='function')return;const g=hit.geo;ctx.save();ctx.lineJoin=ctx.lineCap='round';
   const path=(rings,close)=>{ctx.beginPath();for(const r of rings){r.forEach((p,i)=>{const [x,y]=screen(p[0],p[1]);i?ctx.lineTo(x,y):ctx.moveTo(x,y)});if(close)ctx.closePath()}};
   if(g.lines){const rs=g.lines.flatMap(r=>r.r);path(rs,false);ctx.strokeStyle='rgba(0,0,0,.75)';ctx.lineWidth=6;ctx.stroke();ctx.strokeStyle='#FFFFFF';ctx.lineWidth=2.6;ctx.stroke()}
-  else if(g.rings){path(g.rings,true);ctx.strokeStyle='rgba(0,0,0,.7)';ctx.lineWidth=4.5;ctx.stroke();ctx.setLineDash(hit.kind==='district'?[7,5]:[]);ctx.strokeStyle='#FFFFFF';ctx.lineWidth=1.8;ctx.stroke();ctx.setLineDash([])}
+  else if(g.rings&&!(hit.kind==='karyan'&&window.Archive?.ready)){path(g.rings,true);/* her own edge (archive.js) replaces the coarse site outline */ctx.strokeStyle='rgba(0,0,0,.7)';ctx.lineWidth=4.5;ctx.stroke();ctx.setLineDash(hit.kind==='district'?[7,5]:[]);ctx.strokeStyle='#FFFFFF';ctx.lineWidth=1.8;ctx.stroke();ctx.setLineDash([])}
   else if(g.pt){const [x,y]=screen(g.pt[0],g.pt[1]);ctx.strokeStyle='#FFFFFF';ctx.lineWidth=1.8;ctx.beginPath();ctx.arc(x,y,13,0,7);ctx.stroke();ctx.fillStyle='#FFFFFF';ctx.beginPath();ctx.arc(x,y,3,0,7);ctx.fill()}
   const [lx,ly]=screen((hit.b[0]+hit.b[2])/2,hit.b[3]);const t=L(hit.ar,hit.en);ctx.font='600 13px "Readex Pro","Noto Kufi Arabic",Arial,sans-serif';ctx.textAlign='center';ctx.textBaseline='bottom';
   const w=ctx.measureText(t).width+12;ctx.fillStyle='#0A0A0A';ctx.fillRect(lx-w/2,ly-30,w,21);ctx.fillStyle='#FFFFFF';ctx.fillText(t,lx,ly-12);ctx.restore()}
