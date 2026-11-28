@@ -336,3 +336,22 @@ html[lang=ar] #placeSearch,html[lang=he] #placeSearch{direction:rtl}
 #searchResults button.on,#searchResults button:hover{color:#FFC20E}
 html[lang=ar] #searchResults button,html[lang=he] #searchResults button{direction:rtl}
 @media(max-width:700px){#placeSearch{width:34vw;font-size:12px}}
+/* 28.11.2026 — the Er-Rhamna door in the header, a strip like the Explore items */
+#rhamnaGo{background:#0A0A0A;color:#fff;border:0;border-radius:0;padding:7px 10px;font:500 15px/1.2 'Readex Pro','Noto Kufi Arabic',Arial,sans-serif;cursor:pointer;align-self:flex-start;white-space:nowrap}
+#rhamnaGo:hover,#rhamnaGo:focus-visible{color:#FFC20E;outline:0}
+@media(max-width:700px){#rhamnaGo{font-size:12px;padding:7px 8px}}
+/* 28.11.2026 — the entry: a black page, one sentence, enter with sound, the film full screen, a thin time line at the foot */
+#gate{position:fixed;inset:0;z-index:220;background:#000;color:#F3F3ED;display:grid;place-items:center;transition:opacity .8s,visibility .8s;font-family:'Readex Pro','Noto Kufi Arabic',Arial,sans-serif}
+#gate.gone{opacity:0;visibility:hidden;pointer-events:none}
+#gate .gateIntro{text-align:center;padding:0 24px;transition:opacity .4s}
+#gate .gateText{margin:0 0 22px;font:400 clamp(14px,1.15vw,18px)/1.8 'Readex Pro','Noto Kufi Arabic',Arial,sans-serif;color:#E8E8E6}
+#gate .gateEnter{background:none;color:#F3F3ED;border:1px solid #F3F3ED;padding:6px 14px;font:500 14px/1.4 'Readex Pro','Noto Kufi Arabic',Arial,sans-serif;cursor:pointer}
+#gate .gateEnter:hover,#gate .gateEnter:focus-visible{color:#000;background:#F3F3ED;outline:0}
+#gate .gateFilm{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000;opacity:0;pointer-events:none;transition:opacity .8s}
+#gate.playing .gateFilm{opacity:1;pointer-events:auto;cursor:pointer}#gate.playing .gateIntro{opacity:0;pointer-events:none}
+#gate .gateBar{position:absolute;left:0;right:0;bottom:0;height:16px;cursor:pointer;opacity:0;transition:opacity .4s;touch-action:none}
+#gate .gateBar::before{content:;position:absolute;left:0;right:0;bottom:0;height:2px;background:#ffffff26}
+#gate .gateBar i{position:absolute;left:0;bottom:0;height:2px;width:0;background:#F3F3ED}
+#gate.playing .gateBar{opacity:1}
+#gate .gateSkip{position:absolute;bottom:26px;right:28px;background:none;border:0;color:#8C8D91;font:400 12px 'Readex Pro','Noto Kufi Arabic',Arial,sans-serif;cursor:pointer}
+#gate .gateSkip:hover{color:#F3F3ED}
