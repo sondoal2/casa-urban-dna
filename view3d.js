@@ -36,6 +36,10 @@ function skirt(){const [nx,ny,st]=M.kar_grid,K=M.kar,c=M.c;let lo=1e9;for(const 
  const K2=[[K[0],K[1]],[K[2],K[1]],[K[2],K[3]],[K[0],K[3]]].map(([x,y])=>[x-c[0],base0,-(y-c[1])]);pos.push(...K2[0],...K2[2],...K2[1],...K2[0],...K2[3],...K2[2]);uv.push(0,0,0,0,0,0,0,0,0,0,0,0);   // its underside
  const g=geo(new Float32Array(pos));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.userData.edge=edge;return g}
 // the earth of the cut faces: dark strata, uneven, with grain (a block cut out of the ground, not an extrusion: her call 28.11)
+// the green plot (her 28.11): grass seen from above, a fine stipple in greys; no colour (only the yellow has one)
+function grassTexture(){const w=256,c=document.createElement('canvas');c.width=c.height=w;const g=c.getContext('2d');g.fillStyle='#74746f';g.fillRect(0,0,w,w);
+ for(let i=0;i<5200;i++){const v=Math.random()<.5?88+Math.random()*40:52+Math.random()*26;g.fillStyle=`rgb(${v|0},${v|0},${(v-3)|0})`;g.fillRect(Math.random()*w,Math.random()*w,1+Math.random()*1.4,1+Math.random()*1.4)}
+ const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t}
 function earthTexture(){const w=512,h=256,c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.fillStyle='#1b1b1b';g.fillRect(0,0,w,h);
  let y=0;while(y<h){const t=6+Math.random()*22,v=20+Math.floor(Math.random()*16);g.fillStyle=`rgb(${v},${v},${v})`;g.beginPath();g.moveTo(0,y);for(let x=0;x<=w;x+=16)g.lineTo(x,y+Math.sin(x/37+y)*2.2);for(let x=w;x>=0;x-=16)g.lineTo(x,y+t+Math.sin(x/29+y)*2.2);g.closePath();g.fill();y+=t}
  const im=g.getImageData(0,0,w,h);for(let i=0;i<im.data.length;i+=4){const n=(Math.random()-.5)*26;im.data[i]+=n;im.data[i+1]+=n;im.data[i+2]+=n}g.putImageData(im,0,0);
@@ -52,7 +56,7 @@ function label(text){const f='500 34px Arial,sans-serif',c=document.createElemen
  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,opacity:.8,depthWrite:false}));s.scale.set(34*w/46,34,1);return s}
 const build=()=>buildP||(buildP=make().catch(e=>{buildP=null;throw e}));
 async function make(){
- [M,B]=await Promise.all([fetch('data/scene3d_v3.json?v=3').then(r=>r.json()),fetch('data/scene3d_v3.bin?v=3').then(r=>r.arrayBuffer())]);
+ [M,B]=await Promise.all([fetch('data/scene3d_v3.json?v=4').then(r=>r.json()),fetch('data/scene3d_v3.bin?v=4').then(r=>r.arrayBuffer())]);
  KH=arr('kar_h');
  cv=document.createElement('canvas');cv.className='v3dCanvas';
  R=new THREE.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});R.setPixelRatio(Math.min(devicePixelRatio||1,1.75));R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.outputColorSpace=THREE.SRGBColorSpace;
@@ -77,7 +81,7 @@ async function make(){
  // the karyan square, a block that can lift: its ground (streets and open land) mid grey, dark sides, soft contours (numbered on its edge, axo)
  model=new THREE.Group();scene.add(model);
  {const gm=new THREE.MeshLambertMaterial({color:0x8a8a88});add(model,grid(KH,M.kar_grid,K[0],K[1],true),gm,0,1);
-  new THREE.TextureLoader().load('assets/ground_'+GROUND+'.jpg?v=3',t=>{t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;gm.map=t;gm.color.set(0xffffff);gm.needsUpdate=true;need=true})}
+  new THREE.TextureLoader().load('assets/ground_'+GROUND+'.jpg?v=6',t=>{t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;gm.map=t;gm.color.set(0xffffff);gm.needsUpdate=true;need=true})}
  {const sg=skirt();add(model,sg,new THREE.MeshLambertMaterial({map:earthTexture(),color:0xffffff}),0,0);const ed=sg.userData.edge,lp=[];for(let k=0;k<ed.length-1;k++)lp.push(...ed[k],...ed[k+1]);
   model.add(lines(new Float32Array(lp),new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.55})))}
  const con=arr('contours');model.add(lines(con,new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.4})));
@@ -89,6 +93,10 @@ async function make(){
  await tick();
  // her model: blocks grey, buildings white (courtyards as drawn), mosques; pitches and markings; the erased as yellow dashed ghosts
  add(model,geo(arr('blocks')),new THREE.MeshLambertMaterial({color:0xa9a9a5}),1,1);
+ // the green plot laid on the ground so its slope reads (her 28.11), and the boulevard's median raised like a sidewalk, following the street
+ {const g=geo(arr('green')),p=g.attributes.position,uv=new Float32Array(p.count*2);for(let i=0;i<p.count;i++){uv[2*i]=p.getX(i)/7;uv[2*i+1]=p.getZ(i)/7}g.setAttribute('uv',new THREE.BufferAttribute(uv,2));
+  add(model,g,new THREE.MeshLambertMaterial({map:grassTexture(),polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2}),0,1)}
+ add(model,geo(arr('median')),new THREE.MeshLambertMaterial({color:0xa9a9a5,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2}),1,1);
  add(model,geo(arr('bld')),new THREE.MeshLambertMaterial({color:0x232323}),1,1);model.add(lines(arr('bld_e'),new THREE.LineBasicMaterial({color:0x5c5c5c})));
  add(model,geo(arr('mosque')),new THREE.MeshLambertMaterial({color:0x8f8f8b}),1,1);model.add(lines(arr('mos_e'),new THREE.LineBasicMaterial({color:0xb8b8b4})));
  add(model,geo(arr('pitch')),new THREE.MeshLambertMaterial({color:0x6e6e6b,polygonOffset:true,polygonOffsetFactor:-1}),0,1);
@@ -176,7 +184,7 @@ function mountUI(){if(!ui){ui=document.createElement('section');ui.id='view3d';u
   `<button data-a class="${axo?'on':''}">${L('أكسونومتري','axonometric')}</button><button data-n class="${night?'on':''}">${L('ليل','night')}</button>`+
   `<span class="v3dI" title="${M?.sources||''} — ${L('اسحب: تحريك · الزر الأيمن: تدوير · العجلة: تقريب','drag: move · right-drag: turn · wheel: zoom')}">i</span><button class="v3dX">2D</button>`;
  bar.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{if(axo)setAxo(false);fly(pose(b.dataset.v))});bar.querySelector('[data-a]').onclick=()=>setAxo(!axo);bar.querySelector('[data-n]').onclick=()=>setNight(!night);bar.querySelector('.v3dX').onclick=exit;
- legend.innerHTML=`<div class="lgModel"><span><i class="gl"></i>${L('بيوت الكاريان','Karyan houses')}</span><span><i class="ye"></i>${L('مهدوم','Erased')}</span><span><i style="background:#232323;outline:1px solid #6a6a6a"></i>${L('المباني · ملف الراينو','Buildings · her Rhino file')}</span><span><i style="background:#8f8f8b"></i>${L('المساجد','Mosques')}</span><span><i style="background:#a9a9a5"></i>${L('الأرصفة','Sidewalks')}</span><span><i style="background:#b3b3b1"></i>${L('الشوارع','Streets')}</span><span><i class="lp"></i>${L('لمبات: فراشة · ר','Lamps: butterfly · ר')}</span></div>`+
+ legend.innerHTML=`<div class="lgModel"><span><i class="gl"></i>${L('بيوت الكاريان','Karyan houses')}</span><span><i class="ye"></i>${L('مهدوم','Erased')}</span><span><i style="background:#232323;outline:1px solid #6a6a6a"></i>${L('المباني · ملف الراينو','Buildings · her Rhino file')}</span><span><i style="background:#8f8f8b"></i>${L('المساجد','Mosques')}</span><span><i style="background:#a9a9a5"></i>${L('الأرصفة','Sidewalks')}</span><span><i style="background:#74746f"></i>${L('مساحة خضراء','Green plot')}</span><span><i style="background:#b3b3b1"></i>${L('الشوارع','Streets')}</span><span><i class="lp"></i>${L('لمبات: فراشة · ר','Lamps: butterfly · ר')}</span></div>`+
   `<div class="lgCity"><span><i style="background:#5a5a58"></i>${L('المدينة حوله (خافتة)','The city around (dim)')}</span></div>`;cityK=-1}
 function door(on){const b=document.getElementById('go3d');if(b)b.innerHTML=on?'<b>2D</b><small dir="ltr">'+L('الخريطة','map')+'</small>':'<b>3D</b><small dir="ltr">1:2 000</small>'}
 async function enter(){if(active)return;active=true;door(true);mountUI();ui.hidden=false;if(!ready){ui.classList.add('on','wait');ui.dataset.wait=L('يبني المشهد…','building the scene…')}
