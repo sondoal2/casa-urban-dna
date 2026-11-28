@@ -12,7 +12,7 @@
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 const L=(ar,en)=>window.Locale&&(Locale.language==='ar'||Locale.language==='he')?ar:en;
-const GROUND=(new URLSearchParams(location.search).get('ground')||'A').toUpperCase().replace(/[^A-E]/g,'')||'A';   // the ground texture (A-E, prep/ground_texture.py); A until she chooses
+const GROUND=(new URLSearchParams(location.search).get('ground')||'R').toUpperCase().replace(/[^A-ER]/g,'')||'R';   // the ground texture (prep/ground_texture.py): R = her reference, crisp white roads
 const FOV=32,DEG=Math.PI/180,C33=Math.cos(33.3*DEG),S33=Math.sin(33.3*DEG),EXH=420;
 let M=null,B=null,KH=null,buildP=null,ready=false,R,scene,camP,camO,cam,ctrl,cv,ui,bar,legend,need=true,anim=null,zoomS=null,mid=null,hmid=null;
 let night=false,axo=false,active=false,hemi,sun,model,glass,glassEdge,ctxMat,iso,foot,corners,labels,headMat,haloMat,poolMat,disGeo,disInner=[],base0=0;
