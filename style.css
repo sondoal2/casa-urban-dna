@@ -452,3 +452,6 @@ html[lang=ar] #searchResults button,html[lang=he] #searchResults button{directio
 #view3d .v3dLegend i{display:inline-block;width:14px;height:10px;flex:none}
 #view3d .v3dLegend i.ln{height:2px;background:#fff}
 #view3d .v3dLegend i.gl{background:rgba(243,245,247,.3);outline:1px solid rgba(255,255,255,.6);outline-offset:-1px}
+/* 3D v3.1 legend swatches: the erased as a yellow dashed line, the lamps as a glow */
+#view3d .v3dLegend i.ye{height:0;border-top:2px dashed #FFC20E;width:16px}
+#view3d .v3dLegend i.lp{width:8px;height:8px;border-radius:50%;background:#fff;box-shadow:0 0 6px 2px rgba(255,250,235,.7);margin:0 3px}
