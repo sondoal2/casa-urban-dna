@@ -14,7 +14,7 @@ import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 const L=(ar,en)=>window.Locale&&(Locale.language==='ar'||Locale.language==='he')?ar:en;
 const FOV=32,DEG=Math.PI/180,C33=Math.cos(33.3*DEG),S33=Math.sin(33.3*DEG),EXH=420;
 let M=null,B=null,KH=null,buildP=null,ready=false,R,scene,camP,camO,cam,ctrl,cv,ui,bar,legend,need=true,anim=null,zoomS=null,mid=null,hmid=null;
-let night=false,axo=false,active=false,hemi,sun,model,glass,glassEdge,cityMat,ctxMat,ctxEdge,iso,foot,corners,labels,headMat,haloMat,poolMat,disGeo,disInner=[],base0=0;
+let night=false,axo=false,active=false,hemi,sun,model,glass,glassEdge,ctxMat,iso,foot,corners,labels,headMat,haloMat,poolMat,disGeo,disInner=[],base0=0;
 let ex=0,exGoal=0,cityK=-1,sky=0x141414;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms)),tick=()=>sleep(0),ease=u=>u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2;
 function arr(n){const a=M.arrays[n];if(a.type==='f32')return new Float32Array(B,a.offset,a.length);const i=new Int16Array(B,a.offset,a.length),f=new Float32Array(a.length);for(let k=0;k<a.length;k++)f[k]=i[k]/10;return f}
@@ -56,24 +56,22 @@ async function make(){
  Object.assign(sun.shadow.camera,{left:-760,right:760,top:620,bottom:-620,near:100,far:4400});sun.shadow.camera.updateProjectionMatrix();sun.shadow.bias=-.0004;sun.shadow.normalBias=.6;scene.add(sun,sun.target);
  await tick();
  const D=M.dis,K=M.kar,c=M.c,add=(p,g,m,cast,recv)=>{const o=new THREE.Mesh(g,m);o.castShadow=!!cast;o.receiveShadow=!!recv;p.add(o);return o};
- // the district: a dark sheet, its streets in white (fading near the karyan), the city's buildings dim
+ // ONE language for the whole model, a daytime model (her call 28.11: "night is nice but the idea is not night; the whole 3D in the same
+ // language, only outside the boundary DIM"): the district is the same ground and the same white volumes as the square, at about half the light
  {disGeo=grid(arr('dis_h'),M.dis_grid,D[0],D[1],true,(x,y,s)=>x>=K[0]&&x+s<=K[2]&&y>=K[1]&&y+s<=K[3]);const p=disGeo.attributes.position;
   for(let i=0;i<p.count;i++){const fx=p.getX(i)+c[0],fy=-p.getZ(i)+c[1];if(fx>K[0]-1&&fx<K[2]+1&&fy>K[1]-1&&fy<K[3]+1)disInner.push(i,p.getY(i))}sink(1);
-  add(scene,disGeo,new THREE.MeshLambertMaterial({color:0x1e1e1e}),0,1);
-  cityMat=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});const ov=new THREE.Mesh(disGeo,cityMat);ov.renderOrder=1;scene.add(ov);
-  new THREE.TextureLoader().load('assets/district_streets.png?v=1',t=>{t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;cityMat.map=t;cityMat.needsUpdate=true;cityK=-1;need=true})}
- ctxMat=new THREE.MeshLambertMaterial({color:0x2c2c2c,transparent:true,opacity:1});add(scene,geo(arr('ctx')),ctxMat,0,0);
- ctxEdge=new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.07});scene.add(lines(arr('ctx_edges'),ctxEdge));
+  add(scene,disGeo,new THREE.MeshLambertMaterial({color:0x3a3a38}),0,1)}
+ ctxMat=new THREE.MeshLambertMaterial({color:0x737371,transparent:true,opacity:1});add(scene,geo(arr('ctx')),ctxMat,0,1);
  // axonometric only: a faint isometric grid under the sheet, the karyan's footprint dashed on it, and the dashed lines up to the lifted block
  iso=new THREE.GridHelper(16000,320,0xffffff,0xffffff);iso.material.transparent=true;iso.material.opacity=0;iso.material.depthWrite=false;iso.position.y=-3;iso.rotation.y=0;scene.add(iso);
  foot=lines(arr('fr_kar'),new THREE.LineDashedMaterial({color:0xffffff,transparent:true,opacity:0,dashSize:14,gapSize:9}));scene.add(foot);
  {const pos=new Float32Array(24);corners=lines(pos,new THREE.LineDashedMaterial({color:0xffffff,transparent:true,opacity:0,dashSize:8,gapSize:6}));scene.add(corners)}
  await tick();
- // the karyan square, a block that can lift: dark ground, black sides, soft contours (numbered on its edge, axonometric)
+ // the karyan square, a block that can lift: its ground (streets and open land) mid grey, dark sides, soft contours (numbered on its edge, axo)
  model=new THREE.Group();scene.add(model);
- add(model,grid(KH,M.kar_grid,K[0],K[1],false),new THREE.MeshLambertMaterial({color:0x353533}),0,1);
- add(model,skirt(),new THREE.MeshLambertMaterial({color:0x0d0d0d}),0,0);
- const con=arr('contours');model.add(lines(con,new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.2})));
+ add(model,grid(KH,M.kar_grid,K[0],K[1],false),new THREE.MeshLambertMaterial({color:0x7c7c78}),0,1);
+ add(model,skirt(),new THREE.MeshLambertMaterial({color:0x2a2a2a}),0,0);
+ const con=arr('contours');model.add(lines(con,new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.4})));
  labels=new THREE.Group();labels.visible=false;model.add(labels);
  {const x0=K[0]-c[0],x1=K[2]-c[0],z0=-(K[3]-c[1]),z1=-(K[1]-c[1]),seen=new Set(),placed=[];
   for(let i=0;i<con.length;i+=3){const x=con[i],y=con[i+1],z=con[i+2],side=Math.abs(x-x0)<3?'w':Math.abs(x-x1)<3?'e':Math.abs(z-z0)<3?'n':Math.abs(z-z1)<3?'s':null;if(!side)continue;
@@ -81,9 +79,9 @@ async function make(){
    const s=label(String(lev));s.position.set(x+(side==='w'?-28:side==='e'?28:0),y+4,z+(side==='n'?-22:side==='s'?22:0));labels.add(s)}}
  await tick();
  // her model: blocks grey, buildings white (courtyards as drawn), mosques; pitches and markings; the erased as yellow dashed ghosts
- add(model,geo(arr('blocks')),new THREE.MeshLambertMaterial({color:0x83837f}),1,1);
- const white=new THREE.MeshLambertMaterial({color:0xe6e5e1});add(model,geo(arr('bld')),white,1,1);add(model,geo(arr('mosque')),white,1,1);
- add(model,geo(arr('pitch')),new THREE.MeshLambertMaterial({color:0x5c5c59,polygonOffset:true,polygonOffsetFactor:-1}),0,1);
+ add(model,geo(arr('blocks')),new THREE.MeshLambertMaterial({color:0xbebeba}),1,1);
+ const white=new THREE.MeshLambertMaterial({color:0xf4f3ef});add(model,geo(arr('bld')),white,1,1);add(model,geo(arr('mosque')),white,1,1);
+ add(model,geo(arr('pitch')),new THREE.MeshLambertMaterial({color:0x9c9c98,polygonOffset:true,polygonOffsetFactor:-1}),0,1);
  model.add(lines(arr('marks'),new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.85})));
  model.add(lines(arr('gone_l'),new THREE.LineDashedMaterial({color:0xffc20e,dashSize:1.6,gapSize:1.1})));
  await tick();
@@ -116,7 +114,7 @@ function trees(){const T=arr('trees'),n=T.length/4,rnd=(()=>{let s=11;return()=>
 // lamps that light: the "ר" on her sidewalks (a pole, one arm over the road) and the "butterfly" on the boulevards (a pole opening into a V, two
 // lamps); white heads, a glow around them, and their light on the street (pools: faint by day, strong at night)
 function lamps(){const o=new THREE.Object3D(),grey=new THREE.MeshLambertMaterial({color:0xc6c6c6}),glow=glowTexture(),halo=[],put=(m,i,x,y,z,ry)=>{o.position.set(x,y,z);o.rotation.set(0,ry,0);o.scale.set(1,1,1);o.updateMatrix();m.setMatrixAt(i,o.matrix)};
- headMat=new THREE.MeshBasicMaterial({color:0xffffff});poolMat=new THREE.MeshBasicMaterial({map:glow,transparent:true,opacity:.16,depthWrite:false,blending:THREE.AdditiveBlending,polygonOffset:true,polygonOffsetFactor:-3});
+ headMat=new THREE.MeshBasicMaterial({color:0xffffff});poolMat=new THREE.MeshBasicMaterial({map:glow,transparent:true,opacity:.34,depthWrite:false,blending:THREE.AdditiveBlending,polygonOffset:true,polygonOffsetFactor:-3});
  const P=arr('lamps'),n=P.length/5,V=arr('vlamps'),m=V.length/5;
  const pole=new THREE.InstancedMesh(new THREE.CylinderGeometry(.07,.1,8,6).translate(0,4,0),grey,n),arm=new THREE.InstancedMesh(new THREE.BoxGeometry(.08,.08,1.7).translate(0,7.9,.85),grey,n),
   head=new THREE.InstancedMesh(new THREE.BoxGeometry(.34,.14,.78).translate(0,7.82,1.75),headMat,n);
@@ -128,18 +126,16 @@ function lamps(){const o=new THREE.Object3D(),grey=new THREE.MeshLambertMaterial
  for(let i=0;i<m;i++){const x=V[i*5],y=V[i*5+1],z=V[i*5+2],dx=V[i*5+3],dz=V[i*5+4],ry=Math.atan2(dx,dz);put(vpole,i,x,y,z,ry);put(varm,i*2,x,y,z,ry);put(varm,i*2+1,x,y,z,ry+Math.PI);put(vhead,i*2,x,y,z,ry);put(vhead,i*2+1,x,y,z,ry+Math.PI);
   const px=Math.cos(ry),pz=-Math.sin(ry);for(const sg of [1,-1]){halo.push(x+px*2.45*sg,y+10.75,z+pz*2.45*sg);o.position.set(x+px*6*sg,y+.25,z+pz*6*sg);o.rotation.set(0,ry,0);o.scale.set(17,1,17);o.updateMatrix();pools.setMatrixAt(q++,o.matrix)}}
  for(const k of [pole,arm,head,vpole,varm,vhead,pools])k.frustumCulled=false;pole.castShadow=arm.castShadow=vpole.castShadow=varm.castShadow=true;
- const hg=new THREE.BufferGeometry();hg.setAttribute('position',new THREE.Float32BufferAttribute(halo,3));haloMat=new THREE.PointsMaterial({map:glow,size:6,sizeAttenuation:true,transparent:true,opacity:.45,depthWrite:false,blending:THREE.AdditiveBlending});
+ const hg=new THREE.BufferGeometry();hg.setAttribute('position',new THREE.Float32BufferAttribute(halo,3));haloMat=new THREE.PointsMaterial({map:glow,size:9,sizeAttenuation:true,transparent:true,opacity:.85,depthWrite:false,blending:THREE.AdditiveBlending});
  const hp=new THREE.Points(hg,haloMat);hp.frustumCulled=false;model.add(pole,arm,head,vpole,varm,vhead,pools,hp)}
 // the lift (axonometric): the block rises EXH metres, the ground under it comes back up, the void's edge and the lines down to it appear
 function applyEx(){const e=ease(Math.min(1,Math.max(0,ex)));model.position.y=EXH*e;sink(1-e);
  const K=M.kar,c=M.c,p=corners.geometry.attributes.position;[[K[0],K[1]],[K[2],K[1]],[K[2],K[3]],[K[0],K[3]]].forEach(([fx,fy],i)=>{const x=fx-c[0],z=-(fy-c[1]),g=groundY(fx,fy);p.setXYZ(i*2,x,g,z);p.setXYZ(i*2+1,x,base0+EXH*e,z)});p.needsUpdate=true;corners.computeLineDistances();
- corners.material.opacity=.6*e;foot.material.opacity=.7*e;iso.material.opacity=.07*e;ctxMat.opacity=1-.7*e;ctxEdge.opacity=.07-.03*e;labels.visible=e>.5;cityK=-1;need=true}
+ corners.material.opacity=.6*e;foot.material.opacity=.7*e;iso.material.opacity=.07*e;ctxMat.opacity=1-.5*e;labels.visible=e>.5;need=true}
 function setNight(on){night=on;hemi.intensity=on?.12:1;hemi.color.set(on?0x8d98ab:0xffffff);sun.intensity=on?0:2.3;sky=on?0x0a0a0b:0x141414;scene.background.set(sky);
- poolMat.opacity=on?.75:.16;haloMat.opacity=on?1:.45;haloMat.size=on?9:6;glass.material.opacity=on?.14:.22;glassEdge.material.opacity=on?.42:.5;need=true;bar?.querySelector('[data-n]')?.classList.toggle('on',on)}
+ poolMat.opacity=on?.8:.34;haloMat.opacity=on?1:.85;haloMat.size=on?11:9;glass.material.opacity=on?.14:.22;glassEdge.material.opacity=on?.42:.5;need=true;bar?.querySelector('[data-n]')?.classList.toggle('on',on)}
 function size(){if(!R||!cv.parentNode)return;const w=innerWidth,h=innerHeight;R.setSize(w,h,false);camP.aspect=w/h;camP.updateProjectionMatrix();const s=camO.userData.span||1900;camO.left=-s*w/h/2;camO.right=s*w/h/2;camO.top=s/2;camO.bottom=-s/2;camO.updateProjectionMatrix();need=true}
-// the city around shows from afar and is gone by the karyan view; in the axonometric it is the sheet under the lifted block
-function cityFade(){const d=cam.position.distanceTo(ctrl.target),kp=Math.min(1,Math.max(0,(d-1700)/1700)),e=Math.min(1,Math.max(0,ex)),k=Math.max(kp*(1-e),.85*e);
- if(Math.abs(k-cityK)<.004)return;cityK=k;if(cityMat)cityMat.opacity=cityMat.map?k:0;if(legend)legend.classList.toggle('far',k>.04);need=true}
+function cityFade(){if(legend&&!legend.classList.contains('far'))legend.classList.add('far')}   /* the city is always there, dim (no map layer any more) */
 function loop(){if(!active&&!anim)return;requestAnimationFrame(loop);const ch=ctrl.update();if(anim)step();if(zoomS)zoomStep();
  if(Math.abs(ex-exGoal)>.002){ex+=(exGoal-ex)*.07;if(Math.abs(ex-exGoal)<=.002)ex=exGoal;applyEx()}cityFade();if(ch||need||anim||zoomS){R.render(scene,cam);need=false}}
 function clampTarget(){const D=M.dis,c=M.c,t=ctrl.target;t.x=Math.min(Math.max(t.x,D[0]-c[0]),D[2]-c[0]);t.z=Math.min(Math.max(t.z,-(D[3]-c[1])),-(D[1]-c[1]))}
@@ -170,8 +166,8 @@ function mountUI(){if(!ui){ui=document.createElement('section');ui.id='view3d';u
   `<button data-a class="${axo?'on':''}">${L('أكسونومتري','axonometric')}</button><button data-n class="${night?'on':''}">${L('ليل','night')}</button>`+
   `<span class="v3dI" title="${M?.sources||''} — ${L('اسحب: تحريك · الزر الأيمن: تدوير · العجلة: تقريب','drag: move · right-drag: turn · wheel: zoom')}">i</span><button class="v3dX">2D</button>`;
  bar.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{if(axo)setAxo(false);fly(pose(b.dataset.v))});bar.querySelector('[data-a]').onclick=()=>setAxo(!axo);bar.querySelector('[data-n]').onclick=()=>setNight(!night);bar.querySelector('.v3dX').onclick=exit;
- legend.innerHTML=`<div class="lgModel"><span><i class="gl"></i>${L('بيوت الكاريان','Karyan houses')}</span><span><i class="ye"></i>${L('مهدوم','Erased')}</span><span><i style="background:#e6e5e1"></i>${L('المباني · ملف الراينو','Buildings · her Rhino file')}</span><span><i style="background:#83837f"></i>${L('البلوكات','Blocks')}</span><span><i class="lp"></i>${L('لمبات: فراشة · ר','Lamps: butterfly · ר')}</span></div>`+
-  `<div class="lgCity"><span><i class="ln"></i>${L('شوارع المدينة','City streets')}</span><span><i style="background:#2c2c2c;outline:1px solid #444"></i>${L('مباني المدينة','City buildings')}</span></div>`;cityK=-1}
+ legend.innerHTML=`<div class="lgModel"><span><i class="gl"></i>${L('بيوت الكاريان','Karyan houses')}</span><span><i class="ye"></i>${L('مهدوم','Erased')}</span><span><i style="background:#f4f3ef"></i>${L('المباني · ملف الراينو','Buildings · her Rhino file')}</span><span><i style="background:#bebeba"></i>${L('البلوكات','Blocks')}</span><span><i class="lp"></i>${L('لمبات: فراشة · ר','Lamps: butterfly · ר')}</span></div>`+
+  `<div class="lgCity"><span><i style="background:#5a5a58"></i>${L('المدينة حوله (خافتة)','The city around (dim)')}</span></div>`;cityK=-1}
 function door(on){const b=document.getElementById('go3d');if(b)b.innerHTML=on?'<b>2D</b><small dir="ltr">'+L('الخريطة','map')+'</small>':'<b>3D</b><small dir="ltr">1:2 000</small>'}
 async function enter(){if(active)return;active=true;door(true);mountUI();ui.hidden=false;if(!ready){ui.classList.add('on','wait');ui.dataset.wait=L('يبني المشهد…','building the scene…')}
  try{await build()}catch(e){console.warn('3D',e);active=false;door(false);ui.hidden=true;return}
