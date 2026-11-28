@@ -52,7 +52,7 @@ window.Threats=(()=>{let T=null,cv=null,cx=null,on=true,DM=null,upTo=9999,showDM
  // therefore rides the same CSS transform as the map and nothing repaints per frame; the old own canvas + rAF loop (18.11) are gone.
  function paintOn(ctx2){if(!on||!T||window.Ex13World||typeof screen!=='function'||typeof view==='undefined')return;cx=ctx2;cx.save();cx.setLineDash([]);cx.lineCap='butt';cx.lineJoin='miter';cx.globalAlpha=1;
   // demolished: gold — traced outline where we have one, else a dashed circle at the documented place
-  for(const s of T.demolished){cx.strokeStyle='rgba(255,255,255,.35)';cx.fillStyle='rgba(0,0,0,.18)';cx.lineWidth=.8;
+  for(const s of T.demolished){if(window.Archive?.covering&&!s.rings)continue;/* the press circles step back while an archive record covers the map */cx.strokeStyle='rgba(255,255,255,.35)';cx.fillStyle='rgba(0,0,0,.18)';cx.lineWidth=.8;
    if(s.rings){cx.beginPath();for(const r of s.rings)r.forEach((p,i)=>{const [x,y]=screen(p[0],p[1]);i?cx.lineTo(x,y):cx.moveTo(x,y)});cx.closePath();cx.fill('evenodd');cx.stroke()}
    else{const [x,y]=screen(s.x,s.y),R=Math.max(7,s.r*view.s);if(!near(x,y,R))continue;cx.setLineDash([4,3]);cx.beginPath();cx.arc(x,y,R,0,7);cx.fill();cx.stroke();cx.setLineDash([])}}
   // team wadi study (data/wadi_study.json): flood-affected areas by impact level, approximate flood extent,

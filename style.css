@@ -366,3 +366,5 @@ html[lang=ar] #searchResults button,html[lang=he] #searchResults button{directio
 #archiveBar .arSrc{color:#8C8D91;font-size:11px;white-space:nowrap}
 #archiveBar .arX{background:none;border:0;color:#8C8D91;font:16px Arial,sans-serif;cursor:pointer;padding:0 2px}#archiveBar .arX:hover{color:#F3F3ED}
 @media(max-width:700px){#archiveBar{bottom:44px;gap:8px;font-size:12px}#archiveBar .arSrc{display:none}}
+#archiveBar .arPlan{background:none;border:1px solid #6A6B6F;color:#C9CACD;font:500 13px 'Readex Pro','Noto Kufi Arabic',Arial,sans-serif;padding:3px 9px;cursor:pointer;white-space:nowrap}
+#archiveBar .arPlan:hover{color:#F3F3ED;border-color:#F3F3ED}#archiveBar .arPlan.on{background:#F3F3ED;color:#0A0A0A;border-color:#F3F3ED}
