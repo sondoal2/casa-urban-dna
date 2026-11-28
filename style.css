@@ -437,3 +437,9 @@ html[lang=ar] #searchResults button,html[lang=he] #searchResults button{directio
 #seaLayer[hidden]{display:none}
 #seaLayer i{position:absolute;inset:0;background:url(assets/sea.jpg?v=1) repeat;transition:opacity .6s ease}
 #seaLayer i+i{opacity:0}
+/* 28.11.2026 evening — 3D v3 is a mode of the map: it sits over the map canvas but under the header (z 100) and the scale strip (z 25), and fades */
+#view3d{z-index:20!important;background:#161616;opacity:0;transition:opacity .5s ease}
+#view3d.on{opacity:1}
+#view3d.wait::after{content:attr(data-wait);position:absolute;inset:0;display:grid;place-items:center;color:#C9CACD;font:400 14px 'Readex Pro','Noto Kufi Arabic',Arial,sans-serif}
+#view3d .v3dBar{bottom:22px}
+#go3d small{font-size:9px}
