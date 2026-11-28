@@ -316,3 +316,10 @@ html[lang=ar] .navigator #chapterMenu .menuHome>button,html[lang=ar] .navigator 
 .traceHelp,.caseReadiness{background:#202020;border-color:#F3F3ED}.caseReadiness{border-inline-start-color:#FFC20E}
 /* 28.11.2026 — the wheel zoom moves the canvas with a CSS transform every frame; the old 0.5 s transition on #map (left over from the tilt view) was easing every step and every repaint reset, which read as pulses. No transition, own compositor layer. */
 #map,#windLayer,#busLayer{transition:none}#map{will-change:transform}#threatLayer{display:none}
+/* 28.11.2026 — the landing fold: what the atlas holds, under 'more' */
+#welcome #welcomeMore{display:inline-block;margin-top:1.6vh;padding:0 0 .3em;background:none;border:0;border-bottom:1px solid #6A6B6F;color:#A6A7AB;font:400 clamp(12px,.95vw,15px)/1 'Readex Pro','Noto Kufi Arabic',Arial,sans-serif;cursor:pointer}
+#welcome #welcomeMore:hover,#welcome #welcomeMore:focus-visible{color:#F3F3ED;border-bottom-color:#F3F3ED;outline:0}
+#welcome #welcomeMoreText{margin-top:1.6vh;max-width:34em;max-height:34vh;overflow:auto;font:300 clamp(12px,1vw,16px)/1.65 'Readex Pro','Noto Kufi Arabic',Arial,sans-serif;color:#C9CACD;text-align:start}
+#welcome #welcomeMoreText p{margin:0 0 .55em}#welcome #welcomeMoreText[hidden]{display:none}
+@media(max-width:700px){#welcome #welcomeMoreText{max-height:26vh;font-size:12px}}
+#welcome.more:before{background:linear-gradient(180deg,#202020 0%,#202020f0 42%,#202020b3 60%,#20202000 82%,#202020e6 100%)}
