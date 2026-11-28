@@ -28,7 +28,7 @@ window.Archive=(()=>{
   ctx.restore()}
 
  /* ---- record 2: the years ---- */
- let years=[],year=null,bar=null,kept=null,plan=false;   // years: [{y, release, src}]; kept: the map's own streets/buildings switches while a record covers the map; plan: record 3 on
+ let years=[],year=null,bar=null,kept=null,plan=false,notice=false;   // years: [{y, release, src}]; kept: the map's own streets/buildings switches while a record covers the map; plan: record 3 on
  async function prepYears(){
   const d=await fetch('data/demolition_v4.json?v=1').then(r=>r.ok?r.json():null).catch(()=>null);const rel=d?.releases||{};
   if(window.Imagery&&Imagery.catalogStatus!=='ready')await Imagery.loadCatalog().catch(()=>{});
@@ -53,12 +53,18 @@ window.Archive=(()=>{
  function drawBar(){if(!bar)return;const ys=years.map(v=>`<button data-y="${v.y}" class="${year===v.y?'on':''}">${v.y}</button>`).join('');
   bar.innerHTML=`<span class="arT">${L('أرشيف الرحامنة','Er-Rhamna archive')}</span><div class="arRuler" dir="ltr"><button data-y="map" class="${year===null?'on':''}">${L('الخريطة','map')}</button>${ys}</div>`+
    `<button class="arPlan ${plan?'on':''}" aria-pressed="${plan}">${L('مخطط الدولة','the State plan')}</button>`+
+   `<button class="arPlan arNotice ${notice?'on':''}" aria-pressed="${notice}">${L('إشعار الإخلاء','eviction notice')}</button>`+
    `<label class="arTr"><input type="checkbox" ${tracing?'checked':''}> ${L('الرسم باليد','hand tracing')}</label><span class="arSrc" dir="ltr">${stamp()}</span><button class="arX" aria-label="close">×</button>`;
   bar.querySelectorAll('[data-y]').forEach(b=>b.onclick=()=>setYear(b.dataset.y==='map'?null:+b.dataset.y));
-  bar.querySelector('.arPlan').onclick=()=>setPlan(!plan);
+  bar.querySelector('.arPlan:not(.arNotice)').onclick=()=>setPlan(!plan);bar.querySelector('.arNotice').onclick=()=>{notice=!notice;drawBar()};
+  let card=document.getElementById('noticeCard');if(notice){if(!card){card=document.createElement('aside');card.id='noticeCard';document.body.appendChild(card)}card.hidden=false;
+   card.innerHTML=`<b>${L('إشعار إخلاء · «بلوك 10»','Eviction notice · "block 10"')}</b><span class="ncDate" dir="ltr">7.11.2026 · ${L('مهلة 15 يوم','15 days')}</span>`+
+    `<p>${L('إشعار بإخلاء «بلوك 10» من كاريان الرحامنة خلال 15 يوماً.','A notice to clear "block 10" of Karyan Er-Rhamna within 15 days.')}</p>`+
+    `<p class="ncWarn">${L('نص الإشعار الأصلي ما انقرا، ومكان «بلوك 10» داخل الكاريان مش معروف لنا.','The notice itself was not read, and where "block 10" lies inside the karyan is not known to us.')}</p>`+
+    `<a href="https://al3omk.com/1207438.html" target="_blank" rel="noopener" dir="ltr">al3omk · Mustapha Monjim · 7 Nov 2026 ↗</a>`}else if(card)card.hidden=true;
   bar.querySelector('.arTr input').onchange=e=>{tracing=e.target.checked;render()};bar.querySelector('.arX').onclick=close}
  function open(){if(!bar){bar=document.createElement('div');bar.id='archiveBar';document.body.appendChild(bar)}bar.hidden=false;drawBar()}
- function close(){if(bar)bar.hidden=true;year=null;plan=false;tracing=true;apply()}
+ function close(){if(bar)bar.hidden=true;year=null;plan=false;notice=false;const c=document.getElementById('noticeCard');if(c)c.hidden=true;tracing=true;apply()}
  // left / right step through the years while the ruler is open
  document.addEventListener('keydown',e=>{if(!bar||bar.hidden||e.target.closest?.('input,textarea,select'))return;const all=[null,...years.map(v=>v.y)],i=all.indexOf(year);
   if(e.key==='ArrowRight'){setYear(all[Math.min(all.length-1,i+1)]);e.preventDefault()}else if(e.key==='ArrowLeft'){setYear(all[Math.max(0,i-1)]);e.preventDefault()}});
