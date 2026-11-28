@@ -314,3 +314,5 @@ html[lang=ar] .navigator #chapterMenu .menuHome>button,html[lang=ar] .navigator 
 #wipe13{display:none}
 .periodRail{background:#6A6B6F}.periodRail button{background:#202020;color:#F3F3ED}.periodRail button[aria-pressed=true]{background:#F3F3ED;color:#1A1A1A}
 .traceHelp,.caseReadiness{background:#202020;border-color:#F3F3ED}.caseReadiness{border-inline-start-color:#FFC20E}
+/* 28.11.2026 — the wheel zoom moves the canvas with a CSS transform every frame; the old 0.5 s transition on #map (left over from the tilt view) was easing every step and every repaint reset, which read as pulses. No transition, own compositor layer. */
+#map,#windLayer,#busLayer{transition:none}#map{will-change:transform}
