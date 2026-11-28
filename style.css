@@ -355,3 +355,14 @@ html[lang=ar] #searchResults button,html[lang=he] #searchResults button{directio
 #gate.playing .gateBar{opacity:1}
 #gate .gateSkip{position:absolute;bottom:26px;right:28px;background:none;border:0;color:#8C8D91;font:400 12px 'Readex Pro','Noto Kufi Arabic',Arial,sans-serif;cursor:pointer}
 #gate .gateSkip:hover{color:#F3F3ED}
+/* 28.11.2026 — the Er-Rhamna archive ruler: one black strip at the foot, the years as plain text, the active one underlined */
+#archiveBar{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:30;display:flex;align-items:center;gap:16px;background:#0A0A0A;color:#F3F3ED;padding:8px 14px;font:400 13px/1.4 'Readex Pro','Noto Kufi Arabic',Arial,sans-serif;max-width:calc(100vw - 32px);flex-wrap:wrap;justify-content:center}
+#archiveBar[hidden]{display:none}
+#archiveBar .arT{font-weight:600;white-space:nowrap}
+#archiveBar .arRuler{display:flex;gap:2px}
+#archiveBar .arRuler button{background:none;border:0;color:#A6A7AB;font:500 13px 'Readex Pro','Noto Kufi Arabic',Arial,sans-serif;padding:3px 7px;cursor:pointer;border-bottom:1px solid transparent}
+#archiveBar .arRuler button:hover{color:#F3F3ED}#archiveBar .arRuler button.on{color:#FFFFFF;border-bottom-color:#FFFFFF}
+#archiveBar .arTr{display:flex;align-items:center;gap:5px;color:#C9CACD;white-space:nowrap;cursor:pointer}#archiveBar .arTr input{accent-color:#F3F3ED}
+#archiveBar .arSrc{color:#8C8D91;font-size:11px;white-space:nowrap}
+#archiveBar .arX{background:none;border:0;color:#8C8D91;font:16px Arial,sans-serif;cursor:pointer;padding:0 2px}#archiveBar .arX:hover{color:#F3F3ED}
+@media(max-width:700px){#archiveBar{bottom:44px;gap:8px;font-size:12px}#archiveBar .arSrc{display:none}}

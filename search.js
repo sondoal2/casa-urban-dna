@@ -38,7 +38,7 @@ window.Search=(()=>{
   const x0=view.x,y0=view.y,s0=view.s,x1=(b[0]+b[2])/2,y1=(b[1]+b[3])/2,dist=Math.hypot(x1-x0,y1-y0);
   const both=Math.min(W/(dist+W/s0),H/(dist+H/s0));const l0=Math.log(s0),l1=Math.log(s1),lm=Math.min(l0,l1,Math.log(Math.max(both,minScale()))),c=2*lm-(l0+l1)/2;
   const T=o.T||Math.min(1400,500+dist*.04),t0=performance.now();const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
-  const step=now=>{const t=Math.min(1,(now-t0)/T),e=ease(t),u=1-t;view.x=x0+(x1-x0)*e;view.y=y0+(y1-y0)*e;view.s=Math.exp(u*u*l0+2*u*t*(t<1?c:l1)+t*t*l1);fastFrame=t<1;gestureBase=null;render();if(t<1)requestAnimationFrame(step);else{view.s=s1;render()}};
+  const step=now=>{const t=Math.min(1,(now-t0)/T),e=ease(t),u=1-t;view.x=x0+(x1-x0)*e;view.y=y0+(y1-y0)*e;view.s=Math.exp(u*u*l0+2*u*t*(t<1?c:l1)+t*t*l1);fastFrame=t<1;gestureBase=null;render();if(t<1)requestAnimationFrame(step);else{view.s=s1;render();o.done?.()}};
   requestAnimationFrame(step)}
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  // the found place in white over everything (screen pixels, drawn from app.js paint after the data layers)
@@ -62,7 +62,7 @@ window.Search=(()=>{
   list.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-i]');if(b){e.preventDefault();fly(shown[+b.dataset.i])}});
   document.addEventListener('pointerdown',e=>{if(!box.contains(e.target))list.hidden=true})}
  function localize(){if(input)input.placeholder=L('ابحث عن حي أو شارع','Search a district or street');if(go)go.textContent=L('الرحامنة ↘','Er-Rhamna ↘')}
- function rhamna(){const it=items?.find(x=>x.kind==='karyan');if(!it){setTimeout(rhamna,400);return}if(typeof setMenu==='function')setMenu(false);input.value='';fly(it,{T:3800,fit:.42})}
+ function rhamna(){const it=items?.find(x=>x.kind==='karyan');if(!it){setTimeout(rhamna,400);return}if(typeof setMenu==='function')setMenu(false);input.value='';fly(it,{T:3800,fit:.42,done:()=>window.Archive?.open()})}
  // build in the background as soon as the map data is in (preload, never at the first keystroke)
  (function wait(){if(window.DNA?.ready&&window.Threats?.demolitions){build().then(()=>{if(input&&input.value.trim())show()});return}setTimeout(wait,800)})();
  mount();const ap=window.applyLanguage;
