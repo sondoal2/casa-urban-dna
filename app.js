@@ -25,8 +25,9 @@ function indexRoad(r){for(let x=Math.floor(r.b[0]/renderCell);x<=Math.floor(r.b[
 function inView(index,size,box){const out=new Set();for(let x=Math.floor(box[0]/size);x<=Math.floor(box[2]/size);x++)for(let y=Math.floor(box[1]/size);y<=Math.floor(box[3]/size);y++){let list=index.get(x+','+y);if(list)for(let item of list)if(overlap(item.b,box))out.add(item)}return out}
 function beginGesture(){if(!gestureBase)gestureBase={...view};$('#tip').hidden=true}
 function render(){if(gestureBase&&ready&&!drawMode){const r=view.s/gestureBase.s,tx=(gestureBase.x-view.x)*view.s,ty=(view.y-gestureBase.y)*view.s;canvas.style.transform=(document.body.classList.contains('tilt13')?'perspective(1300px) rotateX(50deg) scale(1.45) ':'')+`translate(${tx}px,${ty}px) scale(${r})`;clearTimeout(renderTimer);renderTimer=setTimeout(()=>{gestureBase=null;paint()},60);window.City3D?.draw();
-  // like a web map: keep redrawing during a long zoom/pan (every ~100 ms) instead of stretching one frame and snapping at the end
-  if(performance.now()-(window.__lastPaint||0)>60){window.__lastPaint=performance.now();gestureBase=null;fastFrame=true;requestAnimationFrame(paint)}return}if(renderPending)return;renderPending=true;requestAnimationFrame(paint)}
+  // 28.11.2026: a zoom-in rides the compositor alone (no repaint until the wheel rests), like a tile map; the frame is repainted mid-gesture only
+  // when it stops covering the screen: zooming out past 15 % or panning past 12 % of the view, and then at most every 120 ms.
+  if((r<.85||Math.abs(tx)>W*.12||Math.abs(ty)>H*.12)&&performance.now()-(window.__lastPaint||0)>120){window.__lastPaint=performance.now();gestureBase=null;fastFrame=true;requestAnimationFrame(paint)}return}if(renderPending)return;renderPending=true;requestAnimationFrame(paint)}
 function endGesture(){gestureBase=null;clearTimeout(renderTimer);render()}
 function paint(){renderPending=false;canvas.style.transform='';gestureBase=null;const d=Math.min(devicePixelRatio||1,1.5);if(canvas.width!==Math.round(W*d)||canvas.height!==Math.round(H*d)){canvas.width=Math.round(W*d);canvas.height=Math.round(H*d)}ctx.setTransform(d,0,0,d,0,0);// the GPU draws buildings + streets underneath in 1.3 (City3D), so the canvas keeps only the data on top
 const glb=!!(window.Ex13?.active&&window.City3D?.ready&&!window.Imagery?.state.enabled&&!window.Ex13World&&!light);window.GLBase=glb;if(glb&&!((window.TiltK||1)<1))ctx.clearRect(0,0,W,H);else{ctx.fillStyle=light?'#f4f4f0':'#202020';ctx.fillRect(0,0,W,H)}if(!ready)return;
@@ -50,6 +51,7 @@ const glb=!!(window.Ex13?.active&&window.City3D?.ready&&!window.Imagery?.state.e
   if(window.ChangeScan)ChangeScan.paint(ctx,bounds);if(window.PreciseScan)PreciseScan.paint(ctx,bounds);if(window.DemoReview)DemoReview.paint(ctx,bounds);
  }
  for(let b of [hovered,selected]){if(!b)continue;if(!b.path)b.path=pathFor(b.r);ctx.fillStyle=b===selected?'#FFFFFF':'#A6A7AB';ctx.fill(b.path,'evenodd');ctx.lineWidth=1.4/view.s;ctx.strokeStyle=light?'#111':'#fff';ctx.stroke(b.path)}ctx.restore();
+ if(window.Threats?.paintOn&&!ex13)Threats.paintOn(ctx);
  for(let key of ['A','B']){let s=samples[key];if(s)drawBox(s.box,key)}if(draft)drawBox(draft,drawMode||'A');
  let raw=110/view.s,pow=10**Math.floor(Math.log10(raw)),nice=[1,2,5,10].map(n=>n*pow).find(n=>n>=raw)||pow*10;$('#scale').textContent=(nice>=1000?fmt(nice/1000,1)+' km':fmt(nice)+' m')+' ━';
 }
