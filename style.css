@@ -468,14 +468,4 @@ html[lang=ar] #searchResults button,html[lang=he] #searchResults button{directio
 #view3d .v3dLegend i.sy{background:#FFC20E}
 #view3d .v3dLegend i.sg{background:rgba(255,194,14,.22);outline:1px solid rgba(255,194,14,.75);outline-offset:-1px}
 #view3d .v3dLegend i.sq{height:0;border-top:2px solid #FFFFFF;width:16px}
-#view3d .v3dInv{position:absolute;inset:0;z-index:40;display:grid;grid-template-rows:auto 1fr auto;background:rgba(10,10,10,.97);color:#F3F3ED;font:400 13px 'Readex Pro','Noto Kufi Arabic',Arial,sans-serif}
-#view3d .v3dInv[hidden]{display:none}
-#view3d .invTop{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 20px;border-bottom:1px solid #262626}
-#view3d .invTop b{font-weight:600}#view3d .invBy{color:#8C8D91;font-size:12px}
-#view3d .invTabs{display:flex;gap:4px;margin-inline-start:auto}
-#view3d .invTabs button,#view3d .invX{background:none;border:0;color:#A6A7AB;font:500 13px 'Readex Pro','Noto Kufi Arabic',Arial,sans-serif;padding:4px 9px;cursor:pointer}
-#view3d .invTabs button.on{color:#FFC20E}#view3d .invTabs button:hover,#view3d .invX:hover{color:#fff}#view3d .invX{font:20px Arial,sans-serif}
-#view3d .invView{overflow:hidden;display:grid;place-items:center;padding:16px;min-height:0}
-#view3d .invView img{max-width:100%;max-height:100%;object-fit:contain;background:#fff;cursor:zoom-in;display:block}
-#view3d .invView.zoom{overflow:auto;place-items:start}#view3d .invView.zoom img{max-width:none;max-height:none;cursor:zoom-out}
-#view3d .invCap{margin:0;padding:10px 20px 16px;color:#A6A7AB;font-size:12px;line-height:1.5;max-width:900px}
+#view3d .v3dLegend .lgInv{display:none}#view3d .v3dLegend.inv .lgInv{display:grid}
