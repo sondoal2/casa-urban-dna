@@ -20,7 +20,7 @@ const FOV=32,DEG=Math.PI/180,C33=Math.cos(33.3*DEG),S33=Math.sin(33.3*DEG),EXH=4
 let M=null,B=null,KH=null,buildP=null,ready=false,R,scene,camP,camO,cam,ctrl,cv,ui,bar,legend,need=true,anim=null,zoomS=null,mid=null,hmid=null;
 let night=false,axo=false,active=false,hemi,sun,model,glass,glassEdge,ctxMat,iso,foot,corners,labels,headMat,haloMat,poolMat,disGeo,disInner=[],base0=0;
 let nightEdge=null,fatMats=[],labelsPainted=false;
-let progOn=false,progSel=null,PG=null,PV={},schemeKind='res',GI=null,invP=null,blvG=null,gndGeo=null,groundMesh=null,conLines=null,sqBlock=null,skyKeep=null,scheme=null,schemeOn=false,schemeLater=false,SC=null,laterG=null,todayObjs=[],schemeP=null,scOutline=null,scCorners=null,invUI=null;
+let sqBase=0,sqGroundSolid=[],progOn=false,progSel=null,PG=null,PV={},schemeKind='res',GI=null,invP=null,blvG=null,gndGeo=null,groundMesh=null,conLines=null,sqBlock=null,skyKeep=null,scheme=null,schemeOn=false,schemeLater=false,SC=null,laterG=null,todayObjs=[],schemeP=null,scOutline=null,scCorners=null,invUI=null;
 const SCH_LIFT=170;
 let ex=0,exGoal=0,cityK=-1,sky=0x141414;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms)),tick=()=>sleep(0),ease=u=>u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2;
@@ -208,7 +208,7 @@ function progTag(grp,txt,x,y,z){const rtl=/[؀-ۿ]/.test(txt),k=4,c=document.cre
 function schemeNums(){if(!SC)return'';const n=SC.numbers,f=v=>Number(v).toLocaleString('en-US');
  return L(`${f(n.today)} أسرة اليوم · ${f(n.home_y1)} لها بيت بالسنة الأولى · ${f(n.without)} بلا مكان`,`${f(n.today)} households today · ${f(n.home_y1)} with a home in year 1 · ${f(n.without)} without a place`)}
 function buildScheme(){return schemeP||(schemeP=(async()=>{
- const [J,Bs]=await Promise.all([fetch('data/scheme3d.json?v=6').then(r=>r.json()),fetch('data/scheme3d.bin?v=6').then(r=>r.arrayBuffer())]);SC=J;const c=M.c,add=(p_,g_,m_,cs,rc)=>{const o=new THREE.Mesh(g_,m_);o.castShadow=!!cs;o.receiveShadow=!!rc;p_.add(o);return o};
+ const [J,Bs]=await Promise.all([fetch('data/scheme3d.json?v=7').then(r=>r.json()),fetch('data/scheme3d.bin?v=7').then(r=>r.arrayBuffer())]);SC=J;const c=M.c,add=(p_,g_,m_,cs,rc)=>{const o=new THREE.Mesh(g_,m_);o.castShadow=!!cs;o.receiveShadow=!!rc;p_.add(o);return o};
  const a=n=>{const q=J.arrays[n],i=new Int16Array(Bs,q.offset,q.length),f=new Float32Array(q.length);for(let k=0;k<q.length;k++)f[k]=i[k]/10;return f};
  const g=J.grid,mk=new Uint8Array(g.ni*g.nj);for(const k of J.mask){const i=Math.floor(k/g.nj),j=k%g.nj;mk[(g.nj-1-j)*g.ni+i]=255}
  const tex=new THREE.DataTexture(mk,g.ni,g.nj,THREE.RedFormat);tex.magFilter=tex.minFilter=THREE.NearestFilter;tex.needsUpdate=true;
@@ -231,7 +231,13 @@ function buildScheme(){return schemeP||(schemeP=(async()=>{
   for(let k=0;k<4;k++){const [ax,az]=cs[k],[bx,bz]=cs[(k+1)%4];for(let t=0;t<n;t++){const xa=ax+(bx-ax)*t/n,za=az+(bz-az)*t/n,xb=ax+(bx-ax)*(t+1)/n,zb=az+(bz-az)*(t+1)/n,ya=gy(xa,za)+.02,yb=gy(xb,zb)+.02,u0=run/60,u1=(run+4)/60,v=y=>(y-base)/34;run+=4;
    sp.push(xa,ya,za,xa,base,za,xb,yb,zb,xb,yb,zb,xa,base,za,xb,base,zb);su.push(u0,v(ya),u0,0,u1,v(yb),u1,v(yb),u0,0,u1,0);ep.push(xa,ya,za,xb,yb,zb)}}
   const sk=new THREE.BufferGeometry();sk.setAttribute('position',new THREE.Float32BufferAttribute(sp,3));sk.setAttribute('uv',new THREE.Float32BufferAttribute(su,2));sk.computeVertexNormals();
-  add(sqBlock,sk,new THREE.MeshLambertMaterial({map:earthTexture(),color:0xffffff,side:THREE.DoubleSide}),0,0);sqBlock.add(lines(new Float32Array(ep),new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.7})))}
+  add(sqBlock,sk,new THREE.MeshLambertMaterial({map:earthTexture(),color:0xffffff,side:THREE.DoubleSide}),0,0);sqBase=base;
+  {const sp2=[];const cx_=g.x0+L/2,cz_=g.z0+L/2;for(let k=0;k<sp.length;k+=9){const a_=[sp[k],sp[k+1],sp[k+2]],b_=[sp[k+3],sp[k+4],sp[k+5]],c_=[sp[k+6],sp[k+7],sp[k+8]];
+    const u=[b_[0]-a_[0],b_[1]-a_[1],b_[2]-a_[2]],w=[c_[0]-a_[0],c_[1]-a_[1],c_[2]-a_[2]],nx=u[1]*w[2]-u[2]*w[1],nz=u[0]*w[1]-u[1]*w[0],mx=(a_[0]+b_[0]+c_[0])/3-cx_,mz=(a_[2]+b_[2]+c_[2])/3-cz_;
+    if(nx*mx+nz*mz<0)sp2.push(...a_,...c_,...b_);else sp2.push(...a_,...b_,...c_)}
+   const bt=[g.x0,base,g.z0,g.x0+L,base,g.z0,g.x0+L,base,g.z0+L,g.x0,base,g.z0,g.x0+L,base,g.z0+L,g.x0,base,g.z0+L];
+   const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.Float32BufferAttribute(sp2.concat(bt),3));const sgm=new THREE.Mesh(sg,new THREE.MeshBasicMaterial({visible:false}));sqBlock.add(sgm);
+   const tg=new THREE.Mesh(q,new THREE.MeshBasicMaterial({visible:false}));sqBlock.add(tg);sqGroundSolid=[tg,sgm]}sqBlock.add(lines(new Float32Array(ep),new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.7})))}
  const G=new THREE.Group();G.visible=false;
  const po={polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4};
  gndGeo={pave:geo(a('gnd_pave')),road:geo(a('gnd_road')),pitch:geo(a('gnd_pitch')),shared:geo(a('gnd_shared'))};
@@ -267,7 +273,7 @@ function buildScheme(){return schemeP||(schemeP=(async()=>{
    const m=new THREE.Mesh(q,faceText(txt,A*.92,Bh*.92,l.en==='PITCH'?'#f2f2ee':'#1b1b1b'));m.position.set(l.x,0,l.z);m.renderOrder=4;G.add(m)}
   else{const m=new THREE.Mesh(plane(A,Bh,1,1),faceText(txt,A,Bh,l.on==='kept'?'#111111':'#f2f2ee'));m.position.set(l.x,l.y,l.z);m.renderOrder=4;G.add(m)}}
  // inside: the floors (white, seen only where the section cuts), the inner faces of the walls, people in yellow (in the alleys, the squares, on the floors)
- {const sl=geo(a('slabs'));add(G,sl,new THREE.MeshLambertMaterial({color:0xeeeeea,side:THREE.DoubleSide}),0,1)}
+ slabSrc.res=a('slabs');
  for(const m of [...G.children])if(m.userData.vol)inner(G,m);
  // (people removed, her 29.11: "the people are columns? remove them")
  for(const l of J.labels)if(l.on==='public'||l.en==='SCHOOL E101')progTag(G,L(l.ar,l.en),l.x,l.y!=null?l.y:groundY(l.x+c[0],-l.z+c[1])+11.5,l.z);
@@ -278,7 +284,10 @@ function buildScheme(){return schemeP||(schemeP=(async()=>{
   for(let k=0;k<4;k++){const [ax,az]=cs[k],[bx,bz]=cs[(k+1)%4];for(let t=0;t<L;t+=4){const u=t/L,v=Math.min(1,(t+4)/L),xa=ax+(bx-ax)*u,za=az+(bz-az)*u,xb=ax+(bx-ax)*v,zb=az+(bz-az)*v;pts.push(xa,gy(xa,za),za,xb,gy(xb,zb),zb)}}
   scOutline=fat(pts,{linewidth:1.8,opacity:.9,color:0xffffff});scOutline.visible=false;model.add(scOutline);
   scCorners=lines(new Float32Array(24),new THREE.LineDashedMaterial({color:0xffffff,transparent:true,opacity:0,dashSize:6,gapSize:4}));scCorners.userData.cs=cs.map(([x,z])=>[x,gy(x,z)-.5,z]);scCorners.visible=false;model.add(scCorners)}
- G.visible=true;sqBlock.add(G,blvG);model.add(sqBlock);scheme=G;clipAll(sqBlock);for(const m of [PV.ghost,PV.yellow]){m.clippingPlanes=[secPlane];m.needsUpdate=true}const ln=legend?.querySelector('.lgNum');if(ln)ln.textContent=schemeNums();return G})())}
+ G.visible=true;sqBlock.add(G,blvG);model.add(sqBlock);scheme=G;clipAll(sqBlock);
+ {const bb=new THREE.Box3();for(const m of [PV.home,PV.work,PV.public,PV.kept]){m.geometry.computeBoundingBox();bb.union(m.geometry.boundingBox)}capY=[sqBase-2,bb.max.y+2]}
+ capGroup(sqGroundSolid,0x2a2927,1,sqBlock);capGroup([PV.home,PV.work,PV.public,PV.kept],0x161616,2,G);
+ {const g_=new THREE.BufferGeometry();g_.setAttribute('position',new THREE.BufferAttribute(new Float32Array(60000),3));secLines=new THREE.LineSegments(g_,new THREE.LineBasicMaterial({color:0xf2f2ee}));secLines.visible=false;secLines.frustumCulled=false;secLines.renderOrder=5;sqBlock.add(secLines)}for(const m of [PV.ghost,PV.yellow]){m.clippingPlanes=[secPlane];m.needsUpdate=true}const ln=legend?.querySelector('.lgNum');if(ln)ln.textContent=schemeNums();return G})())}
 async function setScheme(kind){if(kind===true)kind='res';schemeOn=!!kind;if(kind)schemeKind=kind;
  bar?.querySelector('[data-s]')?.classList.toggle('on',kind==='res');bar?.querySelector('[data-inv]')?.classList.toggle('on',kind==='inv');
  if(kind){try{await buildScheme();if(kind==='inv')await buildInvestor()}catch(e){console.warn('scheme',e);schemeOn=false}}
@@ -296,7 +305,7 @@ function setLater(v){schemeLater=v;if(laterG)laterG.visible=v;bar?.querySelector
 // same square, rebuilt from her axonometric (prep/investor3d.py: her roofs back to plan at the height of her labels), on the same lit piece:
 // the State's housing white (E3s, R+3), the investor grey (FB5, R+4/R+5, shops below), the school dark (E101), the State's roads dark ----------
 function buildInvestor(){return invP||(invP=(async()=>{await buildScheme();
- const [J,Bs]=await Promise.all([fetch('data/investor3d.json?v=2').then(r=>r.json()),fetch('data/investor3d.bin?v=2').then(r=>r.arrayBuffer())]);
+ const [J,Bs]=await Promise.all([fetch('data/investor3d.json?v=3').then(r=>r.json()),fetch('data/investor3d.bin?v=3').then(r=>r.arrayBuffer())]);
  const a=n=>{const q=J.arrays[n],i=new Int16Array(Bs,q.offset,q.length),f=new Float32Array(q.length);for(let k=0;k<q.length;k++)f[k]=i[k]/10;return f};
  const add=(p_,g_,m_,cs,rc)=>{const o=new THREE.Mesh(g_,m_);o.castShadow=!!cs;o.receiveShadow=!!rc;p_.add(o);return o},po={polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4};
  GI=new THREE.Group();GI.visible=false;
@@ -307,24 +316,50 @@ function buildInvestor(){return invP||(invP=(async()=>{await buildScheme();
  for(const l of J.labels){const txt=L(l.ar,l.en),rot=l.d>l.w*1.6,A=rot?l.d:l.w,Bh=rot?l.w:l.d,q=new THREE.PlaneGeometry(A,Bh).rotateX(-Math.PI/2);if(rot)q.rotateY(Math.PI/2);
   const m=new THREE.Mesh(q,faceText(txt,A,Bh,l.on==='state'?'#111111':'#f2f2ee'));m.position.set(l.x,l.y,l.z);m.renderOrder=4;GI.add(m);if(l.on==='school')progTag(GI,txt,l.x,l.y,l.z)}
  for(const m of [...GI.children])if(m.userData.vol)inner(GI,m);
- if(J.arrays.slabs)add(GI,geo(a('slabs')),new THREE.MeshLambertMaterial({color:0xeeeeea,side:THREE.DoubleSide}),0,1);
+ if(J.arrays.slabs)slabSrc.inv=a('slabs');
  // (people removed, her 29.11: "the people are columns? remove them")
- sqBlock.add(GI);clipAll(GI);return GI})())}
-// ---------- the section (her 29.11): a vertical plane along the boulevard, moved north by the slider; the piece is cut, the camera comes
-// closer to the cut, the floors and the people inside show ----------
-const secPlane=new THREE.Plane(new THREE.Vector3(0,0,-1),1e5);let secS=0,secZoom0=null,secT0=null;
+ sqBlock.add(GI);clipAll(GI);capGroup(GI.children.filter(m=>m.userData.vol),0x161616,3,GI);return GI})())}
+// ---------- the section (her 29.11: "the section is bad, it zooms; the bar we drag parallel to the axo, not below; it must be closed; four
+// views"): a vertical plane cuts the lifted piece from the side nearest the camera; what it cuts is filled (stencil caps: the buildings black,
+// the ground dark earth) and the floors show as white lines on the cut; the camera does not move; the bar lies along the piece ----------
+const secPlane=new THREE.Plane(new THREE.Vector3(0,0,-1),1e5);let secS=0,viewK=0,secAx={axis:'z',s:1},capY=[0,1];
+const capGroups=[],slabSrc={};let secTrack=null,secLines=null;
 function clipAll(root){root.traverse(o=>{const ms=o.material?(Array.isArray(o.material)?o.material:[o.material]):[];for(const m of ms){if(!m.clippingPlanes){m.clippingPlanes=[secPlane];m.needsUpdate=true}}})}
 function inner(grp,m){const b=new THREE.Mesh(m.geometry,new THREE.MeshLambertMaterial({color:0x8f8f8b,side:THREE.BackSide}));b.receiveShadow=true;grp.add(b)}
-function peopleIn(grp,T){const n=T.length/3,o=new THREE.Object3D(),g=new THREE.CylinderGeometry(.22,.26,1.25,6).translate(0,.63,0),h=new THREE.SphereGeometry(.21,8,6).translate(0,1.48,0);
- const mat=new THREE.MeshLambertMaterial({color:0xffc20e,emissive:0xffc20e,emissiveIntensity:.25}),b=new THREE.InstancedMesh(g,mat,n),hd=new THREE.InstancedMesh(h,mat,n);
- for(let i=0;i<n;i++){o.position.set(T[i*3],T[i*3+1],T[i*3+2]);o.updateMatrix();b.setMatrixAt(i,o.matrix);hd.setMatrixAt(i,o.matrix)}b.frustumCulled=hd.frustumCulled=false;grp.add(b,hd)}
-function setSection(v){secS=v;const g=SC&&SC.grid;if(!g)return;
- // the plane keeps what lies north of the cut: frame y >= ys  <=>  scene z <= z_cut
- const zc=g.z0+g.nj*g.cell*(1-v);secPlane.constant=v>.001?zc:1e5;
- if(axo){if(secZoom0===null){secZoom0=camO.zoom;secT0=ctrl.target.clone()}const t=secT0.clone();t.z=secT0.z+(zc-secT0.z)*Math.min(1,v*1.4);
-  const d=camO.position.clone().sub(ctrl.target);ctrl.target.copy(t);camO.position.copy(t).add(d);camO.zoom=secZoom0*(1+1.3*v);camO.updateProjectionMatrix()}
- need=true}
-function secUI(){const el=bar?.querySelector('.v3dSec');if(!el)return;const on=axo&&schemeOn;el.hidden=!on;if(!on){const r=el.querySelector('input');if(r)r.value=0;secPlane.constant=1e5;secS=0;secZoom0=null;secT0=null}}
+function peopleIn(grp,T){}
+function capGroup(meshes,color,order,parent){const st=[],base={depthWrite:false,depthTest:false,colorWrite:false,stencilWrite:true,stencilFunc:THREE.AlwaysStencilFunc,clippingPlanes:[secPlane]};
+ const bk=new THREE.MeshBasicMaterial({...base,side:THREE.BackSide,stencilFail:THREE.IncrementWrapStencilOp,stencilZFail:THREE.IncrementWrapStencilOp,stencilZPass:THREE.IncrementWrapStencilOp});
+ const fr=new THREE.MeshBasicMaterial({...base,side:THREE.FrontSide,stencilFail:THREE.DecrementWrapStencilOp,stencilZFail:THREE.DecrementWrapStencilOp,stencilZPass:THREE.DecrementWrapStencilOp});
+ for(const m of meshes)for(const mt of [bk,fr]){const x=new THREE.Mesh(m.geometry,mt);x.renderOrder=order;x.visible=false;x.frustumCulled=false;m.parent.add(x);st.push(x)}
+ const cm=new THREE.MeshLambertMaterial({color,side:THREE.DoubleSide,stencilWrite:true,stencilRef:0,stencilFunc:THREE.NotEqualStencilFunc,stencilFail:THREE.ReplaceStencilOp,stencilZFail:THREE.ReplaceStencilOp,stencilZPass:THREE.ReplaceStencilOp});
+ const cap=new THREE.Mesh(new THREE.PlaneGeometry(1,1),cm);cap.renderOrder=order+.1;cap.visible=false;cap.onAfterRender=r=>r.clearStencil();parent.add(cap);capGroups.push({meshes,st,cap});}
+const shownUp=o=>{while(o){if(!o.visible)return false;o=o.parent}return true};
+function setSection(v){secS=v;const g=SC&&SC.grid;if(!g)return;const L=g.ni*g.cell,a=secAx.axis,s=secAx.s,lo=a==='z'?g.z0:g.x0,near=s>0?lo+L:lo,c=near-s*L*v,on=v>.001;
+ secPlane.normal.set(a==='x'?-s:0,0,a==='z'?-s:0);secPlane.constant=on?s*c:1e5;
+ for(const gr of capGroups){const sh=on&&shownUp(gr.meshes[0]);gr.st.forEach(m=>m.visible=sh);gr.cap.visible=sh;
+  if(sh){gr.cap.rotation.set(0,a==='x'?Math.PI/2:0,0);gr.cap.position.set(a==='x'?c:g.x0+L/2,(capY[0]+capY[1])/2,a==='z'?c:g.z0+L/2);gr.cap.scale.set(L+40,capY[1]-capY[0],1)}}
+ secFloors(on,a,c,s);need=true}
+// the floors where the plane cuts them: white lines on the cut, a hair in front of it
+function secFloors(on,a,c,s){if(!secLines)return;const P=secLines.geometry.attributes.position,out=P.array;let n=0;
+ if(on)for(const k of ['res','inv']){const T=slabSrc[k];if(!T)continue;if(k==='res'&&!(scheme&&scheme.visible))continue;if(k==='inv'&&!(GI&&GI.visible))continue;const ax=a==='x'?0:2;
+  for(let i=0;i+8<T.length&&n+6<=out.length;i+=9){const d0=T[i+ax]-c,d1=T[i+3+ax]-c,d2=T[i+6+ax]-c;if((d0>0&&d1>0&&d2>0)||(d0<0&&d1<0&&d2<0))continue;
+   const pts=[];const ed=[[0,1,d0,d1],[1,2,d1,d2],[2,0,d2,d0]];for(const [u,w,du,dw] of ed){if((du>0)!==(dw>0)){const t=du/(du-dw);for(let q=0;q<3;q++)pts.push(T[i+u*3+q]+(T[i+w*3+q]-T[i+u*3+q])*t)}}
+   if(pts.length>=6){for(let q=0;q<6;q++)out[n+q]=pts[q];out[n+ax]=out[n+3+ax]=c+s*.12;n+=6}}}
+ P.needsUpdate=true;secLines.geometry.setDrawRange(0,n/3);secLines.visible=on&&n>0}
+// the bar: laid along the side of the lifted piece, from its near edge to its far edge, in the axo's own direction
+function placeTrack(){if(!secTrack)return;const on=axo&&schemeOn&&!!SC&&!planOn;secTrack.hidden=!on;bar?.querySelector('[data-r]')?.toggleAttribute('hidden',!axo);if(!on)return;
+ const g=SC.grid,L=g.ni*g.cell,a=secAx.axis,s=secAx.s,y=capY[1]+2,off=22;const lo=a==='z'?g.z0:g.x0,near=s>0?lo+L:lo,far=near-s*L;
+ const side=(o)=>{const ol=a==='z'?g.x0:g.z0,v=[];for(const t of [near,far]){const p=a==='z'?new THREE.Vector3(o<0?ol-off:ol+L+off,y,t):new THREE.Vector3(t,y,o<0?ol-off:ol+L+off);v.push(sqBlock.localToWorld(p).project(cam))}return v};
+ const W=cv.clientWidth,H=cv.clientHeight,px=v=>[(v.x+1)/2*W,(1-v.y)/2*H];let [A,B]=side(-1);const [C,D]=side(1);if(px(C)[0]+px(D)[0]<px(A)[0]+px(B)[0])[A,B]=[C,D];
+ const [x0,y0]=px(A),[x1,y1]=px(B),len=Math.hypot(x1-x0,y1-y0),ang=Math.atan2(y1-y0,x1-x0)*180/Math.PI;
+ Object.assign(secTrack.style,{left:x0+'px',top:y0+'px',width:len+'px',transform:`rotate(${ang}deg)`})}
+// four views of the axo (her 29.11): the camera turns a quarter around the piece; the cut always comes from the side nearest to it
+function setView(k){viewK=((k%4)+4)%4;const DG=Math.PI/180;let dx=-Math.cos(45*DG)*C33+Math.sin(45*DG)*S33,dy=Math.tan(35.26*DG),dz=Math.cos(45*DG)*S33+Math.sin(45*DG)*C33;
+ const ph=viewK*Math.PI/2,rx=dx*Math.cos(ph)+dz*Math.sin(ph),rz=-dx*Math.sin(ph)+dz*Math.cos(ph),v=new THREE.Vector3(rx,dy,rz).normalize();
+ secAx=Math.abs(rz)>=Math.abs(rx)?{axis:'z',s:Math.sign(rz)}:{axis:'x',s:Math.sign(rx)};
+ if(axo){const t=ctrl.target.clone();camO.position.copy(t).addScaledVector(v,6000);camO.lookAt(t);ctrl.update()}
+ const r=secTrack?.querySelector('input');if(r)r.value=0;setSection(0)}
+function secUI(){placeTrack();if(!(axo&&schemeOn)){const r=secTrack?.querySelector('input');if(r)r.value=0;secPlane.constant=1e5;secS=0;for(const gr of capGroups){gr.st.forEach(m=>m.visible=false);gr.cap.visible=false}if(secLines)secLines.visible=false}}
 // ---------- 2D inside a scheme (her 29.11: "the 2D must show the plan, not go back to Casa"): the scheme seen straight from above ----------
 let planOn=false;
 function setPlan(on){planOn=on;const b=bar?.querySelector('.v3dX');if(b)b.textContent=on?'3D':'2D';
@@ -355,7 +390,7 @@ function setNight(on){night=on;hemi.intensity=on?.12:1;hemi.color.set(on?0x9b9b9
 function size(){if(!R||!cv.parentNode)return;const w=innerWidth,h=innerHeight;R.setSize(w,h,false);camP.aspect=w/h;camP.updateProjectionMatrix();const s=camO.userData.span||1900;camO.left=-s*w/h/2;camO.right=s*w/h/2;camO.top=s/2;camO.bottom=-s/2;camO.updateProjectionMatrix();fatMats.forEach(m=>m.resolution.set(w,h));need=true}
 function cityFade(){if(legend&&!legend.classList.contains('far'))legend.classList.add('far')}   /* the city is always there, dim (no map layer any more) */
 function loop(){if(!active&&!anim)return;requestAnimationFrame(loop);const ch=ctrl.update();if(anim)step();if(zoomS)zoomStep();
- if(Math.abs(ex-exGoal)>.002){ex+=(exGoal-ex)*.07;if(Math.abs(ex-exGoal)<=.002)ex=exGoal;applyEx()}cityFade();if(ch||need||anim||zoomS){R.render(scene,cam);need=false}}
+ if(Math.abs(ex-exGoal)>.002){ex+=(exGoal-ex)*.07;if(Math.abs(ex-exGoal)<=.002)ex=exGoal;applyEx()}cityFade();if(axo&&schemeOn)placeTrack();if(ch||need||anim||zoomS){R.render(scene,cam);need=false}}
 function clampTarget(){const D=M.dis,c=M.c,t=ctrl.target;t.x=Math.min(Math.max(t.x,D[0]-c[0]),D[2]-c[0]);t.z=Math.min(Math.max(t.z,-(D[3]-c[1])),-(D[1]-c[1]))}
 // the camera exactly at the map's view, from straight above, north up (so the change of mode keeps every line where it was)
 function mapPose(){const v=typeof view!=='undefined'?view:null,Hh=innerHeight;if(!v)return pose('district');const ax=v.x-7590,ay=v.y-17400,fx=C33*ax+S33*ay+515,fy=-S33*ax+C33*ay+305;
@@ -363,7 +398,7 @@ function mapPose(){const v=typeof view!=='undefined'?view:null,Hh=innerHeight;if
 function pose(k){const c=k==='near'?hmid:mid,d={district:4600,karyan:1350,near:560}[k],dir=new THREE.Vector3(-.42,k==='near'?.45:.62,.9).normalize();return{t:c.clone(),p:c.clone().addScaledVector(dir,d)}}
 function fly(to,T=1600){zoomS=null;return new Promise(res=>{anim={t0:performance.now(),T,ft:ctrl.target.clone(),fp:cam.position.clone(),t:to.t,p:to.p,res}})}
 function step(){const a=anim,u=Math.min(1,(performance.now()-a.t0)/a.T),e=ease(u);ctrl.target.lerpVectors(a.ft,a.t,e);cam.position.lerpVectors(a.fp,a.p,e);need=true;if(u>=1){anim=null;a.res&&a.res()}}
-function setAxo(on){if(on&&planOn){planOn=false;camO.up.set(0,1,0);ctrl.enableRotate=true;const b=bar?.querySelector('.v3dX');if(b)b.textContent='2D'}axo=on;exGoal=on?1:0;anim=null;zoomS=null;
+function setAxo(on){if(on){viewK=0;secAx={axis:'z',s:1}}if(on&&planOn){planOn=false;camO.up.set(0,1,0);ctrl.enableRotate=true;const b=bar?.querySelector('.v3dX');if(b)b.textContent='2D'}axo=on;exGoal=on?1:0;anim=null;zoomS=null;
  if(on){const t=new THREE.Vector3(mid.x,mid.y+EXH*.45,mid.z);camO.userData.span=1650;size();
   const dir=new THREE.Vector3(-Math.cos(45*DEG)*C33+Math.sin(45*DEG)*S33,Math.tan(35.26*DEG),Math.cos(45*DEG)*S33+Math.sin(45*DEG)*C33).normalize();
   camO.position.copy(t).addScaledVector(dir,6000);camO.zoom=1;camO.updateProjectionMatrix();ctrl.target.copy(t);cam=camO}
@@ -381,10 +416,10 @@ function mountUI(){if(!ui){ui=document.createElement('section');ui.id='view3d';u
  if(!bar){bar=document.createElement('div');bar.className='v3dBar';ui.appendChild(bar)}
  if(!legend){legend=document.createElement('div');legend.className='v3dLegend';ui.appendChild(legend)}
  bar.innerHTML=[['district',L('المقاطعة','district')],['karyan',L('الكاريان','karyan')],['near',L('أقرب','closer')]].map(([k,t])=>`<button data-v="${k}">${t}</button>`).join('')+`<span class="v3dSep"></span>`+
-  `<button data-a class="${axo?'on':''}">${L('أكسونومتري','axonometric')}</button><button data-n class="${night?'on':''}">${L('ليل','night')}</button><span class="v3dSep"></span>`+
+  `<button data-a class="${axo?'on':''}">${L('أكسونومتري','axonometric')}</button><button data-r${axo?'':' hidden'} title="${L('لفّي الأكسو ربع دورة','turn the axo a quarter')}">↻</button><button data-n class="${night?'on':''}">${L('ليل','night')}</button><span class="v3dSep"></span>`+
   `<button data-s class="${schemeOn&&schemeKind==='res'?'on':''}">${L('مقترح السكان','residents’ scheme')}</button><span class="v3dYr"${schemeOn&&schemeKind==='res'?'':' hidden'}><button data-y="1" class="${schemeLater?'':'on'}">${L('السنة الأولى','year 1')}</button><button data-y="2" class="${schemeLater?'on':''}">${L('بعدين','later')}</button><button data-p class="${progOn?'on':''}">${L('البرنامج','program')}</button></span><button data-inv class="${schemeOn&&schemeKind==='inv'?'on':''}">${L('المستثمر والدولة','investor & State')}</button>`+
-  `<span class="v3dI" title="${M?.sources||''} — ${L('اسحب: تحريك · الزر الأيمن: تدوير · العجلة: تقريب','drag: move · right-drag: turn · wheel: zoom')}">i</span><label class="v3dSec" hidden title="${L('اسحبي لقصّ القطعة','drag to cut the piece')}"><span>${L('قطاع','section')}</span><input type="range" min="0" max="1000" value="0"></label><button class="v3dX">2D</button>`;
- bar.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{if(axo)setAxo(false);fly(pose(b.dataset.v))});bar.querySelector('[data-a]').onclick=()=>setAxo(!axo);bar.querySelector('[data-n]').onclick=()=>setNight(!night);bar.querySelector('[data-s]').onclick=()=>setScheme(schemeOn&&schemeKind==='res'?false:'res');bar.querySelectorAll('[data-y]').forEach(b=>b.onclick=()=>setLater(b.dataset.y==='2'));bar.querySelector('[data-p]').onclick=()=>setProg(!progOn);legend.onclick=e=>{const k=e.target.closest('.lgProg [data-k]')?.dataset.k;if(k){progSel=progSel===k?null:k;showProg()}};bar.querySelector('[data-inv]').onclick=()=>setScheme(schemeOn&&schemeKind==='inv'?false:'inv');bar.querySelector('.v3dX').onclick=()=>{if(schemeOn&&SC)setPlan(!planOn);else exit()};bar.querySelector('.v3dSec input').oninput=e=>setSection(e.target.value/1000);
+  `<span class="v3dI" title="${M?.sources||''} — ${L('اسحب: تحريك · الزر الأيمن: تدوير · العجلة: تقريب','drag: move · right-drag: turn · wheel: zoom')}">i</span><button class="v3dX">2D</button>`;
+ bar.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{if(axo)setAxo(false);fly(pose(b.dataset.v))});bar.querySelector('[data-a]').onclick=()=>setAxo(!axo);bar.querySelector('[data-n]').onclick=()=>setNight(!night);bar.querySelector('[data-s]').onclick=()=>setScheme(schemeOn&&schemeKind==='res'?false:'res');bar.querySelectorAll('[data-y]').forEach(b=>b.onclick=()=>setLater(b.dataset.y==='2'));bar.querySelector('[data-p]').onclick=()=>setProg(!progOn);legend.onclick=e=>{const k=e.target.closest('.lgProg [data-k]')?.dataset.k;if(k){progSel=progSel===k?null:k;showProg()}};bar.querySelector('[data-inv]').onclick=()=>setScheme(schemeOn&&schemeKind==='inv'?false:'inv');bar.querySelector('.v3dX').onclick=()=>{if(schemeOn&&SC)setPlan(!planOn);else exit()};bar.querySelector('[data-r]').onclick=()=>setView(viewK+1);if(!secTrack){secTrack=document.createElement('div');secTrack.className='v3dTrack';secTrack.hidden=true;secTrack.innerHTML='<input type="range" min="0" max="1000" value="0" dir="ltr" aria-label="section">';ui.appendChild(secTrack);secTrack.querySelector('input').oninput=e=>setSection(e.target.value/1000)}
  legend.innerHTML=`<div class="lgModel"><span><i class="gl"></i>${L('بيوت الكاريان','Karyan houses')}</span><span><i class="ye"></i>${L('مهدوم','Erased')}</span><span><i style="background:#232323;outline:1px solid #6a6a6a"></i>${L('المباني · ملف الراينو','Buildings · her Rhino file')}</span><span><i style="background:#8f8f8b"></i>${L('المساجد','Mosques')}</span><span><i style="background:#a9a9a5"></i>${L('الأرصفة','Sidewalks')}</span><span><i style="background:#74746f"></i>${L('مساحة خضراء','Green plot')}</span><span><i style="background:#b3b3b1"></i>${L('الشوارع','Streets')}</span><span><i class="lp"></i>${L('لمبات: فراشة · ר','Lamps: butterfly · ר')}</span></div>`+
   `<div class="lgCity"><span><i style="background:#5a5a58"></i>${L('المدينة حوله (خافتة)','The city around (dim)')}</span></div>`+
   `<div class="lgScheme"><span><i class="wh"></i>${L('بيوت السنة الأولى','Homes, year 1')}</span><span><i class="gs"></i>${L('غرف بعدين (زر «بعدين»)','Rooms for later (“later”)')}</span>`+
