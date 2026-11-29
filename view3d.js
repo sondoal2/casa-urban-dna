@@ -244,7 +244,7 @@ function buildScheme(){return schemeP||(schemeP=(async()=>{
  PG=new THREE.Group();PG.visible=false;G.add(PG);
  for(const [k,col] of PCOL)if(J.arrays['p_'+k]){const m=add(PG,geo(a('p_'+k)),new THREE.MeshLambertMaterial({color:col}),1,1);m.userData.prog=k}
  PV.ghost=new THREE.MeshLambertMaterial({color:0xf4f4f0,transparent:true,opacity:.28,depthWrite:false});PV.homeMat=PV.home.material;
- PV.yellow=new THREE.MeshLambertMaterial({color:0xffd21f,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4});
+ PV.yellow=new THREE.MeshLambertMaterial({color:0xffc20e,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4});
 
  G.add(lines(a('op_e'),new THREE.LineBasicMaterial({color:0x3a3a3a})));G.add(lines(a('prog_e'),new THREE.LineBasicMaterial({color:0x7a7a7a})));
  // the boulevard of the square (her 3D BASE: the State's right-of-way with the design's widths): carriageway, parking, sidewalks, planted medians, trees
@@ -269,7 +269,7 @@ function buildScheme(){return schemeP||(schemeP=(async()=>{
  // inside: the floors (white, seen only where the section cuts), the inner faces of the walls, people in yellow (in the alleys, the squares, on the floors)
  {const sl=geo(a('slabs'));add(G,sl,new THREE.MeshLambertMaterial({color:0xeeeeea,side:THREE.DoubleSide}),0,1)}
  for(const m of [...G.children])if(m.userData.vol)inner(G,m);
- peopleIn(G,new Float32Array(Bs,J.arrays.people.offset,J.arrays.people.length));
+ // (people removed, her 29.11: "the people are columns? remove them")
  for(const l of J.labels)if(l.on==='public'||l.en==='SCHOOL E101')progTag(G,L(l.ar,l.en),l.x,l.y!=null?l.y:groundY(l.x+c[0],-l.z+c[1])+11.5,l.z);
  J.fam.forEach((f,i)=>{const sx=i===0?1:-1,H=15,top=f.y+.2,ly=top+30,s=famTag(L(f.ar,f.en)),W=H*s.userData.ar;s.scale.set(W,H,1);s.position.set(f.x+sx*(14+W/2),ly,f.z);G.add(s);
   const ln=lines(new Float32Array([f.x,top,f.z,f.x+sx*14,ly,f.z]),new THREE.LineBasicMaterial({color:0xffffff,depthTest:false,transparent:true}));ln.renderOrder=11;G.add(ln)});
@@ -308,7 +308,7 @@ function buildInvestor(){return invP||(invP=(async()=>{await buildScheme();
   const m=new THREE.Mesh(q,faceText(txt,A,Bh,l.on==='state'?'#111111':'#f2f2ee'));m.position.set(l.x,l.y,l.z);m.renderOrder=4;GI.add(m);if(l.on==='school')progTag(GI,txt,l.x,l.y,l.z)}
  for(const m of [...GI.children])if(m.userData.vol)inner(GI,m);
  if(J.arrays.slabs)add(GI,geo(a('slabs')),new THREE.MeshLambertMaterial({color:0xeeeeea,side:THREE.DoubleSide}),0,1);
- if(J.arrays.people)peopleIn(GI,new Float32Array(Bs,J.arrays.people.offset,J.arrays.people.length));
+ // (people removed, her 29.11: "the people are columns? remove them")
  sqBlock.add(GI);clipAll(GI);return GI})())}
 // ---------- the section (her 29.11): a vertical plane along the boulevard, moved north by the slider; the piece is cut, the camera comes
 // closer to the cut, the floors and the people inside show ----------
@@ -336,13 +336,13 @@ function setPlan(on){planOn=on;const b=bar?.querySelector('.v3dX');if(b)b.textCo
 // ---------- the program view (her 29.11: "the program is very clear in these pictures, ours not so much"; her references: CCTV one colour a
 // program with its name, the shared decks yellow, the mass see-through): the homes go glass, every program takes its colour, the alleys, derbs
 // and squares go yellow; a click on the legend shows one program alone, like CCTV's one diagram a program ----------
-const PCOL=[['shop',0xf5a65b],['workshop',0x8d6e53],['bakery',0xb24ac2],['kuttab',0x7fb2ff],['mosque',0x2e9e5b],['school',0x2f6fd1],['hammam',0x19b3c1],['souk',0xef6c00],['clinic',0xe2344a]];
+const PCOL=[['shop',0x161616],['workshop',0x161616],['bakery',0x161616],['kuttab',0x161616],['mosque',0x161616],['school',0x161616],['hammam',0x161616],['souk',0x161616],['clinic',0x161616]];   // our language: black; the chosen one yellow
 function setProg(on){progOn=on;progSel=null;bar?.querySelector('[data-p]')?.classList.toggle('on',on);if(!scheme)return;
  PV.home.material=on?PV.ghost:PV.homeMat;PV.work.visible=PV.public.visible=!on;PG.visible=on;
  scheme.children.forEach(o=>{if(o.isLineSegments&&o.material.color&&o.material.color.getHex()===0x3a3a3a){o.material.transparent=true;o.material.opacity=on?.22:1;o.material.needsUpdate=true}});showProg();legend?.classList.toggle('prog',on);need=true}
-function showProg(){if(!PG)return;for(const m of PG.children)m.visible=!progSel||m.userData.prog===progSel;
- PV.shared.material=progOn&&(!progSel||progSel==='shared')?PV.yellow:PV.pave;
- legend?.querySelectorAll('.lgProg [data-k]').forEach(e=>e.classList.toggle('off',!!progSel&&e.dataset.k!==progSel));need=true}
+function showProg(){if(!PG)return;for(const m of PG.children){m.visible=true;m.material.color.set(!progSel?0x161616:m.userData.prog===progSel?0xffc20e:0xc4c4c0)}
+ PV.shared.material=progOn&&progSel==='shared'?PV.yellow:PV.pave;
+ legend?.querySelectorAll('.lgProg [data-k]').forEach(e=>{e.classList.toggle('off',!!progSel&&e.dataset.k!==progSel);e.classList.toggle('sel',e.dataset.k===progSel)});need=true}
 // the scheme lifts out of the block in the axonometric (her 29.11: "or an axo that pulls it up like the karyan"), dashed yellow lines down to its square
 function liftScheme(e){if(!sqBlock)return;const k=schemeOn?e:0;sqBlock.position.y=SCH_LIFT*k;if(scOutline)scOutline.visible=schemeOn;
  if(scCorners){scCorners.visible=schemeOn&&k>.01;const p=scCorners.geometry.attributes.position;scCorners.userData.cs.forEach(([x,y,z],i)=>{p.setXYZ(i*2,x,y,z);p.setXYZ(i*2+1,x,y+SCH_LIFT*k,z)});p.needsUpdate=true;scCorners.computeLineDistances();scCorners.material.opacity=.75*k}}
@@ -392,16 +392,16 @@ function mountUI(){if(!ui){ui=document.createElement('section');ui.id='view3d';u
   `<span><i style="background:#6a6a68"></i>${L('دكاكين وورش بالأرضي','Shops and workshops on the ground floor')}</span><span><i style="background:#b9b9b5"></i>${L('مبنى محفوظ','Kept building')}</span>`+
   `<span><i class="sq"></i>${L('المربع 400 × 400 م','The square, 400 × 400 m')}</span><span class="lgNum">${schemeNums()}</span></div>`+
   `<div class="lgProg"><b>${L('البرنامج · اضغطي على واحد','The program · click one')}</b>`+
-  `<span data-k="shared"><i style="background:#ffd21f"></i>${L('المشترك: الأزقة الرئيسية 4 م، الساحات، 74 درب مع 72 ساباط','Shared: main alleys 4 m, squares, 74 derbs with 72 sabats')}</span>`+
-  `<span data-k="shop"><i style="background:#f5a65b"></i>${L('دكان العائلة: 265 غرفة على الأزقة والساحات','Family shops: 265 rooms on the alleys and squares')}</span>`+
-  `<span data-k="workshop"><i style="background:#8d6e53"></i>${L('ورشات: 266 غرفة على الأرض اللي تغرق، بلا سكن','Workshops: 266 rooms on flood-prone ground, no homes')}</span>`+
-  `<span data-k="bakery"><i style="background:#b24ac2"></i>${L('فرّان لكل حي (4)','A bakery in each neighbourhood (4)')}</span>`+
-  `<span data-k="kuttab"><i style="background:#7fb2ff"></i>${L('كتّاب وروض: 7 غرف','Kuttab and nursery: 7 rooms')}</span>`+
-  `<span data-k="mosque"><i style="background:#2e9e5b"></i>${L('المساجد، كل حي حول مسجده','The mosques, each neighbourhood around its own')}</span>`+
-  `<span data-k="school"><i style="background:#2f6fd1"></i>${L('مدرسة E101: 14 قسم، 448 تلميذ (و4 بعدين)','School E101: 14 classes, 448 pupils (4 more later)')}</span>`+
-  `<span data-k="souk"><i style="background:#ef6c00"></i>${L('سوق مسقوف 288 م²','Covered souk 288 m²')}</span>`+
-  `<span data-k="hammam"><i style="background:#19b3c1"></i>${L('حمّام رجال ونساء 192 م²','Hammam, men and women, 192 m²')}</span>`+
-  `<span data-k="clinic"><i style="background:#e2344a"></i>${L('مستوصف 96 م² على طريق دولة','Clinic 96 m² on a State road')}</span></div>`+
+  `<span data-k="shared"><i style="background:#d3d3cf;outline:1px solid #8a8a8a"></i>${L('المشترك: الأزقة الرئيسية 4 م، الساحات، 74 درب مع 72 ساباط','Shared: main alleys 4 m, squares, 74 derbs with 72 sabats')}</span>`+
+  `<span data-k="shop"><i style="background:#161616;outline:1px solid #8a8a8a"></i>${L('دكان العائلة: 265 غرفة على الأزقة والساحات','Family shops: 265 rooms on the alleys and squares')}</span>`+
+  `<span data-k="workshop"><i style="background:#161616;outline:1px solid #8a8a8a"></i>${L('ورشات: 266 غرفة على الأرض اللي تغرق، بلا سكن','Workshops: 266 rooms on flood-prone ground, no homes')}</span>`+
+  `<span data-k="bakery"><i style="background:#161616;outline:1px solid #8a8a8a"></i>${L('فرّان لكل حي (4)','A bakery in each neighbourhood (4)')}</span>`+
+  `<span data-k="kuttab"><i style="background:#161616;outline:1px solid #8a8a8a"></i>${L('كتّاب وروض: 7 غرف','Kuttab and nursery: 7 rooms')}</span>`+
+  `<span data-k="mosque"><i style="background:#161616;outline:1px solid #8a8a8a"></i>${L('المساجد، كل حي حول مسجده','The mosques, each neighbourhood around its own')}</span>`+
+  `<span data-k="school"><i style="background:#161616;outline:1px solid #8a8a8a"></i>${L('مدرسة E101: 14 قسم، 448 تلميذ (و4 بعدين)','School E101: 14 classes, 448 pupils (4 more later)')}</span>`+
+  `<span data-k="souk"><i style="background:#161616;outline:1px solid #8a8a8a"></i>${L('سوق مسقوف 288 م²','Covered souk 288 m²')}</span>`+
+  `<span data-k="hammam"><i style="background:#161616;outline:1px solid #8a8a8a"></i>${L('حمّام رجال ونساء 192 م²','Hammam, men and women, 192 m²')}</span>`+
+  `<span data-k="clinic"><i style="background:#161616;outline:1px solid #8a8a8a"></i>${L('مستوصف 96 م² على طريق دولة','Clinic 96 m² on a State road')}</span></div>`+
   `<div class="lgInv"><span><i class="wh"></i>${L('سكن الدولة (E3s، R+3، 14.5 م، دكاكين وروضة)','State housing (E3s, R+3, 14.5 m, shops, kindergarten)')}</span>`+
   `<span><i style="background:#7a7a77"></i>${L('المستثمر (FB5، R+4 و R+5، دكاكين بالأرضي)','The investor (FB5, R+4 and R+5, shops on the ground floor)')}</span>`+
   `<span><i style="background:#101010;outline:1px solid #8a8a8a"></i>${L('مدرسة الدولة E101 (R+2)','The State’s school E101 (R+2)')}</span><span><i style="background:#5a5a58"></i>${L('طرق الدولة','State roads')}</span>`+

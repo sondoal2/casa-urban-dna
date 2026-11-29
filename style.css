@@ -474,3 +474,4 @@ html[lang=ar] #searchResults button,html[lang=he] #searchResults button{directio
 #view3d .v3dLegend .lgProg{display:none;pointer-events:auto}#view3d .v3dLegend.prog .lgProg{display:grid}#view3d .v3dLegend.prog .lgScheme{display:none}
 #view3d .v3dLegend .lgProg b{font-weight:600;color:#F3F3ED;margin-bottom:2px}#view3d .v3dLegend .lgProg span{cursor:pointer}
 #view3d .v3dLegend .lgProg span:hover{color:#fff}#view3d .v3dLegend .lgProg span.off{opacity:.35}
+#view3d .v3dLegend .lgProg span.sel i{background:#FFC20E!important;outline-color:#FFC20E!important}#view3d .v3dLegend .lgProg span.sel{color:#fff}
