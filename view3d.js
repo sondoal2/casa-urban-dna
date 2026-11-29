@@ -20,7 +20,7 @@ const FOV=32,DEG=Math.PI/180,C33=Math.cos(33.3*DEG),S33=Math.sin(33.3*DEG),EXH=4
 let M=null,B=null,KH=null,buildP=null,ready=false,R,scene,camP,camO,cam,ctrl,cv,ui,bar,legend,need=true,anim=null,zoomS=null,mid=null,hmid=null;
 let night=false,axo=false,active=false,hemi,sun,model,glass,glassEdge,ctxMat,iso,foot,corners,labels,headMat,haloMat,poolMat,disGeo,disInner=[],base0=0;
 let nightEdge=null,fatMats=[],labelsPainted=false;
-let scheme=null,schemeOn=false,schemeLater=false,SC=null,laterG=null,todayObjs=[],schemeP=null,scOutline=null,scCorners=null,invUI=null;
+let groundMesh=null,conLines=null,sqBlock=null,skyKeep=null,scheme=null,schemeOn=false,schemeLater=false,SC=null,laterG=null,todayObjs=[],schemeP=null,scOutline=null,scCorners=null,invUI=null;
 const SCH_LIFT=170;
 let ex=0,exGoal=0,cityK=-1,sky=0x141414;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms)),tick=()=>sleep(0),ease=u=>u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2;
@@ -91,7 +91,7 @@ async function make(){
  await tick();
  // the karyan square, a block that can lift: its ground (streets and open land) mid grey, dark sides, soft contours (numbered on its edge, axo)
  model=new THREE.Group();scene.add(model);
- {const gm=new THREE.MeshLambertMaterial({color:0x8a8a88});add(model,grid(KH,M.kar_grid,K[0],K[1],true),gm,0,1);
+ {const gm=new THREE.MeshLambertMaterial({color:0x8a8a88});groundMesh=add(model,grid(KH,M.kar_grid,K[0],K[1],true),gm,0,1);
   new THREE.TextureLoader().load('assets/ground_'+GROUND+'.jpg?v=6',t=>{t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;gm.map=t;gm.color.set(0xffffff);gm.needsUpdate=true;need=true})}
  {const sg=skirt();add(model,sg,new THREE.MeshLambertMaterial({map:earthTexture(),color:0xffffff}),0,0);const ed=sg.userData.edge,lp=[];for(let k=0;k<ed.length-1;k++)lp.push(...ed[k],...ed[k+1]);
   model.add(lines(new Float32Array(lp),new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.55})));
@@ -99,7 +99,7 @@ async function make(){
   const cn=[[K[0],K[1]],[K[2],K[1]],[K[2],K[3]],[K[0],K[3]]].map(([fx,fy])=>{const x=fx-c[0],z=-(fy-c[1]);let b=ed[0],bd=1e9;for(const q of ed){const d=Math.hypot(q[0]-x,q[2]-z);if(d<bd){bd=d;b=q}}return [x,b[1],z]});
   const np=[...lp];cn.forEach((q,i)=>{const r=cn[(i+1)%4];np.push(q[0],q[1],q[2],q[0],base0,q[2],q[0],base0,q[2],r[0],base0,r[2])});
   nightEdge=fat(np,{linewidth:1.4,opacity:0});model.add(nightEdge)}
- const con=arr('contours');model.add(lines(con,new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.4})));
+ const con=arr('contours');conLines=lines(con,new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.4}));model.add(conLines);
  labels=new THREE.Group();labels.visible=false;model.add(labels);
  // axo: every 4 m the contour is drawn thicker and runs out past the cut edge to its number (her 28.11: "the line the number stands for a bit
  // thicker and sticking out"); the numbers sharp, centred on the end of their line
@@ -169,12 +169,23 @@ function lamps(){const o=new THREE.Object3D(),grey=new THREE.MeshLambertMaterial
 // ---------- the residents' scheme (her decision 29.11: "we move it to the site"): the housing session's 400 x 400 m square (frame, growth,
 // program; prep/scheme3d.py) laid on the model like her reference, a program axonometric: homes of year 1 white, work and program black, the
 // rooms for later transparent ("later"), the names written on the volumes; inside its square today's karyan, trees and lamps step aside ----------
-const SCU={uScheme:{value:0},uScMask:{value:null},uScMin:{value:new THREE.Vector2()},uScSize:{value:new THREE.Vector2(1,1)}};
-function maskMat(m){if(!m||m.userData.scMask)return;m.userData.scMask=1;const prev=m.onBeforeCompile,key=prev?prev.toString():'';
+// her 29.11: "the surroundings turn night, the square lights up and comes out as an axo of its own": every material of the scene is patched once.
+// mode 1 = the 1:2000 model (hidden inside the square while the scheme is on), mode 2 = its copy carried by the square piece (shown only inside
+// the square, minus the scheme's cells), mode 3 = the same without the cells (contours), mode 0 = nothing hidden; dark = goes night with the scheme
+const SCU={uScheme:{value:0},uNight:{value:0},uScMask:{value:null},uScMin:{value:new THREE.Vector2()},uScSize:{value:new THREE.Vector2(1,1)}};
+function scPatch(m,mode,dark){if(!m||m.userData.scP)return;m.userData.scP=1;const prev=m.onBeforeCompile,key=(prev?prev.toString():'')+mode+(dark?1:0);
  m.onBeforeCompile=(sh,r)=>{if(prev)prev.call(m,sh,r);Object.assign(sh.uniforms,SCU);
   sh.vertexShader='varying vec2 vScXZ;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n{vec4 w_=vec4(transformed,1.);\n#ifdef USE_INSTANCING\nw_=instanceMatrix*w_;\n#endif\nw_=modelMatrix*w_;vScXZ=w_.xz;}');
-  sh.fragmentShader='varying vec2 vScXZ;\nuniform float uScheme;\nuniform sampler2D uScMask;\nuniform vec2 uScMin,uScSize;\n'+sh.fragmentShader.replace('void main() {','void main() {\nif(uScheme>.5){vec2 q_=(vScXZ-uScMin)/uScSize;if(q_.x>0.&&q_.y>0.&&q_.x<1.&&q_.y<1.&&texture2D(uScMask,q_).r>.5)discard;}')};
- m.customProgramCacheKey=()=>'scm'+key;m.needsUpdate=true}
+  const test=mode===1?'if(uScheme>.5&&ins)discard;':mode===2?'if(!ins||texture2D(uScMask,q_).r>.5)discard;':mode===3?'if(!ins)discard;':'';
+  let f='varying vec2 vScXZ;\nuniform float uScheme,uNight;\nuniform sampler2D uScMask;\nuniform vec2 uScMin,uScSize;\n'+sh.fragmentShader.replace('void main() {','void main() {\n{vec2 q_=(vScXZ-uScMin)/uScSize;bool ins=q_.x>0.&&q_.y>0.&&q_.x<1.&&q_.y<1.;'+test+'}');
+  if(dark)f=f.replace('#include <premultiplied_alpha_fragment>','gl_FragColor.rgb*=mix(vec3(1.),vec3(.19,.2,.24),uNight);\n#include <premultiplied_alpha_fragment>');
+  sh.fragmentShader=f};
+ m.customProgramCacheKey=()=>'scp'+key;m.needsUpdate=true}
+function scCopy(o){const m=Array.isArray(o.material)?o.material.map(x=>x.clone()):o.material.clone();let c;
+ if(o.isInstancedMesh){c=new THREE.InstancedMesh(o.geometry,m,o.count);c.instanceMatrix=o.instanceMatrix;if(o.instanceColor)c.instanceColor=o.instanceColor}
+ else if(o.isPoints)c=new THREE.Points(o.geometry,m);else if(o.isLineSegments)c=new THREE.LineSegments(o.geometry,m);else if(o.isLine)c=new THREE.Line(o.geometry,m);else c=new THREE.Mesh(o.geometry,m);
+ c.castShadow=o.castShadow;c.receiveShadow=o.receiveShadow;c.renderOrder=o.renderOrder;c.frustumCulled=o.frustumCulled;
+ if(o.customDepthMaterial)c.customDepthMaterial=o.customDepthMaterial.clone();return c}
 // a name written flat on a roof or on the ground, along x, bold and narrow like her reference
 function faceText(text,w,d,ink){const k=20,cw=Math.min(2048,Math.max(64,Math.round(w*k))),ch=Math.min(2048,Math.max(32,Math.round(d*k))),c=document.createElement('canvas');c.width=cw;c.height=ch;const g=c.getContext('2d');
  let px=ch*.62;g.font=`700 ${px}px Arial,Helvetica,sans-serif`;const tw=g.measureText(text).width*.8;if(tw>cw*.86)px*=cw*.86/tw;
@@ -195,15 +206,32 @@ function buildScheme(){return schemeP||(schemeP=(async()=>{
  const g=J.grid,mk=new Uint8Array(g.ni*g.nj);for(const k of J.mask){const i=Math.floor(k/g.nj),j=k%g.nj;mk[(g.nj-1-j)*g.ni+i]=255}
  const tex=new THREE.DataTexture(mk,g.ni,g.nj,THREE.RedFormat);tex.magFilter=tex.minFilter=THREE.NearestFilter;tex.needsUpdate=true;
  SCU.uScMask.value=tex;SCU.uScMin.value.set(g.x0,g.z0);SCU.uScSize.value.set(g.ni*g.cell,g.nj*g.cell);
- for(const o of todayObjs)o.traverse(x=>{(Array.isArray(x.material)?x.material:[x.material]).forEach(maskMat);
-  if(x.isMesh&&x.castShadow){if(!x.customDepthMaterial)x.customDepthMaterial=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,map:x.material.map||null,alphaTest:x.material.alphaTest||0});maskMat(x.customDepthMaterial)}});
+ // the square piece: its own ground (the same texture) and cut faces, the copies of today's model that stand in it, then the scheme
+ sqBlock=new THREE.Group();sqBlock.visible=false;
+ const keepGlow=x=>x&&(x.blending===THREE.AdditiveBlending||x===headMat);
+ for(const o of todayObjs)o.traverse(x=>{if(!x.material)return;if(x.isMesh&&x.castShadow&&!x.customDepthMaterial)x.customDepthMaterial=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,map:x.material.map||null,alphaTest:x.material.alphaTest||0});const c2=scCopy(x);(Array.isArray(c2.material)?c2.material:[c2.material]).forEach(q=>scPatch(q,2,false));if(c2.customDepthMaterial)scPatch(c2.customDepthMaterial,2,false);sqBlock.add(c2)});
+ {const c3=scCopy(conLines);scPatch(c3.material,3,false);sqBlock.add(c3)}
+ scene.traverse(x=>{if(!x.material||x.isLight)return;let up=x;while(up){if(up===sqBlock)return;up=up.parent}
+  const inModel=(()=>{let u=x;while(u){if(u===model)return true;u=u.parent}return false})();
+  (Array.isArray(x.material)?x.material:[x.material]).forEach(q=>scPatch(q,inModel?1:0,!keepGlow(q)));
+  if(x.isMesh&&x.castShadow&&inModel){if(!x.customDepthMaterial)x.customDepthMaterial=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,map:x.material.map||null,alphaTest:x.material.alphaTest||0});scPatch(x.customDepthMaterial,1,false)}});
+ {const L=g.ni*g.cell,n=Math.round(L/4),pos=[],uv=[],K=M.kar,gy=(x,z)=>groundY(x+c[0],-z+c[1]);
+  for(let j=0;j<=n;j++)for(let i=0;i<=n;i++){const x=g.x0+i*L/n,z=g.z0+j*L/n,fx=x+c[0],fy=-z+c[1];pos.push(x,gy(x,z)+.02,z);uv.push((fx-K[0])/(K[2]-K[0]),(fy-K[1])/(K[3]-K[1]))}
+  const idx=[];for(let j=0;j<n;j++)for(let i=0;i<n;i++){const a_=j*(n+1)+i,b_=a_+1,c_=a_+n+1,d_=c_+1;idx.push(a_,c_,b_,b_,c_,d_)}
+  const q=new THREE.BufferGeometry();q.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));q.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));q.setIndex(idx);q.computeVertexNormals();
+  const gmat=new THREE.MeshLambertMaterial({map:groundMesh.material.map,color:groundMesh.material.map?0xffffff:0x8a8a88});add(sqBlock,q,gmat,0,1);
+  let lo=1e9;for(let k=1;k<pos.length;k+=3)lo=Math.min(lo,pos[k]);const base=lo-14,cs=[[g.x0,g.z0],[g.x0+L,g.z0],[g.x0+L,g.z0+L],[g.x0,g.z0+L]],sp=[],su=[],ep=[];let run=0;
+  for(let k=0;k<4;k++){const [ax,az]=cs[k],[bx,bz]=cs[(k+1)%4];for(let t=0;t<n;t++){const xa=ax+(bx-ax)*t/n,za=az+(bz-az)*t/n,xb=ax+(bx-ax)*(t+1)/n,zb=az+(bz-az)*(t+1)/n,ya=gy(xa,za)+.02,yb=gy(xb,zb)+.02,u0=run/60,u1=(run+4)/60,v=y=>(y-base)/34;run+=4;
+   sp.push(xa,ya,za,xa,base,za,xb,yb,zb,xb,yb,zb,xa,base,za,xb,base,zb);su.push(u0,v(ya),u0,0,u1,v(yb),u1,v(yb),u0,0,u1,0);ep.push(xa,ya,za,xb,yb,zb)}}
+  const sk=new THREE.BufferGeometry();sk.setAttribute('position',new THREE.Float32BufferAttribute(sp,3));sk.setAttribute('uv',new THREE.Float32BufferAttribute(su,2));sk.computeVertexNormals();
+  add(sqBlock,sk,new THREE.MeshLambertMaterial({map:earthTexture(),color:0xffffff,side:THREE.DoubleSide}),0,0);sqBlock.add(lines(new Float32Array(ep),new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.7})))}
  const G=new THREE.Group();G.visible=false;
  const po={polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4};
  add(G,geo(a('gnd_pave')),new THREE.MeshLambertMaterial({color:0xd3d3cf,...po}),0,1);add(G,geo(a('gnd_road')),new THREE.MeshLambertMaterial({color:0xdcdcd9,...po}),0,1);
  add(G,geo(a('gnd_pitch')),new THREE.MeshLambertMaterial({color:0x6e6e6b,...po}),0,1);
  {const q=geo(a('gnd_green')),p=q.attributes.position,uv=new Float32Array(p.count*2);for(let i=0;i<p.count;i++){uv[2*i]=p.getX(i)/7;uv[2*i+1]=p.getZ(i)/7}q.setAttribute('uv',new THREE.BufferAttribute(uv,2));add(G,q,new THREE.MeshLambertMaterial({map:grassTexture(),...po}),0,1)}
- // her 29.11: the homes of year 1 solid yellow, the growth transparent yellow, each use its own shade (else it reads as another karyan)
- for(const [k,col] of [['home',0xffc20e],['work',0xf2f2ee],['learn',0x3c3c3a],['worship',0x161616],['care',0x7a7a77],['kept',0xb5b5b1]])add(G,geo(a('c_'+k)),new THREE.MeshLambertMaterial({color:col}),1,1);
+ // her 29.11: no yellow; homes white, the growth transparent, each use its own step of grey (work black)
+ for(const [k,col] of [['home',0xf4f4f0],['work',0x161616],['learn',0x4a4a48],['worship',0x8a8a86],['care',0xb9b9b5],['kept',0xdadad6]])add(G,geo(a('c_'+k)),new THREE.MeshLambertMaterial({color:col}),1,1);
  G.add(lines(a('op_e'),new THREE.LineBasicMaterial({color:0x3a3a3a})));G.add(lines(a('prog_e'),new THREE.LineBasicMaterial({color:0x5a5a5a})));
  // the boulevard of the square (her 3D BASE: the State's right-of-way with the design's widths): carriageway, parking, sidewalks, planted medians, trees
  add(G,geo(a('blv_car')),new THREE.MeshLambertMaterial({color:0x8d8d8a,...po}),0,1);add(G,geo(a('blv_park')),new THREE.MeshLambertMaterial({color:0xb7b7b3,...po}),0,1);add(G,geo(a('blv_side')),new THREE.MeshLambertMaterial({color:0xe4e4e0}),1,1);
@@ -213,32 +241,35 @@ function buildScheme(){return schemeP||(schemeP=(async()=>{
   for(let i=0;i<n;i++){o.position.set(T[i*3],T[i*3+1],T[i*3+2]);o.rotation.set(0,i*1.7,0);o.scale.setScalar(.9+(i*37%10)/40);o.updateMatrix();tr.setMatrixAt(i,o.matrix);cr.setMatrixAt(i,o.matrix)}
   tr.castShadow=cr.castShadow=true;tr.frustumCulled=cr.frustumCulled=false;G.add(tr,cr)}
  laterG=new THREE.Group();laterG.visible=schemeLater;G.add(laterG);
- {const gm=new THREE.MeshLambertMaterial({color:0xffc20e,emissive:0xffc20e,emissiveIntensity:.08,transparent:true,opacity:.22,depthWrite:false,side:THREE.DoubleSide});
+ {const gm=new THREE.MeshLambertMaterial({color:0xf5f7f9,emissive:0xffffff,emissiveIntensity:.05,transparent:true,opacity:.22,depthWrite:false,side:THREE.DoubleSide});
   add(laterG,geo(a('glass')),gm,0,0).renderOrder=2;add(laterG,geo(a('later_school')),gm,0,0).renderOrder=2;
-  const e=lines(a('gl_e'),new THREE.LineBasicMaterial({color:0xffc20e,transparent:true,opacity:.65,depthWrite:false}));e.renderOrder=3;laterG.add(e)}
+  const e=lines(a('gl_e'),new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.6,depthWrite:false}));e.renderOrder=3;laterG.add(e)}
  for(const l of J.labels){const txt=L(l.ar,l.en),rot=l.d>l.w*1.6,A=rot?l.d:l.w,Bh=rot?l.w:l.d;   // a long narrow place: the name runs along it
   const plane=(sa,sb,na,nb)=>{const q=new THREE.PlaneGeometry(sa,sb,na,nb).rotateX(-Math.PI/2);if(rot)q.rotateY(Math.PI/2);return q};
   if(l.on==='ground'){const q=plane(A*.92,Bh*.92,Math.max(1,Math.ceil(A/4)),Math.max(1,Math.ceil(Bh/4))),p=q.attributes.position;
    for(let i=0;i<p.count;i++)p.setY(i,groundY(l.x+p.getX(i)+c[0],-(l.z+p.getZ(i))+c[1])+.35);
    const m=new THREE.Mesh(q,faceText(txt,A*.92,Bh*.92,l.en==='PITCH'?'#f2f2ee':'#1b1b1b'));m.position.set(l.x,0,l.z);m.renderOrder=4;G.add(m)}
-  else{const m=new THREE.Mesh(plane(A,Bh,1,1),faceText(txt,A,Bh,(l.on==='work'||l.on==='kept')?'#111111':'#f2f2ee'));m.position.set(l.x,l.y,l.z);m.renderOrder=4;G.add(m)}}
+  else{const m=new THREE.Mesh(plane(A,Bh,1,1),faceText(txt,A,Bh,(l.on==='care'||l.on==='kept')?'#111111':'#f2f2ee'));m.position.set(l.x,l.y,l.z);m.renderOrder=4;G.add(m)}}
  J.fam.forEach((f,i)=>{const sx=i===0?1:-1,H=15,top=f.y+.2,ly=top+30,s=famTag(L(f.ar,f.en)),W=H*s.userData.ar;s.scale.set(W,H,1);s.position.set(f.x+sx*(14+W/2),ly,f.z);G.add(s);
   const ln=lines(new Float32Array([f.x,top,f.z,f.x+sx*14,ly,f.z]),new THREE.LineBasicMaterial({color:0xffffff,depthTest:false,transparent:true}));ln.renderOrder=11;G.add(ln)});
  const fx=g.x0+g.ni*g.cell/2+c[0],fy=-(g.z0+g.nj*g.cell/2)+c[1];J.center=[g.x0+g.ni*g.cell/2,groundY(fx,fy),g.z0+g.nj*g.cell/2];
  {const x0=g.x0,z0=g.z0,L=g.ni*g.cell,pts=[],cs=[[x0,z0],[x0+L,z0],[x0+L,z0+L],[x0,z0+L]],gy=(x,z)=>groundY(x+c[0],-z+c[1])+.5;
   for(let k=0;k<4;k++){const [ax,az]=cs[k],[bx,bz]=cs[(k+1)%4];for(let t=0;t<L;t+=4){const u=t/L,v=Math.min(1,(t+4)/L),xa=ax+(bx-ax)*u,za=az+(bz-az)*u,xb=ax+(bx-ax)*v,zb=az+(bz-az)*v;pts.push(xa,gy(xa,za),za,xb,gy(xb,zb),zb)}}
-  scOutline=fat(pts,{linewidth:2.2,opacity:.95,color:0xffc20e});scOutline.visible=false;model.add(scOutline);
-  scCorners=lines(new Float32Array(24),new THREE.LineDashedMaterial({color:0xffc20e,transparent:true,opacity:0,dashSize:6,gapSize:4}));scCorners.userData.cs=cs.map(([x,z])=>[x,gy(x,z)-.5,z]);scCorners.visible=false;model.add(scCorners)}
- model.add(G);scheme=G;const ln=legend?.querySelector('.lgNum');if(ln)ln.textContent=schemeNums();return G})())}
+  scOutline=fat(pts,{linewidth:1.8,opacity:.9,color:0xffffff});scOutline.visible=false;model.add(scOutline);
+  scCorners=lines(new Float32Array(24),new THREE.LineDashedMaterial({color:0xffffff,transparent:true,opacity:0,dashSize:6,gapSize:4}));scCorners.userData.cs=cs.map(([x,z])=>[x,gy(x,z)-.5,z]);scCorners.visible=false;model.add(scCorners)}
+ G.visible=true;sqBlock.add(G);model.add(sqBlock);scheme=G;const ln=legend?.querySelector('.lgNum');if(ln)ln.textContent=schemeNums();return G})())}
 async function setScheme(on){schemeOn=on;bar?.querySelector('[data-s]')?.classList.toggle('on',on);
  if(on&&!scheme){try{await buildScheme()}catch(e){console.warn('scheme',e);schemeOn=false}}
- if(scheme)scheme.visible=schemeOn;SCU.uScheme.value=schemeOn?1:0;liftScheme(ease(Math.min(1,Math.max(0,ex))));
+ if(sqBlock)sqBlock.visible=schemeOn;SCU.uScheme.value=SCU.uNight.value=schemeOn?1:0;liftScheme(ease(Math.min(1,Math.max(0,ex))));
+ if(schemeOn){if(skyKeep===null)skyKeep=scene.background.getHex();scene.background.set(0x0a0a0b);poolMat.opacity=.8;haloMat.opacity=1;if(nightEdge)nightEdge.material.opacity=.9}
+ else if(skyKeep!==null){scene.background.set(skyKeep);skyKeep=null;setNight(night)}
  bar?.querySelector('[data-s]')?.classList.toggle('on',schemeOn);const yr=bar?.querySelector('.v3dYr');if(yr)yr.hidden=!schemeOn;legend?.classList.toggle('sch',schemeOn);
  if(schemeOn&&!axo&&SC){const t=new THREE.Vector3(...SC.center),d=new THREE.Vector3(-.42,.62,.9).normalize();fly({t,p:t.clone().addScaledVector(d,720)})}
+ if(axo&&SC){if(schemeOn){const t=new THREE.Vector3(SC.center[0],SC.center[1]+EXH+SCH_LIFT*.75,SC.center[2]),d=camO.position.clone().sub(ctrl.target).normalize();fly({t,p:t.clone().addScaledVector(d,6000)});camO.zoom=2.1;camO.updateProjectionMatrix()}else setAxo(true)}
  need=true}
 function setLater(v){schemeLater=v;if(laterG)laterG.visible=v;bar?.querySelectorAll('[data-y]').forEach(b=>b.classList.toggle('on',(b.dataset.y==='2')===v));need=true}
 // the scheme lifts out of the block in the axonometric (her 29.11: "or an axo that pulls it up like the karyan"), dashed yellow lines down to its square
-function liftScheme(e){if(!scheme)return;const k=schemeOn?e:0;scheme.position.y=SCH_LIFT*k;if(scOutline)scOutline.visible=schemeOn;
+function liftScheme(e){if(!sqBlock)return;const k=schemeOn?e:0;sqBlock.position.y=SCH_LIFT*k;if(scOutline)scOutline.visible=schemeOn;
  if(scCorners){scCorners.visible=schemeOn&&k>.01;const p=scCorners.geometry.attributes.position;scCorners.userData.cs.forEach(([x,y,z],i)=>{p.setXYZ(i*2,x,y,z);p.setXYZ(i*2+1,x,y+SCH_LIFT*k,z)});p.needsUpdate=true;scCorners.computeLineDistances();scCorners.material.opacity=.75*k}}
 // the investor's and the State's interest, her friend's scheme (29.11: "make it a button on the site"): her axonometric and section, as drawn
 function openInvestor(on){if(!on){if(invUI)invUI.hidden=true;return}
@@ -293,9 +324,9 @@ function mountUI(){if(!ui){ui=document.createElement('section');ui.id='view3d';u
  bar.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{if(axo)setAxo(false);fly(pose(b.dataset.v))});bar.querySelector('[data-a]').onclick=()=>setAxo(!axo);bar.querySelector('[data-n]').onclick=()=>setNight(!night);bar.querySelector('[data-s]').onclick=()=>setScheme(!schemeOn);bar.querySelectorAll('[data-y]').forEach(b=>b.onclick=()=>setLater(b.dataset.y==='2'));bar.querySelector('[data-inv]').onclick=()=>openInvestor(true);bar.querySelector('.v3dX').onclick=exit;
  legend.innerHTML=`<div class="lgModel"><span><i class="gl"></i>${L('بيوت الكاريان','Karyan houses')}</span><span><i class="ye"></i>${L('مهدوم','Erased')}</span><span><i style="background:#232323;outline:1px solid #6a6a6a"></i>${L('المباني · ملف الراينو','Buildings · her Rhino file')}</span><span><i style="background:#8f8f8b"></i>${L('المساجد','Mosques')}</span><span><i style="background:#a9a9a5"></i>${L('الأرصفة','Sidewalks')}</span><span><i style="background:#74746f"></i>${L('مساحة خضراء','Green plot')}</span><span><i style="background:#b3b3b1"></i>${L('الشوارع','Streets')}</span><span><i class="lp"></i>${L('لمبات: فراشة · ר','Lamps: butterfly · ר')}</span></div>`+
   `<div class="lgCity"><span><i style="background:#5a5a58"></i>${L('المدينة حوله (خافتة)','The city around (dim)')}</span></div>`+
-  `<div class="lgScheme"><span><i class="sy"></i>${L('بيوت السنة الأولى','Homes, year 1')}</span><span><i class="sg"></i>${L('غرف بعدين (زر «بعدين»)','Rooms for later (“later”)')}</span>`+
-  `<span><i style="background:#f2f2ee"></i>${L('شغل: دكاكين، أفران، ورش، السوق','Work: shops, bakeries, workshops, souk')}</span><span><i style="background:#3c3c3a;outline:1px solid #6a6a6a"></i>${L('تعليم: المدرسة، الكتّاب','Learning: school, kuttab')}</span>`+
-  `<span><i style="background:#161616;outline:1px solid #6a6a6a"></i>${L('المساجد','Mosques')}</span><span><i style="background:#7a7a77"></i>${L('حمّام، مستوصف','Hammam, clinic')}</span><span><i style="background:#b5b5b1"></i>${L('مبنى محفوظ','Kept building')}</span>`+
+  `<div class="lgScheme"><span><i class="wh"></i>${L('بيوت السنة الأولى','Homes, year 1')}</span><span><i class="gs"></i>${L('غرف بعدين (زر «بعدين»)','Rooms for later (“later”)')}</span>`+
+  `<span><i style="background:#161616;outline:1px solid #6a6a6a"></i>${L('شغل: دكاكين، أفران، ورش، السوق','Work: shops, bakeries, workshops, souk')}</span><span><i style="background:#4a4a48;outline:1px solid #6a6a6a"></i>${L('تعليم: المدرسة، الكتّاب','Learning: school, kuttab')}</span>`+
+  `<span><i style="background:#8a8a86"></i>${L('المساجد','Mosques')}</span><span><i style="background:#b9b9b5"></i>${L('حمّام، مستوصف','Hammam, clinic')}</span><span><i style="background:#dadad6"></i>${L('مبنى محفوظ','Kept building')}</span>`+
   `<span><i class="sq"></i>${L('المربع 400 × 400 م','The square, 400 × 400 m')}</span><span class="lgNum">${schemeNums()}</span></div>`;legend.classList.toggle('sch',schemeOn);cityK=-1}
 function door(on){const b=document.getElementById('go3d');if(b)b.innerHTML=on?'<b>2D</b><small dir="ltr">'+L('الخريطة','map')+'</small>':'<b>3D</b><small dir="ltr">1:2 000</small>'}
 async function enter(){if(active)return;active=true;door(true);mountUI();ui.hidden=false;if(!ready){ui.classList.add('on','wait');ui.dataset.wait=L('يبني المشهد…','building the scene…')}

@@ -467,7 +467,7 @@ html[lang=ar] #searchResults button,html[lang=he] #searchResults button{directio
 /* the scheme in yellow, the friend's scheme (29.11) */
 #view3d .v3dLegend i.sy{background:#FFC20E}
 #view3d .v3dLegend i.sg{background:rgba(255,194,14,.22);outline:1px solid rgba(255,194,14,.75);outline-offset:-1px}
-#view3d .v3dLegend i.sq{height:0;border-top:2px solid #FFC20E;width:16px}
+#view3d .v3dLegend i.sq{height:0;border-top:2px solid #FFFFFF;width:16px}
 #view3d .v3dInv{position:absolute;inset:0;z-index:40;display:grid;grid-template-rows:auto 1fr auto;background:rgba(10,10,10,.97);color:#F3F3ED;font:400 13px 'Readex Pro','Noto Kufi Arabic',Arial,sans-serif}
 #view3d .v3dInv[hidden]{display:none}
 #view3d .invTop{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 20px;border-bottom:1px solid #262626}
