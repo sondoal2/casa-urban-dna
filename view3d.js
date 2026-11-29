@@ -178,7 +178,7 @@ function scPatch(m,mode,dark){if(!m||m.userData.scP)return;m.userData.scP=1;cons
   sh.vertexShader='varying vec2 vScXZ;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n{vec4 w_=vec4(transformed,1.);\n#ifdef USE_INSTANCING\nw_=instanceMatrix*w_;\n#endif\nw_=modelMatrix*w_;vScXZ=w_.xz;}');
   const test=mode===1?'if(uScheme>.5&&ins)discard;':mode===2?'if(!ins||texture2D(uScMask,q_).r>.5)discard;':mode===3?'if(!ins)discard;':'';
   let f='varying vec2 vScXZ;\nuniform float uScheme,uNight;\nuniform sampler2D uScMask;\nuniform vec2 uScMin,uScSize;\n'+sh.fragmentShader.replace('void main() {','void main() {\n{vec2 q_=(vScXZ-uScMin)/uScSize;bool ins=q_.x>0.&&q_.y>0.&&q_.x<1.&&q_.y<1.;'+test+'}');
-  if(dark)f=f.replace('#include <premultiplied_alpha_fragment>','gl_FragColor.rgb*=mix(vec3(1.),vec3(.19,.2,.24),uNight);\n#include <premultiplied_alpha_fragment>');
+  if(dark)f=f.replace('#include <premultiplied_alpha_fragment>','gl_FragColor.rgb*=mix(vec3(1.),vec3(.21),uNight);\n#include <premultiplied_alpha_fragment>');
   sh.fragmentShader=f};
  m.customProgramCacheKey=()=>'scp'+key;m.needsUpdate=true}
 function scCopy(o){const m=Array.isArray(o.material)?o.material.map(x=>x.clone()):o.material.clone();let c;
@@ -198,10 +198,17 @@ function famTag(txt){const [a,b]=txt.split('|'),rtl=/[؀-ۿ]/.test(a),k=4,c=docu
  g.fillStyle='#0b0b0b';g.fillRect(0,0,c.width,c.height);g.textBaseline='middle';if(rtl){g.direction='rtl';g.textAlign='right'}const x=rtl?c.width-10*k:10*k;
  g.font=f1;g.fillStyle='#fff';g.fillText(a,x,19*k);g.font=f2;g.fillStyle='#c9cacd';g.fillText(b,x,41*k);
  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthTest:false,depthWrite:false,transparent:true}));s.renderOrder=11;s.userData.ar=c.width/c.height;return s}
+// the program's name on a tag above it (her 29.11: "the program distinct and clearer"): black, bold white, a thin leader from its roof
+function progTag(grp,txt,x,y,z){const rtl=/[؀-ۿ]/.test(txt),k=4,c=document.createElement('canvas'),g=c.getContext('2d'),f=`700 ${24*k}px Arial,Helvetica,sans-serif`;
+ g.font=f;c.width=Math.ceil(g.measureText(txt).width)+22*k;c.height=40*k;g.fillStyle='#0b0b0b';g.fillRect(0,0,c.width,c.height);g.strokeStyle='#f2f2ee';g.lineWidth=2*k;g.strokeRect(k,k,c.width-2*k,c.height-2*k);
+ g.font=f;g.fillStyle='#fff';g.textBaseline='middle';g.textAlign='center';if(rtl)g.direction='rtl';g.fillText(txt,c.width/2,c.height/2+k);
+ const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthTest:false,depthWrite:false,transparent:true}));s.renderOrder=11;
+ const H=9,W=H*c.width/c.height,ly=y+22;s.scale.set(W,H,1);s.position.set(x,ly+H/2,z);grp.add(s);
+ const ln=lines(new Float32Array([x,y+.2,z,x,ly,z]),new THREE.LineBasicMaterial({color:0xf2f2ee,depthTest:false,transparent:true}));ln.renderOrder=11;grp.add(ln)}
 function schemeNums(){if(!SC)return'';const n=SC.numbers,f=v=>Number(v).toLocaleString('en-US');
  return L(`${f(n.today)} أسرة اليوم · ${f(n.home_y1)} لها بيت بالسنة الأولى · ${f(n.without)} بلا مكان`,`${f(n.today)} households today · ${f(n.home_y1)} with a home in year 1 · ${f(n.without)} without a place`)}
 function buildScheme(){return schemeP||(schemeP=(async()=>{
- const [J,Bs]=await Promise.all([fetch('data/scheme3d.json?v=3').then(r=>r.json()),fetch('data/scheme3d.bin?v=3').then(r=>r.arrayBuffer())]);SC=J;const c=M.c,add=(p_,g_,m_,cs,rc)=>{const o=new THREE.Mesh(g_,m_);o.castShadow=!!cs;o.receiveShadow=!!rc;p_.add(o);return o};
+ const [J,Bs]=await Promise.all([fetch('data/scheme3d.json?v=4').then(r=>r.json()),fetch('data/scheme3d.bin?v=4').then(r=>r.arrayBuffer())]);SC=J;const c=M.c,add=(p_,g_,m_,cs,rc)=>{const o=new THREE.Mesh(g_,m_);o.castShadow=!!cs;o.receiveShadow=!!rc;p_.add(o);return o};
  const a=n=>{const q=J.arrays[n],i=new Int16Array(Bs,q.offset,q.length),f=new Float32Array(q.length);for(let k=0;k<q.length;k++)f[k]=i[k]/10;return f};
  const g=J.grid,mk=new Uint8Array(g.ni*g.nj);for(const k of J.mask){const i=Math.floor(k/g.nj),j=k%g.nj;mk[(g.nj-1-j)*g.ni+i]=255}
  const tex=new THREE.DataTexture(mk,g.ni,g.nj,THREE.RedFormat);tex.magFilter=tex.minFilter=THREE.NearestFilter;tex.needsUpdate=true;
@@ -232,8 +239,8 @@ function buildScheme(){return schemeP||(schemeP=(async()=>{
  add(G,gndGeo.pitch,new THREE.MeshLambertMaterial({color:0x6e6e6b,...po}),0,1);
  {const q=geo(a('gnd_green')),p=q.attributes.position,uv=new Float32Array(p.count*2);for(let i=0;i<p.count;i++){uv[2*i]=p.getX(i)/7;uv[2*i+1]=p.getZ(i)/7}q.setAttribute('uv',new THREE.BufferAttribute(uv,2));gndGeo.green=q;add(G,q,new THREE.MeshLambertMaterial({map:grassTexture(),...po}),0,1)}
  // her 29.11: no yellow; homes white, the growth transparent, each use its own step of grey (work black)
- for(const [k,col] of [['home',0xf4f4f0],['work',0x161616],['learn',0x4a4a48],['worship',0x8a8a86],['care',0xb9b9b5],['kept',0xdadad6]])add(G,geo(a('c_'+k)),new THREE.MeshLambertMaterial({color:col}),1,1);
- G.add(lines(a('op_e'),new THREE.LineBasicMaterial({color:0x3a3a3a})));G.add(lines(a('prog_e'),new THREE.LineBasicMaterial({color:0x5a5a5a})));
+ for(const [k,col] of [['home',0xf4f4f0],['work',0x6a6a68],['public',0x101010],['kept',0xb9b9b5]])add(G,geo(a('c_'+k)),new THREE.MeshLambertMaterial({color:col}),1,1);
+ G.add(lines(a('op_e'),new THREE.LineBasicMaterial({color:0x3a3a3a})));G.add(lines(a('prog_e'),new THREE.LineBasicMaterial({color:0x7a7a7a})));
  // the boulevard of the square (her 3D BASE: the State's right-of-way with the design's widths): carriageway, parking, sidewalks, planted medians, trees
  blvG=new THREE.Group();
  add(blvG,geo(a('blv_car')),new THREE.MeshLambertMaterial({color:0x8d8d8a,...po}),0,1);add(blvG,geo(a('blv_park')),new THREE.MeshLambertMaterial({color:0xb7b7b3,...po}),0,1);add(blvG,geo(a('blv_side')),new THREE.MeshLambertMaterial({color:0xe4e4e0}),1,1);
@@ -251,7 +258,8 @@ function buildScheme(){return schemeP||(schemeP=(async()=>{
   if(l.on==='ground'){const q=plane(A*.92,Bh*.92,Math.max(1,Math.ceil(A/4)),Math.max(1,Math.ceil(Bh/4))),p=q.attributes.position;
    for(let i=0;i<p.count;i++)p.setY(i,groundY(l.x+p.getX(i)+c[0],-(l.z+p.getZ(i))+c[1])+.35);
    const m=new THREE.Mesh(q,faceText(txt,A*.92,Bh*.92,l.en==='PITCH'?'#f2f2ee':'#1b1b1b'));m.position.set(l.x,0,l.z);m.renderOrder=4;G.add(m)}
-  else{const m=new THREE.Mesh(plane(A,Bh,1,1),faceText(txt,A,Bh,(l.on==='care'||l.on==='kept')?'#111111':'#f2f2ee'));m.position.set(l.x,l.y,l.z);m.renderOrder=4;G.add(m)}}
+  else{const m=new THREE.Mesh(plane(A,Bh,1,1),faceText(txt,A,Bh,l.on==='kept'?'#111111':'#f2f2ee'));m.position.set(l.x,l.y,l.z);m.renderOrder=4;G.add(m)}}
+ for(const l of J.labels)if(l.on==='public'||l.en==='SCHOOL E101')progTag(G,L(l.ar,l.en),l.x,l.y!=null?l.y:groundY(l.x+c[0],-l.z+c[1])+11.5,l.z);
  J.fam.forEach((f,i)=>{const sx=i===0?1:-1,H=15,top=f.y+.2,ly=top+30,s=famTag(L(f.ar,f.en)),W=H*s.userData.ar;s.scale.set(W,H,1);s.position.set(f.x+sx*(14+W/2),ly,f.z);G.add(s);
   const ln=lines(new Float32Array([f.x,top,f.z,f.x+sx*14,ly,f.z]),new THREE.LineBasicMaterial({color:0xffffff,depthTest:false,transparent:true}));ln.renderOrder=11;G.add(ln)});
  const fx=g.x0+g.ni*g.cell/2+c[0],fy=-(g.z0+g.nj*g.cell/2)+c[1];J.center=[g.x0+g.ni*g.cell/2,groundY(fx,fy),g.z0+g.nj*g.cell/2];
@@ -283,10 +291,10 @@ function buildInvestor(){return invP||(invP=(async()=>{await buildScheme();
  GI=new THREE.Group();GI.visible=false;
  const pave=new THREE.MeshLambertMaterial({color:0xdcdcd8,...po});add(GI,gndGeo.pave,pave,0,1);add(GI,gndGeo.pitch,pave,0,1);add(GI,gndGeo.green,pave,0,1);
  add(GI,gndGeo.road,new THREE.MeshLambertMaterial({color:0x5a5a58,...po}),0,1);
- for(const [k,col] of [['state',0xf4f4f0],['inv',0x7a7a77],['school',0x3a3a38]])add(GI,geo(a('i_'+k)),new THREE.MeshLambertMaterial({color:col}),1,1);
+ for(const [k,col] of [['state',0xf4f4f0],['inv',0x7a7a77],['school',0x101010]])add(GI,geo(a('i_'+k)),new THREE.MeshLambertMaterial({color:col}),1,1);
  GI.add(lines(a('i_e'),new THREE.LineBasicMaterial({color:0x3a3a3a})));
  for(const l of J.labels){const txt=L(l.ar,l.en),rot=l.d>l.w*1.6,A=rot?l.d:l.w,Bh=rot?l.w:l.d,q=new THREE.PlaneGeometry(A,Bh).rotateX(-Math.PI/2);if(rot)q.rotateY(Math.PI/2);
-  const m=new THREE.Mesh(q,faceText(txt,A,Bh,l.on==='state'?'#111111':'#f2f2ee'));m.position.set(l.x,l.y,l.z);m.renderOrder=4;GI.add(m)}
+  const m=new THREE.Mesh(q,faceText(txt,A,Bh,l.on==='state'?'#111111':'#f2f2ee'));m.position.set(l.x,l.y,l.z);m.renderOrder=4;GI.add(m);if(l.on==='school')progTag(GI,txt,l.x,l.y,l.z)}
  sqBlock.add(GI);return GI})())}
 // the scheme lifts out of the block in the axonometric (her 29.11: "or an axo that pulls it up like the karyan"), dashed yellow lines down to its square
 function liftScheme(e){if(!sqBlock)return;const k=schemeOn?e:0;sqBlock.position.y=SCH_LIFT*k;if(scOutline)scOutline.visible=schemeOn;
@@ -295,7 +303,7 @@ function liftScheme(e){if(!sqBlock)return;const k=schemeOn?e:0;sqBlock.position.
 function applyEx(){const e=ease(Math.min(1,Math.max(0,ex)));model.position.y=EXH*e;sink(1-e);
  const K=M.kar,c=M.c,p=corners.geometry.attributes.position;[[K[0],K[1]],[K[2],K[1]],[K[2],K[3]],[K[0],K[3]]].forEach(([fx,fy],i)=>{const x=fx-c[0],z=-(fy-c[1]),g=groundY(fx,fy);p.setXYZ(i*2,x,g,z);p.setXYZ(i*2+1,x,base0+EXH*e,z)});p.needsUpdate=true;corners.computeLineDistances();
  corners.material.opacity=.6*e;liftScheme(e);foot.material.opacity=.7*e;iso.material.opacity=.07*e;ctxMat.opacity=1-.5*e;labels.visible=e>.5;if(labels.visible&&!labelsPainted){labelsPainted=true;labels.children.forEach(o=>{if(o.isSprite)paintLabel(o)})}need=true}
-function setNight(on){night=on;hemi.intensity=on?.12:1;hemi.color.set(on?0x8d98ab:0xffffff);sun.intensity=on?0:2.3;sky=on?0x0a0a0b:0x141414;scene.background.set(sky);
+function setNight(on){night=on;hemi.intensity=on?.12:1;hemi.color.set(on?0x9b9b9b:0xffffff);sun.intensity=on?0:2.3;sky=on?0x0a0a0b:0x141414;scene.background.set(sky);
  poolMat.opacity=on?.8:.34;haloMat.opacity=on?1:.85;haloMat.size=on?11:9;glass.material.opacity=on?.14:.22;glassEdge.material.opacity=on?.42:.5;if(nightEdge)nightEdge.material.opacity=on?.9:0;need=true;bar?.querySelector('[data-n]')?.classList.toggle('on',on)}
 function size(){if(!R||!cv.parentNode)return;const w=innerWidth,h=innerHeight;R.setSize(w,h,false);camP.aspect=w/h;camP.updateProjectionMatrix();const s=camO.userData.span||1900;camO.left=-s*w/h/2;camO.right=s*w/h/2;camO.top=s/2;camO.bottom=-s/2;camO.updateProjectionMatrix();fatMats.forEach(m=>m.resolution.set(w,h));need=true}
 function cityFade(){if(legend&&!legend.classList.contains('far'))legend.classList.add('far')}   /* the city is always there, dim (no map layer any more) */
@@ -333,12 +341,12 @@ function mountUI(){if(!ui){ui=document.createElement('section');ui.id='view3d';u
  legend.innerHTML=`<div class="lgModel"><span><i class="gl"></i>${L('بيوت الكاريان','Karyan houses')}</span><span><i class="ye"></i>${L('مهدوم','Erased')}</span><span><i style="background:#232323;outline:1px solid #6a6a6a"></i>${L('المباني · ملف الراينو','Buildings · her Rhino file')}</span><span><i style="background:#8f8f8b"></i>${L('المساجد','Mosques')}</span><span><i style="background:#a9a9a5"></i>${L('الأرصفة','Sidewalks')}</span><span><i style="background:#74746f"></i>${L('مساحة خضراء','Green plot')}</span><span><i style="background:#b3b3b1"></i>${L('الشوارع','Streets')}</span><span><i class="lp"></i>${L('لمبات: فراشة · ר','Lamps: butterfly · ר')}</span></div>`+
   `<div class="lgCity"><span><i style="background:#5a5a58"></i>${L('المدينة حوله (خافتة)','The city around (dim)')}</span></div>`+
   `<div class="lgScheme"><span><i class="wh"></i>${L('بيوت السنة الأولى','Homes, year 1')}</span><span><i class="gs"></i>${L('غرف بعدين (زر «بعدين»)','Rooms for later (“later”)')}</span>`+
-  `<span><i style="background:#161616;outline:1px solid #6a6a6a"></i>${L('شغل: دكاكين، أفران، ورش، السوق','Work: shops, bakeries, workshops, souk')}</span><span><i style="background:#4a4a48;outline:1px solid #6a6a6a"></i>${L('تعليم: المدرسة، الكتّاب','Learning: school, kuttab')}</span>`+
-  `<span><i style="background:#8a8a86"></i>${L('المساجد','Mosques')}</span><span><i style="background:#b9b9b5"></i>${L('حمّام، مستوصف','Hammam, clinic')}</span><span><i style="background:#dadad6"></i>${L('مبنى محفوظ','Kept building')}</span>`+
+  `<span><i style="background:#101010;outline:1px solid #8a8a8a"></i>${L('البرنامج: المساجد، المدرسة، الحمّام، السوق، المستوصف، الأفران، الكتّاب','The program: mosques, school, hammam, souk, clinic, bakeries, kuttab')}</span>`+
+  `<span><i style="background:#6a6a68"></i>${L('دكاكين وورش بالأرضي','Shops and workshops on the ground floor')}</span><span><i style="background:#b9b9b5"></i>${L('مبنى محفوظ','Kept building')}</span>`+
   `<span><i class="sq"></i>${L('المربع 400 × 400 م','The square, 400 × 400 m')}</span><span class="lgNum">${schemeNums()}</span></div>`+
   `<div class="lgInv"><span><i class="wh"></i>${L('سكن الدولة (E3s، R+3، 14.5 م، دكاكين وروضة)','State housing (E3s, R+3, 14.5 m, shops, kindergarten)')}</span>`+
   `<span><i style="background:#7a7a77"></i>${L('المستثمر (FB5، R+4 و R+5، دكاكين بالأرضي)','The investor (FB5, R+4 and R+5, shops on the ground floor)')}</span>`+
-  `<span><i style="background:#3a3a38;outline:1px solid #6a6a6a"></i>${L('مدرسة الدولة E101 (R+2)','The State’s school E101 (R+2)')}</span><span><i style="background:#5a5a58"></i>${L('طرق الدولة','State roads')}</span>`+
+  `<span><i style="background:#101010;outline:1px solid #8a8a8a"></i>${L('مدرسة الدولة E101 (R+2)','The State’s school E101 (R+2)')}</span><span><i style="background:#5a5a58"></i>${L('طرق الدولة','State roads')}</span>`+
   `<span class="lgNum">${L('مقترح زميلة، مبني من الأكسو تبعها','A classmate’s scheme, rebuilt from her axonometric')}</span></div>`;legend.classList.toggle('sch',schemeOn&&schemeKind==='res');legend.classList.toggle('inv',schemeOn&&schemeKind==='inv');cityK=-1}
 function door(on){const b=document.getElementById('go3d');if(b)b.innerHTML=on?'<b>2D</b><small dir="ltr">'+L('الخريطة','map')+'</small>':'<b>3D</b><small dir="ltr">1:2 000</small>'}
 async function enter(){if(active)return;active=true;door(true);mountUI();ui.hidden=false;if(!ready){ui.classList.add('on','wait');ui.dataset.wait=L('يبني المشهد…','building the scene…')}
