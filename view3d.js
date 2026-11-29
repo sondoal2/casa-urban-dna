@@ -20,7 +20,7 @@ const FOV=32,DEG=Math.PI/180,C33=Math.cos(33.3*DEG),S33=Math.sin(33.3*DEG),EXH=4
 let M=null,B=null,KH=null,buildP=null,ready=false,R,scene,camP,camO,cam,ctrl,cv,ui,bar,legend,need=true,anim=null,zoomS=null,mid=null,hmid=null;
 let night=false,axo=false,active=false,hemi,sun,model,glass,glassEdge,ctxMat,iso,foot,corners,labels,headMat,haloMat,poolMat,disGeo,disInner=[],base0=0;
 let nightEdge=null,fatMats=[],labelsPainted=false;
-let schemeKind='res',GI=null,invP=null,blvG=null,gndGeo=null,groundMesh=null,conLines=null,sqBlock=null,skyKeep=null,scheme=null,schemeOn=false,schemeLater=false,SC=null,laterG=null,todayObjs=[],schemeP=null,scOutline=null,scCorners=null,invUI=null;
+let progOn=false,progSel=null,PG=null,PV={},schemeKind='res',GI=null,invP=null,blvG=null,gndGeo=null,groundMesh=null,conLines=null,sqBlock=null,skyKeep=null,scheme=null,schemeOn=false,schemeLater=false,SC=null,laterG=null,todayObjs=[],schemeP=null,scOutline=null,scCorners=null,invUI=null;
 const SCH_LIFT=170;
 let ex=0,exGoal=0,cityK=-1,sky=0x141414;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms)),tick=()=>sleep(0),ease=u=>u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2;
@@ -208,7 +208,7 @@ function progTag(grp,txt,x,y,z){const rtl=/[؀-ۿ]/.test(txt),k=4,c=document.cre
 function schemeNums(){if(!SC)return'';const n=SC.numbers,f=v=>Number(v).toLocaleString('en-US');
  return L(`${f(n.today)} أسرة اليوم · ${f(n.home_y1)} لها بيت بالسنة الأولى · ${f(n.without)} بلا مكان`,`${f(n.today)} households today · ${f(n.home_y1)} with a home in year 1 · ${f(n.without)} without a place`)}
 function buildScheme(){return schemeP||(schemeP=(async()=>{
- const [J,Bs]=await Promise.all([fetch('data/scheme3d.json?v=5').then(r=>r.json()),fetch('data/scheme3d.bin?v=5').then(r=>r.arrayBuffer())]);SC=J;const c=M.c,add=(p_,g_,m_,cs,rc)=>{const o=new THREE.Mesh(g_,m_);o.castShadow=!!cs;o.receiveShadow=!!rc;p_.add(o);return o};
+ const [J,Bs]=await Promise.all([fetch('data/scheme3d.json?v=6').then(r=>r.json()),fetch('data/scheme3d.bin?v=6').then(r=>r.arrayBuffer())]);SC=J;const c=M.c,add=(p_,g_,m_,cs,rc)=>{const o=new THREE.Mesh(g_,m_);o.castShadow=!!cs;o.receiveShadow=!!rc;p_.add(o);return o};
  const a=n=>{const q=J.arrays[n],i=new Int16Array(Bs,q.offset,q.length),f=new Float32Array(q.length);for(let k=0;k<q.length;k++)f[k]=i[k]/10;return f};
  const g=J.grid,mk=new Uint8Array(g.ni*g.nj);for(const k of J.mask){const i=Math.floor(k/g.nj),j=k%g.nj;mk[(g.nj-1-j)*g.ni+i]=255}
  const tex=new THREE.DataTexture(mk,g.ni,g.nj,THREE.RedFormat);tex.magFilter=tex.minFilter=THREE.NearestFilter;tex.needsUpdate=true;
@@ -234,12 +234,18 @@ function buildScheme(){return schemeP||(schemeP=(async()=>{
   add(sqBlock,sk,new THREE.MeshLambertMaterial({map:earthTexture(),color:0xffffff,side:THREE.DoubleSide}),0,0);sqBlock.add(lines(new Float32Array(ep),new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.7})))}
  const G=new THREE.Group();G.visible=false;
  const po={polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4};
- gndGeo={pave:geo(a('gnd_pave')),road:geo(a('gnd_road')),pitch:geo(a('gnd_pitch'))};
- add(G,gndGeo.pave,new THREE.MeshLambertMaterial({color:0xd3d3cf,...po}),0,1);add(G,gndGeo.road,new THREE.MeshLambertMaterial({color:0xdcdcd9,...po}),0,1);
+ gndGeo={pave:geo(a('gnd_pave')),road:geo(a('gnd_road')),pitch:geo(a('gnd_pitch')),shared:geo(a('gnd_shared'))};
+ {const pm=new THREE.MeshLambertMaterial({color:0xd3d3cf,...po});add(G,gndGeo.pave,pm,0,1);PV.shared=add(G,gndGeo.shared,pm,0,1);PV.pave=pm}add(G,gndGeo.road,new THREE.MeshLambertMaterial({color:0xdcdcd9,...po}),0,1);
  add(G,gndGeo.pitch,new THREE.MeshLambertMaterial({color:0x6e6e6b,...po}),0,1);
  {const q=geo(a('gnd_green')),p=q.attributes.position,uv=new Float32Array(p.count*2);for(let i=0;i<p.count;i++){uv[2*i]=p.getX(i)/7;uv[2*i+1]=p.getZ(i)/7}q.setAttribute('uv',new THREE.BufferAttribute(uv,2));gndGeo.green=q;add(G,q,new THREE.MeshLambertMaterial({map:grassTexture(),...po}),0,1)}
  // her 29.11: no yellow; homes white, the growth transparent, each use its own step of grey (work black)
- for(const [k,col] of [['home',0xf4f4f0],['work',0x6a6a68],['public',0x101010],['kept',0xb9b9b5]])add(G,geo(a('c_'+k)),new THREE.MeshLambertMaterial({color:col}),1,1).userData.vol=1;
+ for(const [k,col] of [['home',0xf4f4f0],['work',0x6a6a68],['public',0x101010],['kept',0xb9b9b5]]){const m=add(G,geo(a('c_'+k)),new THREE.MeshLambertMaterial({color:col}),1,1);m.userData.vol=1;PV[k]=m}
+ // the program view (her 29.11 references: CCTV, every program its own colour and its name; the mass see-through; the shared ground yellow)
+ PG=new THREE.Group();PG.visible=false;G.add(PG);
+ for(const [k,col] of PCOL)if(J.arrays['p_'+k]){const m=add(PG,geo(a('p_'+k)),new THREE.MeshLambertMaterial({color:col}),1,1);m.userData.prog=k}
+ PV.ghost=new THREE.MeshLambertMaterial({color:0xf4f4f0,transparent:true,opacity:.28,depthWrite:false});PV.homeMat=PV.home.material;
+ PV.yellow=new THREE.MeshLambertMaterial({color:0xffd21f,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4});
+
  G.add(lines(a('op_e'),new THREE.LineBasicMaterial({color:0x3a3a3a})));G.add(lines(a('prog_e'),new THREE.LineBasicMaterial({color:0x7a7a7a})));
  // the boulevard of the square (her 3D BASE: the State's right-of-way with the design's widths): carriageway, parking, sidewalks, planted medians, trees
  blvG=new THREE.Group();
@@ -272,11 +278,11 @@ function buildScheme(){return schemeP||(schemeP=(async()=>{
   for(let k=0;k<4;k++){const [ax,az]=cs[k],[bx,bz]=cs[(k+1)%4];for(let t=0;t<L;t+=4){const u=t/L,v=Math.min(1,(t+4)/L),xa=ax+(bx-ax)*u,za=az+(bz-az)*u,xb=ax+(bx-ax)*v,zb=az+(bz-az)*v;pts.push(xa,gy(xa,za),za,xb,gy(xb,zb),zb)}}
   scOutline=fat(pts,{linewidth:1.8,opacity:.9,color:0xffffff});scOutline.visible=false;model.add(scOutline);
   scCorners=lines(new Float32Array(24),new THREE.LineDashedMaterial({color:0xffffff,transparent:true,opacity:0,dashSize:6,gapSize:4}));scCorners.userData.cs=cs.map(([x,z])=>[x,gy(x,z)-.5,z]);scCorners.visible=false;model.add(scCorners)}
- G.visible=true;sqBlock.add(G,blvG);model.add(sqBlock);scheme=G;clipAll(sqBlock);const ln=legend?.querySelector('.lgNum');if(ln)ln.textContent=schemeNums();return G})())}
+ G.visible=true;sqBlock.add(G,blvG);model.add(sqBlock);scheme=G;clipAll(sqBlock);for(const m of [PV.ghost,PV.yellow]){m.clippingPlanes=[secPlane];m.needsUpdate=true}const ln=legend?.querySelector('.lgNum');if(ln)ln.textContent=schemeNums();return G})())}
 async function setScheme(kind){if(kind===true)kind='res';schemeOn=!!kind;if(kind)schemeKind=kind;
  bar?.querySelector('[data-s]')?.classList.toggle('on',kind==='res');bar?.querySelector('[data-inv]')?.classList.toggle('on',kind==='inv');
  if(kind){try{await buildScheme();if(kind==='inv')await buildInvestor()}catch(e){console.warn('scheme',e);schemeOn=false}}
- if(scheme)scheme.visible=schemeOn&&schemeKind==='res';if(GI)GI.visible=schemeOn&&schemeKind==='inv';
+ if(scheme)scheme.visible=schemeOn&&schemeKind==='res';if(progOn&&!(schemeOn&&schemeKind==='res'))setProg(false);if(GI)GI.visible=schemeOn&&schemeKind==='inv';
  if(sqBlock)sqBlock.visible=schemeOn;if(!schemeOn&&planOn)setPlan(false);secUI();SCU.uScheme.value=SCU.uNight.value=schemeOn?1:0;liftScheme(ease(Math.min(1,Math.max(0,ex))));
  if(schemeOn){if(skyKeep===null)skyKeep=scene.background.getHex();scene.background.set(0x0a0a0b);poolMat.opacity=.8;haloMat.opacity=1;if(nightEdge)nightEdge.material.opacity=.9}
  else if(skyKeep!==null){scene.background.set(skyKeep);skyKeep=null;setNight(night)}
@@ -294,7 +300,7 @@ function buildInvestor(){return invP||(invP=(async()=>{await buildScheme();
  const a=n=>{const q=J.arrays[n],i=new Int16Array(Bs,q.offset,q.length),f=new Float32Array(q.length);for(let k=0;k<q.length;k++)f[k]=i[k]/10;return f};
  const add=(p_,g_,m_,cs,rc)=>{const o=new THREE.Mesh(g_,m_);o.castShadow=!!cs;o.receiveShadow=!!rc;p_.add(o);return o},po={polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4};
  GI=new THREE.Group();GI.visible=false;
- const pave=new THREE.MeshLambertMaterial({color:0xdcdcd8,...po});add(GI,gndGeo.pave,pave,0,1);add(GI,gndGeo.pitch,pave,0,1);add(GI,gndGeo.green,pave,0,1);
+ const pave=new THREE.MeshLambertMaterial({color:0xdcdcd8,...po});add(GI,gndGeo.pave,pave,0,1);add(GI,gndGeo.shared,pave,0,1);add(GI,gndGeo.pitch,pave,0,1);add(GI,gndGeo.green,pave,0,1);
  add(GI,gndGeo.road,new THREE.MeshLambertMaterial({color:0x5a5a58,...po}),0,1);
  for(const [k,col] of [['state',0xf4f4f0],['inv',0x7a7a77],['school',0x101010]])add(GI,geo(a('i_'+k)),new THREE.MeshLambertMaterial({color:col}),1,1).userData.vol=1;
  GI.add(lines(a('i_e'),new THREE.LineBasicMaterial({color:0x3a3a3a})));
@@ -327,6 +333,16 @@ function setPlan(on){planOn=on;const b=bar?.querySelector('.v3dX');if(b)b.textCo
   ctrl.object=camO;ctrl.target.copy(t);ctrl.enableRotate=false;cam=camO;ctrl.update()}
  else{camO.up.set(0,1,0);ctrl.enableRotate=true;cam=camP;ctrl.object=camP;const t=new THREE.Vector3(...SC.center),d=new THREE.Vector3(-.42,.62,.9).normalize();ctrl.target.copy(t);fly({t,p:t.clone().addScaledVector(d,720)})}
  need=true}
+// ---------- the program view (her 29.11: "the program is very clear in these pictures, ours not so much"; her references: CCTV one colour a
+// program with its name, the shared decks yellow, the mass see-through): the homes go glass, every program takes its colour, the alleys, derbs
+// and squares go yellow; a click on the legend shows one program alone, like CCTV's one diagram a program ----------
+const PCOL=[['shop',0xf5a65b],['workshop',0x8d6e53],['bakery',0xb24ac2],['kuttab',0x7fb2ff],['mosque',0x2e9e5b],['school',0x2f6fd1],['hammam',0x19b3c1],['souk',0xef6c00],['clinic',0xe2344a]];
+function setProg(on){progOn=on;progSel=null;bar?.querySelector('[data-p]')?.classList.toggle('on',on);if(!scheme)return;
+ PV.home.material=on?PV.ghost:PV.homeMat;PV.work.visible=PV.public.visible=!on;PG.visible=on;
+ scheme.children.forEach(o=>{if(o.isLineSegments&&o.material.color&&o.material.color.getHex()===0x3a3a3a){o.material.transparent=true;o.material.opacity=on?.22:1;o.material.needsUpdate=true}});showProg();legend?.classList.toggle('prog',on);need=true}
+function showProg(){if(!PG)return;for(const m of PG.children)m.visible=!progSel||m.userData.prog===progSel;
+ PV.shared.material=progOn&&(!progSel||progSel==='shared')?PV.yellow:PV.pave;
+ legend?.querySelectorAll('.lgProg [data-k]').forEach(e=>e.classList.toggle('off',!!progSel&&e.dataset.k!==progSel));need=true}
 // the scheme lifts out of the block in the axonometric (her 29.11: "or an axo that pulls it up like the karyan"), dashed yellow lines down to its square
 function liftScheme(e){if(!sqBlock)return;const k=schemeOn?e:0;sqBlock.position.y=SCH_LIFT*k;if(scOutline)scOutline.visible=schemeOn;
  if(scCorners){scCorners.visible=schemeOn&&k>.01;const p=scCorners.geometry.attributes.position;scCorners.userData.cs.forEach(([x,y,z],i)=>{p.setXYZ(i*2,x,y,z);p.setXYZ(i*2+1,x,y+SCH_LIFT*k,z)});p.needsUpdate=true;scCorners.computeLineDistances();scCorners.material.opacity=.75*k}}
@@ -366,15 +382,26 @@ function mountUI(){if(!ui){ui=document.createElement('section');ui.id='view3d';u
  if(!legend){legend=document.createElement('div');legend.className='v3dLegend';ui.appendChild(legend)}
  bar.innerHTML=[['district',L('المقاطعة','district')],['karyan',L('الكاريان','karyan')],['near',L('أقرب','closer')]].map(([k,t])=>`<button data-v="${k}">${t}</button>`).join('')+`<span class="v3dSep"></span>`+
   `<button data-a class="${axo?'on':''}">${L('أكسونومتري','axonometric')}</button><button data-n class="${night?'on':''}">${L('ليل','night')}</button><span class="v3dSep"></span>`+
-  `<button data-s class="${schemeOn&&schemeKind==='res'?'on':''}">${L('مقترح السكان','residents’ scheme')}</button><span class="v3dYr"${schemeOn&&schemeKind==='res'?'':' hidden'}><button data-y="1" class="${schemeLater?'':'on'}">${L('السنة الأولى','year 1')}</button><button data-y="2" class="${schemeLater?'on':''}">${L('بعدين','later')}</button></span><button data-inv class="${schemeOn&&schemeKind==='inv'?'on':''}">${L('المستثمر والدولة','investor & State')}</button>`+
+  `<button data-s class="${schemeOn&&schemeKind==='res'?'on':''}">${L('مقترح السكان','residents’ scheme')}</button><span class="v3dYr"${schemeOn&&schemeKind==='res'?'':' hidden'}><button data-y="1" class="${schemeLater?'':'on'}">${L('السنة الأولى','year 1')}</button><button data-y="2" class="${schemeLater?'on':''}">${L('بعدين','later')}</button><button data-p class="${progOn?'on':''}">${L('البرنامج','program')}</button></span><button data-inv class="${schemeOn&&schemeKind==='inv'?'on':''}">${L('المستثمر والدولة','investor & State')}</button>`+
   `<span class="v3dI" title="${M?.sources||''} — ${L('اسحب: تحريك · الزر الأيمن: تدوير · العجلة: تقريب','drag: move · right-drag: turn · wheel: zoom')}">i</span><label class="v3dSec" hidden title="${L('اسحبي لقصّ القطعة','drag to cut the piece')}"><span>${L('قطاع','section')}</span><input type="range" min="0" max="1000" value="0"></label><button class="v3dX">2D</button>`;
- bar.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{if(axo)setAxo(false);fly(pose(b.dataset.v))});bar.querySelector('[data-a]').onclick=()=>setAxo(!axo);bar.querySelector('[data-n]').onclick=()=>setNight(!night);bar.querySelector('[data-s]').onclick=()=>setScheme(schemeOn&&schemeKind==='res'?false:'res');bar.querySelectorAll('[data-y]').forEach(b=>b.onclick=()=>setLater(b.dataset.y==='2'));bar.querySelector('[data-inv]').onclick=()=>setScheme(schemeOn&&schemeKind==='inv'?false:'inv');bar.querySelector('.v3dX').onclick=()=>{if(schemeOn&&SC)setPlan(!planOn);else exit()};bar.querySelector('.v3dSec input').oninput=e=>setSection(e.target.value/1000);
+ bar.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{if(axo)setAxo(false);fly(pose(b.dataset.v))});bar.querySelector('[data-a]').onclick=()=>setAxo(!axo);bar.querySelector('[data-n]').onclick=()=>setNight(!night);bar.querySelector('[data-s]').onclick=()=>setScheme(schemeOn&&schemeKind==='res'?false:'res');bar.querySelectorAll('[data-y]').forEach(b=>b.onclick=()=>setLater(b.dataset.y==='2'));bar.querySelector('[data-p]').onclick=()=>setProg(!progOn);legend.onclick=e=>{const k=e.target.closest('.lgProg [data-k]')?.dataset.k;if(k){progSel=progSel===k?null:k;showProg()}};bar.querySelector('[data-inv]').onclick=()=>setScheme(schemeOn&&schemeKind==='inv'?false:'inv');bar.querySelector('.v3dX').onclick=()=>{if(schemeOn&&SC)setPlan(!planOn);else exit()};bar.querySelector('.v3dSec input').oninput=e=>setSection(e.target.value/1000);
  legend.innerHTML=`<div class="lgModel"><span><i class="gl"></i>${L('بيوت الكاريان','Karyan houses')}</span><span><i class="ye"></i>${L('مهدوم','Erased')}</span><span><i style="background:#232323;outline:1px solid #6a6a6a"></i>${L('المباني · ملف الراينو','Buildings · her Rhino file')}</span><span><i style="background:#8f8f8b"></i>${L('المساجد','Mosques')}</span><span><i style="background:#a9a9a5"></i>${L('الأرصفة','Sidewalks')}</span><span><i style="background:#74746f"></i>${L('مساحة خضراء','Green plot')}</span><span><i style="background:#b3b3b1"></i>${L('الشوارع','Streets')}</span><span><i class="lp"></i>${L('لمبات: فراشة · ר','Lamps: butterfly · ר')}</span></div>`+
   `<div class="lgCity"><span><i style="background:#5a5a58"></i>${L('المدينة حوله (خافتة)','The city around (dim)')}</span></div>`+
   `<div class="lgScheme"><span><i class="wh"></i>${L('بيوت السنة الأولى','Homes, year 1')}</span><span><i class="gs"></i>${L('غرف بعدين (زر «بعدين»)','Rooms for later (“later”)')}</span>`+
   `<span><i style="background:#101010;outline:1px solid #8a8a8a"></i>${L('البرنامج: المساجد، المدرسة، الحمّام، السوق، المستوصف، الأفران، الكتّاب','The program: mosques, school, hammam, souk, clinic, bakeries, kuttab')}</span>`+
   `<span><i style="background:#6a6a68"></i>${L('دكاكين وورش بالأرضي','Shops and workshops on the ground floor')}</span><span><i style="background:#b9b9b5"></i>${L('مبنى محفوظ','Kept building')}</span>`+
   `<span><i class="sq"></i>${L('المربع 400 × 400 م','The square, 400 × 400 m')}</span><span class="lgNum">${schemeNums()}</span></div>`+
+  `<div class="lgProg"><b>${L('البرنامج · اضغطي على واحد','The program · click one')}</b>`+
+  `<span data-k="shared"><i style="background:#ffd21f"></i>${L('المشترك: الأزقة الرئيسية 4 م، الساحات، 74 درب مع 72 ساباط','Shared: main alleys 4 m, squares, 74 derbs with 72 sabats')}</span>`+
+  `<span data-k="shop"><i style="background:#f5a65b"></i>${L('دكان العائلة: 265 غرفة على الأزقة والساحات','Family shops: 265 rooms on the alleys and squares')}</span>`+
+  `<span data-k="workshop"><i style="background:#8d6e53"></i>${L('ورشات: 266 غرفة على الأرض اللي تغرق، بلا سكن','Workshops: 266 rooms on flood-prone ground, no homes')}</span>`+
+  `<span data-k="bakery"><i style="background:#b24ac2"></i>${L('فرّان لكل حي (4)','A bakery in each neighbourhood (4)')}</span>`+
+  `<span data-k="kuttab"><i style="background:#7fb2ff"></i>${L('كتّاب وروض: 7 غرف','Kuttab and nursery: 7 rooms')}</span>`+
+  `<span data-k="mosque"><i style="background:#2e9e5b"></i>${L('المساجد، كل حي حول مسجده','The mosques, each neighbourhood around its own')}</span>`+
+  `<span data-k="school"><i style="background:#2f6fd1"></i>${L('مدرسة E101: 14 قسم، 448 تلميذ (و4 بعدين)','School E101: 14 classes, 448 pupils (4 more later)')}</span>`+
+  `<span data-k="souk"><i style="background:#ef6c00"></i>${L('سوق مسقوف 288 م²','Covered souk 288 m²')}</span>`+
+  `<span data-k="hammam"><i style="background:#19b3c1"></i>${L('حمّام رجال ونساء 192 م²','Hammam, men and women, 192 m²')}</span>`+
+  `<span data-k="clinic"><i style="background:#e2344a"></i>${L('مستوصف 96 م² على طريق دولة','Clinic 96 m² on a State road')}</span></div>`+
   `<div class="lgInv"><span><i class="wh"></i>${L('سكن الدولة (E3s، R+3، 14.5 م، دكاكين وروضة)','State housing (E3s, R+3, 14.5 m, shops, kindergarten)')}</span>`+
   `<span><i style="background:#7a7a77"></i>${L('المستثمر (FB5، R+4 و R+5، دكاكين بالأرضي)','The investor (FB5, R+4 and R+5, shops on the ground floor)')}</span>`+
   `<span><i style="background:#101010;outline:1px solid #8a8a8a"></i>${L('مدرسة الدولة E101 (R+2)','The State’s school E101 (R+2)')}</span><span><i style="background:#5a5a58"></i>${L('طرق الدولة','State roads')}</span>`+

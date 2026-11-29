@@ -471,3 +471,6 @@ html[lang=ar] #searchResults button,html[lang=he] #searchResults button{directio
 #view3d .v3dLegend .lgInv{display:none}#view3d .v3dLegend.inv .lgInv{display:grid}
 #view3d .v3dSec{display:inline-flex;align-items:center;gap:6px;color:#A6A7AB;font:500 13px 'Readex Pro','Noto Kufi Arabic',Arial,sans-serif;margin:0 6px}
 #view3d .v3dSec[hidden]{display:none}#view3d .v3dSec input{width:150px;accent-color:#FFC20E;cursor:ew-resize}
+#view3d .v3dLegend .lgProg{display:none;pointer-events:auto}#view3d .v3dLegend.prog .lgProg{display:grid}#view3d .v3dLegend.prog .lgScheme{display:none}
+#view3d .v3dLegend .lgProg b{font-weight:600;color:#F3F3ED;margin-bottom:2px}#view3d .v3dLegend .lgProg span{cursor:pointer}
+#view3d .v3dLegend .lgProg span:hover{color:#fff}#view3d .v3dLegend .lgProg span.off{opacity:.35}
