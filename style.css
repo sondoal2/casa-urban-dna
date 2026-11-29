@@ -472,8 +472,11 @@ html[lang=ar] #searchResults button,html[lang=he] #searchResults button{directio
 #view3d .v3dLegend .lgProg{display:none;pointer-events:auto}#view3d .v3dLegend.prog .lgProg{display:grid}#view3d .v3dLegend.prog .lgScheme{display:none}
 #view3d .v3dLegend .lgProg b{font-weight:600;color:#F3F3ED;margin-bottom:2px}#view3d .v3dLegend .lgProg span{cursor:pointer}
 #view3d .v3dLegend .lgProg span:hover{color:#fff}#view3d .v3dLegend .lgProg span.off{opacity:.35}
-#view3d .v3dLegend .lgProg span.sel i{background:#FFC20E!important;outline-color:#FFC20E!important}#view3d .v3dLegend .lgProg span.sel{color:#fff}
+#view3d .v3dLegend .lgProg span.sel i{outline:2px solid #fff!important;outline-offset:1px}#view3d .v3dLegend .lgProg span.sel{color:#fff}
 #view3d .v3dTrack{position:absolute;z-index:22;height:22px;margin-top:-11px;transform-origin:0 50%;pointer-events:none}#view3d .v3dTrack[hidden]{display:none}
 #view3d .v3dTrack input{-webkit-appearance:none;appearance:none;width:100%;height:22px;margin:0;background:transparent;pointer-events:auto;cursor:grab}
 #view3d .v3dTrack input::-webkit-slider-runnable-track{height:1px;background:rgba(242,242,238,.75)}#view3d .v3dTrack input::-moz-range-track{height:1px;background:rgba(242,242,238,.75)}
 #view3d .v3dTrack input::-webkit-slider-thumb{-webkit-appearance:none;width:6px;height:20px;margin-top:-10px;background:#FFC20E;border:0}#view3d .v3dTrack input::-moz-range-thumb{width:6px;height:20px;background:#FFC20E;border:0;border-radius:0}
+#view3d .v3dLegend i.dash{background:none;outline:1px dashed #f2f2ee;outline-offset:-1px}
+#view3d .v3dLegend i.hatch{background:repeating-linear-gradient(45deg,#b4b4b0 0 2px,#1c1c1c 2px 4px)}
+#view3d .v3dLegend i.grid{background-color:#050505;background-image:linear-gradient(#FFC20E 1px,transparent 1px),linear-gradient(90deg,#FFC20E 1px,transparent 1px);background-size:4px 4px}
