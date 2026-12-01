@@ -10,7 +10,7 @@ window.Film=(()=>{
   g.innerHTML='<div class="gateIntro"><p class="gateText"></p><button class="gateEnter" type="button"></button></div>'+
    '<video class="gateFilm" playsinline preload="none"></video><div class="gateBar" role="slider" aria-label="Film time" tabindex="0"><i></i></div><button class="gateSkip" type="button"></button>';
   document.body.appendChild(g);v=g.querySelector('video');const bar=g.querySelector('.gateBar'),fill=bar.querySelector('i');
-  g.querySelector('.gateEnter').onclick=()=>{g.classList.add('playing');if(!v.src)v.src='assets/film.mp4?v=1';v.currentTime=0;v.play().catch(()=>{v.muted=true;v.play().catch(()=>{})})};
+  g.querySelector('.gateEnter').onclick=()=>{g.classList.add('playing');if(!v.src)v.src='assets/film.mp4?v=2';v.currentTime=0;v.play().catch(()=>{v.muted=true;v.play().catch(()=>{})})};
   g.querySelector('.gateSkip').onclick=close;v.addEventListener('ended',close);
   v.addEventListener('timeupdate',()=>{if(v.duration)fill.style.width=(100*v.currentTime/v.duration)+'%'});
   let drag=false;const seek=e=>{const r=bar.getBoundingClientRect(),t=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width));if(v.duration){v.currentTime=t*v.duration;fill.style.width=(100*t)+'%'}};
