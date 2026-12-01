@@ -3,7 +3,7 @@
    1:250. A strip at the foot, left: one word per scale; a click flies to that sheet's frame (data/frames.json, written by prep/scene3d.py)
    and draws its edge. The frames are the sheets themselves, turned with the plan frame. */
 window.Scales=(()=>{
- const L=(ar,en)=>Locale.language==='ar'||Locale.language==='he'?ar:en;
+ const L=(ar,en)=>Locale.L(ar,en);
  const NAMES={casa:['كازا','Casa','1:40 000'],district:['المقاطعة','district','1:10 000'],karyan:['الكاريان','karyan','1:2 000'],s1000:['المصالح','interests','1:1 000'],s250:['1:250','1:250','1:250']};
  let F=null,el=null,on=null;
  fetch('data/frames.json?v=1').then(r=>r.ok?r.json():null).then(d=>{F=d?.frames||null;draw()}).catch(()=>{});

@@ -9,7 +9,7 @@
    on, data/demolition_v4.json `releases`), opened when the Er-Rhamna flight lands. One year = that photograph under her lines, on the
    same frame; "map" = no photograph. Tiles of every year are fetched in the background for the karyan, so a click never waits. */
 window.Archive=(()=>{
- const L=(ar,en)=>Locale.language==='ar'||Locale.language==='he'?ar:en;
+ const L=(ar,en)=>Locale.L(ar,en);
  let D=null;const box=[1e9,1e9,-1e9,-1e9];
  (function wait(){if(!window.DNA?.ready||typeof undelta!=='function'){setTimeout(wait,700);return}
   fetch('data/rhamna_tracing.json?v=1').then(r=>r.ok?r.json():null).then(d=>{if(!d)return;const out={};

@@ -2,7 +2,7 @@
 // Compare years: the map split in two, each half showing an Esri Wayback year chosen above it; drag the divider.
 // Also temporary marks (pins) the researcher can drop and delete; kept in this browser only, shown while comparing.
 window.YearCompare=(()=>{
- const L=(ar,en)=>Locale.language==='ar'?ar:en;
+ const L=(ar,en)=>Locale.L(ar,en);
  const MKEY='casa-marks-v1';
  // seeded marks: places to look at again (removing one hides it in this browser)
  const SEED=[];
@@ -10,7 +10,7 @@ window.YearCompare=(()=>{
  const saveM=()=>{try{localStorage.setItem(MKEY,JSON.stringify(st))}catch{}};
  const marks=()=>[...SEED.filter(m=>!st.removed.includes(m.id)),...st.marks];
  let pen=null,penForm=false,penSt={status:'gone',year:2026,note:''},drawn=[],d0=null,svg=null;
- const DEV=/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+ const DEV=/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)&&new URLSearchParams(location.search).has('edit');
  let on=false,ui=null,pins=null,years=[],ly=2015,ry=2026,placing=false,raf=0;
  const relFor=y=>{const r=Imagery.sources.filter(s=>s.release&&s.release.startsWith(String(y))).sort((a,b)=>a.release<b.release?-1:1);return r[r.length-1]||null};
  const css=`#ycUI select,#ycUI button{font:inherit;font-size:13px;background:rgba(14,14,14,.88);color:#f4f2ec;border:1px solid rgba(244,242,236,.35);padding:5px 8px;cursor:pointer}

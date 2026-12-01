@@ -5,7 +5,7 @@
    DNA.roads (OSM names, 2 494 streets, split where one name is used in distant parts of the city), DNA.buildings (821 named),
    data/districts.json (16 arrondissements, ar + fr), data/markets.json, data/study.json (the four squares), D0062 Er-Rhamna. */
 window.Search=(()=>{
- const L=(ar,en)=>Locale.language==='ar'||Locale.language==='he'?ar:en;
+ const L=(ar,en)=>Locale.L(ar,en);
  const KIND={district:['مقاطعة','district'],karyan:['كاريان','karyan'],square:['مربع الدراسة','study square'],place:['مكان','place'],market:['سوق','market'],street:['شارع','street']};
  const RANK={district:0,karyan:0,square:.2,place:.5,market:.6,street:.8};
  const SQ={S3:['01 أنفا العليا','01 Anfa Supérieur'],S4:['02 المدينة القديمة','02 Old Medina'],S1:['03 الأحباس','03 Habous'],S2:['04 عين الشق','04 Aïn Chock']};

@@ -9,8 +9,8 @@
 //  4. wand    — click a place the scan missed: the outline grows from there over changed pixels at full 1 m.
 // The AI is the instrument; every polygon that ends up "confirmed" was looked at by a person.
 window.PreciseScan=(()=>{
- const DEV=/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
- const L=(ar,en)=>Locale.language==='ar'?ar:en;
+ const DEV=/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)&&new URLSearchParams(location.search).has('edit');
+ const L=(ar,en)=>Locale.L(ar,en);
  const Z=17,TS=256,CELL=2,NC=TS/CELL,stepT=CELL/TS;
  let pair=[],cands=[],cur=-1,running=false,controller=null,message='',wand=false,visible=true;
  const store='casablanca-precise-scan-v3';

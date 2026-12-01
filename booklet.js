@@ -7,7 +7,7 @@
    Door: "The booklet" in Explore. Keys: arrows / page keys / Home / End / Escape; click a page or swipe. */
 window.Booklet=(()=>{
  const N=36,MAX=Math.floor(N/2),T=950,src=p=>`assets/booklet/p${String(p).padStart(2,'0')}.jpg?v=1`;
- const L=(ar,en)=>window.Locale&&(Locale.language==='ar'||Locale.language==='he')?ar:en;
+ const L=(ar,en)=>window.Locale?Locale.L(ar,en):ar;
  const cache={},want=p=>{if(!p||p<1||p>N||cache[p])return;const i=new Image();i.decoding='async';i.src=src(p);cache[p]=i};
  const left=k=>k>0?2*k:null,right=k=>2*k+1<=N?2*k+1:null;
  let v=null,book,halfL,halfR,cnt,s=0,isOpen=false,flip=null,tx=0,ty=0,cx=0,cy=0,raf=0,swiped=false;

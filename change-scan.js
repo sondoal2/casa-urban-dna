@@ -1,6 +1,6 @@
 'use strict';
 window.ChangeScan=(()=>{
- const L=(ar,en)=>Locale.language==='ar'?ar:en;
+ const L=(ar,en)=>Locale.L(ar,en);
  const z=16,tileSize=256,cellSize=4,cellsPerTile=tileSize/cellSize,step=cellSize/tileSize;
  let running=false,cancelled=false,message='',groups=[],pair=[],chosen=null,visible=false,scannedExtent=null;
  function summarize(pixels){
@@ -330,7 +330,7 @@ window.ChangeScan=(()=>{
  const reviewLabel=s=>({confirmed:L('مؤكَّد','Confirmed'),rejected:L('مرفوض','Rejected'),unsure:L('غير محسوم','Unsure')})[s]||'';
  function open(){openWindow('changeScan')}
  // Scanning and reviewing are research tools: only on the local dev server. Visitors see the reviewed results.
- const DEV=/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+ const DEV=/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)&&new URLSearchParams(location.search).has('edit');
  // Reviewed results shipped with the site (data/demolition.json): every viewer sees the same
  // candidates at once, with the researcher's status as the default review.
  async function loadReviewed(){
@@ -392,7 +392,7 @@ window.ChangeScan=(()=>{
   refreshPanel();render();
  }
  function content(){
-  return `<p class="lead">${L('أين اختفى النسيج؟','Where did the fabric disappear?')}</p><div class="menuGrid"><button class="action" data-v4-aerial aria-pressed="${aerial}">${aerial?'● ':'○ '}${L('التصوير الجوي','Aerial imagery')}</button><button class="action" data-yearcompare>⇆ ${L('مقارنة السنين','Compare years')}</button></div>${v4Site()}${v4Summary()}`;
+  return `<p class="lead">${L('أين اختفى النسيج؟','Where did the fabric disappear?')}</p><div class="menuGrid"><button class="action" data-v4-aerial aria-pressed="${aerial}">${aerial?'● ':'○ '}${L('التصوير الجوي','Aerial imagery')}</button><button class="action" data-yearcompare>⇆ ${L('مقارنة السنين','Compare years')}</button>${DEV&&window.DemoReview?`<button class="action" data-dr-open>✎ ${L('رسم وتعديل الكاريانات','Draw + edit karyans')}</button>`:''}</div>${v4Site()}${v4Summary()}`;
   return `<p class="lead">${L('أين اختفى النسيج؟','Where did the fabric disappear?')}</p>${v4Summary()}
   ${DEV?`<p>${L('تظهر المضلّعات أثناء فحص الصور داخل حدود الدار البيضاء وإطار الدراسة. يمكنك أيضًا فحص مساحة أصغر حول مركز الخريطة.','Polygons appear as images are checked within Casablanca and the study frame. You can also scan a smaller area around the map centre.')}</p>`:`<p>${L('مواقع هدم حدّدناها بمقارنة صورتين جويتين وراجعناها بصريًا واحدة واحدة.','Demolition sites found by comparing two aerial images and reviewed one by one.')}</p>`}
   ${pair.length?`<p dir="ltr">${pair.map(p=>p.release).join(' ↔ ')}</p>`:''}

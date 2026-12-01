@@ -4,7 +4,7 @@
    on one year axis, tied to the map. Dragging the year shows what existed then. Era texts come
    from the studio's Miro research; buildings from Wikidata, photos from Wikimedia Commons. */
 window.Timeline13=(()=>{
- const L=(ar,en)=>Locale.language==='ar'?ar:en;
+ const L=(ar,en)=>Locale.L(ar,en);
  const Y0=1880,Y1=2026;
  const ERAS=[
   [1880,1906,'#8a7a5a',['المدينة القديمة والمرسى التجاري قبل الميناء الحديث','The old medina and its trading anchorage, before the modern port']],

@@ -4,7 +4,7 @@
    (TWO CLOCKS, assets/film.mp4, the 30 MB web cut of 18.11) with a thin draggable time line at the foot. The film ends, or a wheel
    tick down / ArrowDown / Escape / "back", and the page fades back to wherever the viewer was. */
 window.Film=(()=>{
- const L=(ar,en)=>Locale.language==='ar'||Locale.language==='he'?ar:en;
+ const L=(ar,en)=>Locale.L(ar,en);
  let g=null,v=null,open=false;
  function build(){g=document.createElement('section');g.id='gate';g.setAttribute('aria-label','Film');
   g.innerHTML='<div class="gateIntro"><p class="gateText"></p><button class="gateEnter" type="button"></button></div>'+

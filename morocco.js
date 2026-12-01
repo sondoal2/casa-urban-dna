@@ -6,7 +6,7 @@
    strokes a handful of paths. Fetched once the map is in; then the wheel zooms out to the whole country. Nothing of it is drawn inside
    the Casablanca boundary, where the atlas's own fabric is. */
 window.Morocco=(()=>{
- const M={landPath:null,bounds:null},ar=()=>window.Locale&&(Locale.language==='ar'||Locale.language==='he'),CELL=60000;
+ const M={landPath:null,bounds:null},ar=()=>window.Locale&&Locale.language==='ar',CELL=60000;
  let clip=null,casaLine=null,coast=null,built=null,rail=null,roads={},cities=[],casaBox=null,ready=false;
  const dec=a=>{const o=[];let x=0,y=0;for(let i=0;i<a.length;i+=2){x+=a[i];y+=a[i+1];o.push(x,y)}return o};
  const trace=(f,close,p=new Path2D())=>{for(let i=0;i<f.length;i+=2)i?p.lineTo(f[i],-f[i+1]):p.moveTo(f[i],-f[i+1]);if(close)p.closePath();return p};

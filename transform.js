@@ -1,6 +1,6 @@
 'use strict';
 window.Transform=(()=>{
- const L=(ar,en)=>Locale.language==='ar'?ar:en,G=ChangeGeometry,KEY='casa-building-changes-v1';
+ const L=(ar,en)=>Locale.L(ar,en),G=ChangeGeometry,KEY='casa-building-changes-v1';
  const colors={missing:'#f15bdb',removed:'#ffb347',added:'#55c7d7',alignment:'#a4a4ff',unknown:'#c9c9c9'};
  const names={missing:['نقص في طبقة المباني','Missing building mapping'],removed:['إزالة محتملة','Possible removal'],added:['بناء جديد محتمل','Possible new building'],alignment:['اختلاف محاذاة','Alignment discrepancy'],unknown:['غير محسوم','Unresolved']};
  let cases=[],activeId=null,enabled=false,filter='all',stage='pair',before=null,after=null,tracing=null,traceHover=null,pointerStart=null,editVertex=null,proofToken=0;

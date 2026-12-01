@@ -9,8 +9,8 @@
 //  · check: inside the outline the newest image must have lost the roof texture, else a warning.
 //  · save: data/demolition_v4.json (dev server) + this browser; only reviewed sites ever reach the public layer.
 window.DemoReview=(()=>{
- const DEV=/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
- const L=(ar,en)=>Locale.language==='ar'?ar:en;
+ const DEV=/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)&&new URLSearchParams(location.search).has('edit');
+ const L=(ar,en)=>Locale.L(ar,en);
  const YEARS=[2015,2018,2021,2023,2024,2025,2026];
  const PHASES=[{to:2021,col:'#6e4a3a',ar:'2015–2021 · تباطؤ',en:'2015–2021 · slow'},{to:2023,col:'#c4562e',ar:'2021–2023 · التسارع الأول',en:'2021–2023 · first acceleration'},{to:9999,col:'#ff4d24',ar:'2024–2026 · موجة المونديال',en:'2024–2026 · World Cup wave'}];
  const phaseOf=y=>PHASES.findIndex(p=>y<=p.to);
@@ -27,14 +27,14 @@ window.DemoReview=(()=>{
 
  // ---------- state ----------
  function load(){try{const s=JSON.parse(localStorage.getItem(STORE)||'null');if(s){done=s.done||{};sites=s.sites||[];cur=s.cur||0;sug=s.sug||{}}}catch{}}
- let saveT=0;function save(){try{localStorage.setItem(STORE,JSON.stringify({done,sites,cur,sug}))}catch{}
-  if(DEV&&sites.length>=fileN){clearTimeout(saveT);saveT=setTimeout(()=>fetch('/__save/'+FILE,{method:'POST',body:JSON.stringify(exportData())}).catch(()=>{}),800)}}
+ let saveT=0,fileRel=null;function save(toFile=true){try{localStorage.setItem(STORE,JSON.stringify({done,sites,cur,sug}))}catch{}
+  if(toFile&&DEV&&sites.length>=fileN){clearTimeout(saveT);saveT=setTimeout(()=>fetch('/__save/'+FILE,{method:'POST',body:JSON.stringify(exportData())}).catch(()=>{}),800)}}
  function exportData(){const ha=k=>Math.round(sites.filter(s=>isGone(s)&&phaseOf(s.gone)===k).reduce((a,s)=>a+s.area,0)/1e3)/10;
   return{generated:new Date().toISOString().slice(0,10),workflow:'WORKFLOW_رصد_الهدم.md — person + SAM, reviewed by eye',years:YEARS,phases:PHASES.map((p,k)=>({...p,ha:ha(k)})),
-   releases:Object.fromEntries(Object.entries(src).map(([y,s])=>[y,s.release])),cellsDone:Object.keys(done).length,cellsTotal:cells.length,done,sug,
-   sites:sites.map(s=>({id:s.id,ring:s.ring,holes:s.holes||[],area:Math.round(s.area),before:s.before,gone:s.gone,status:s.status||'gone',type:s.type,confidence:s.confidence,source:s.source||'',note:s.note||'',cell:s.cell,warn:s.warn||''}))}}
+   releases:fileRel||Object.fromEntries(Object.entries(src).map(([y,s])=>[y,s.release])),cellsDone:Object.keys(done).length,cellsTotal:cells.length,done,sug,
+   sites:sites.map(s=>({...s,holes:s.holes||[],area:Math.round(s.area),status:s.status||'gone',source:s.source||'',note:s.note||'',warn:s.warn||''}))}}
  let fileN=1e9;/* writes wait until the file is read; the saved file wins when it holds more sites than this browser, so an old browser copy never overwrites newer work */
- async function fromFile(){try{const r=await fetch('data/'+FILE+'?v='+Date.now());if(r.ok){const d=await r.json();fileN=(d.sites||[]).length;if(fileN>sites.length){sites=d.sites;done=d.done||{};sug=d.sug||{}}}}catch{}fileN=0}
+ async function fromFile(){try{const r=await fetch('data/'+FILE+'?v='+Date.now());if(r.ok){const d=await r.json();fileN=(d.sites||[]).length;fileRel=d.releases||null;if(DEV||fileN>sites.length){sites=d.sites;done=d.done||{};sug=d.sug||{}}}}catch{}fileN=0}
 
  // ---------- setup: imagery per year, the grid, hints ----------
  async function setup(){if(ready)return;msg=L('جارٍ التحضير…','Preparing…');refresh('demoReview');
@@ -75,7 +75,7 @@ window.DemoReview=(()=>{
  // ---------- navigation ----------
  function showYear(i){yi=Math.max(0,Math.min(YEARS.length-1,i));const s=src[YEARS[yi]];if(!s)return;
   try{const S=Imagery.state;S.enabled=true;S.swipe=false;S.left=s;S.right=s;Imagery.sync?.()}catch{}refresh('demoReview');render()}
- function goCell(i){if(!cells.length)return;for(const u of PQ)PSEEN.delete(u);PQ.length=0;cur=(i+cells.length)%cells.length;const b=cells[cur].b;fit([b[0]-60,b[1]-60,b[2]+60,b[3]+60]);save();refresh('demoReview');render();prefetch(cur,true);prefetch((cur+1)%cells.length,false)}
+ function goCell(i){if(!cells.length)return;for(const u of PQ)PSEEN.delete(u);PQ.length=0;cur=(i+cells.length)%cells.length;const b=cells[cur].b;fit([b[0]-60,b[1]-60,b[2]+60,b[3]+60]);save(false);refresh('demoReview');render();prefetch(cur,true);prefetch((cur+1)%cells.length,false)}
  // every year of a cell is fetched ahead (zoom 17–18, the levels the map shows at cell scale) into the browser cache,
  // so flipping the years is instant; six requests at a time, the current cell first
  const PQ=[],PSEEN=new Set();let pRun=0;
@@ -142,7 +142,7 @@ window.DemoReview=(()=>{
    const clash=sites.some(s=>s!==draft&&overlap(window.PreciseScan.lib.bboxOf([s.ring]),b));
    return[r>.75&&tb/k>.04?L('تنبيه: الصورة الأحدث ما زالت تشبه مبانٍ هنا — تأكدي','Warning: the newest image still looks built here — check'):'',clash?L('يتداخل مع موقع مسجّل','overlaps a saved site'):''].filter(Boolean).join(' · ')}catch{return''}}
  function accept(){const st=draft?.status||'gone';if(!draft?.ring||(st==='gone'&&!draft.gone))return;const id='D'+String(sites.length+1).padStart(4,'0');
-  sites.push({id,ring:draft.ring,holes:draft.holes||[],area:draft.area,before:st==='gone'?YEARS[Math.max(0,YEARS.indexOf(draft.gone)-1)]:null,gone:st==='gone'?draft.gone:null,status:st,type:draft.type||'slum',confidence:'observed',source:draft.source||'',note:draft.note||'',cell:cells[cur]?.id,warn:draft.warn||''});
+  sites.push({id,ring:draft.ring,holes:draft.holes||[],area:draft.area,before:st==='gone'?YEARS[Math.max(0,YEARS.indexOf(draft.gone)-1)]:null,gone:st==='gone'?draft.gone:null,status:st,type:draft.type||'slum',confidence:'observed',source:draft.source||'',note:draft.note||'',noticed:draft.noticed||new Date().toISOString().slice(0,10),cell:cells[cur]?.id,warn:draft.warn||''});
   draft=null;adding=false;canvas.style.cursor='grab';save();msg=L(`حُفظ ${id}`,`Saved ${id}`);refresh('demoReview');render()}
  function startAdd(){adding=true;draft={pos:[],neg:[],ring:null,gone:null,type:'slum',parts:{},srcId:null};canvas.style.cursor='crosshair';msg=L('اضغطي داخل مجموعة البيوت على صورة «قبل» · Shift+ضغطة = استبعاد','Click inside the group of houses on the BEFORE image · Shift+click = exclude');refresh('demoReview');render()}
  function cancel(){draft=null;adding=false;canvas.style.cursor='grab';msg='';refresh('demoReview');render()}
@@ -180,7 +180,7 @@ window.DemoReview=(()=>{
     <p class="tiny">${L('الحالة','Status')}: ${STATUS.map(([k,t,c])=>`<button class="action ${(draft.status||'gone')===k?'on':''}" data-dr-status="${k}" style="min-width:0;padding:2px 6px${c?';border-color:'+c:''}">${L(...t)}</button>`).join('')}</p>
     ${(draft.status||'gone')==='gone'?`<p class="tiny">${L('أول سنة اختفت فيها البيوت','First year the houses are gone')}: ${YEARS.slice(1).map(y=>`<button class="action ${draft.gone===y?'on':''}" data-dr-gone="${y}" style="min-width:0;padding:2px 6px;border-color:${PHASES[phaseOf(y)].col}">${y}</button>`).join('')}</p>`:`<p class="tiny">${L('بدون سنة · ما ينحسب في هكتارات الهدم','No year · not counted in demolished hectares')}</p>`}
     <p class="tiny">${L('النوع','Type')}: <select data-dr-type>${TYPES.map(([k,t])=>`<option value="${k}" ${draft.type===k?'selected':''}>${L(...t)}</option>`).join('')}</select></p>
-    <p class="tiny">${L('مصدر (رابط خبر، اختياري)','Source (news link, optional)')}: <input data-dr-src value="${esc(draft.source||'')}" style="width:100%"></p><p class="tiny">${L('ملاحظة','Note')}: <input data-dr-note value="${esc(draft.note||'')}" style="width:100%"></p>`:''}
+    <p class="tiny">${L('مصدر (رابط خبر، اختياري)','Source (news link, optional)')}: <input data-dr-src value="${esc(draft.source||'')}" style="width:100%"></p><p class="tiny">${L('ملاحظة','Note')}: <input data-dr-note value="${esc(draft.note||'')}" style="width:100%"></p><p class="tiny">${L('متى لاحظناه','Noticed on')}: <input type="date" data-dr-seen value="${esc(draft.noticed||new Date().toISOString().slice(0,10))}"></p>`:''}
    <div class="menuGrid"><button class="action" data-dr-accept ${draft.ring&&(draft.gone||(draft.status||'gone')!=='gone')?'':'disabled'}>✓ ${L('احفظي الموقع','save site')} (Enter)</button><button class="action" data-dr-cancel>${L('إلغاء','cancel')} (Esc)</button></div></div>`}
   <p role="status" class="tiny">${esc(msg)}</p>
   ${inCell.length?`<p class="tiny"><b>${L('في هذا المربع','In this cell')}</b></p>${inCell.map(s=>`<p class="tiny"><span style="color:${isGone(s)?PHASES[phaseOf(s.gone)].col:STATUS.find(t=>t[0]===s.status)[2]}">${isGone(s)?'■':'□'}</span> ${s.id} · ${(s.area/1e4).toFixed(2)} ha · ${isGone(s)?s.before+'→'+s.gone:L(...STATUS.find(t=>t[0]===s.status)[1])} · ${L(...TYPES.find(t=>t[0]===s.type)[1])}${s.warn?' · ⚠':''} <button class="action" data-dr-del="${s.id}" style="min-width:0;padding:1px 6px">✕</button></p>`).join('')}`:''}
@@ -190,7 +190,7 @@ window.DemoReview=(()=>{
   on('[data-dr-year]',b=>showYear(+b.dataset.drYear));on('[data-dr-yes]',()=>sugYes());on('[data-dr-nextsug]',()=>nextSug());on('[data-dr-no]',()=>sugNo());on('[data-dr-pen]',()=>startPen());on('[data-dr-add]',()=>startAdd());on('[data-dr-cancel]',()=>cancel());on('[data-dr-accept]',()=>accept());
   on('[data-dr-gone]',b=>{draft.gone=+b.dataset.drGone;refresh('demoReview')});on('[data-dr-status]',b=>{draft.status=b.dataset.drStatus;refresh('demoReview')});
   on('[data-dr-del]',b=>{if(confirm(L('حذف هذا الموقع؟','Delete this site?'))){sites=sites.filter(s=>s.id!==b.dataset.drDel);save();refresh('demoReview');render()}});
-  const t=body.querySelector('[data-dr-type]');if(t)t.onchange=()=>{draft.type=t.value};const sI=body.querySelector('[data-dr-src]');if(sI)sI.oninput=()=>{draft.source=sI.value};const nI=body.querySelector('[data-dr-note]');if(nI)nI.oninput=()=>{draft.note=nI.value}}
+  const t=body.querySelector('[data-dr-type]');if(t)t.onchange=()=>{draft.type=t.value};const sI=body.querySelector('[data-dr-src]');if(sI)sI.oninput=()=>{draft.source=sI.value};const nI=body.querySelector('[data-dr-note]');if(nI)nI.oninput=()=>{draft.note=nI.value};const dI=body.querySelector('[data-dr-seen]');if(dI){draft.noticed=draft.noticed||dI.value;dI.oninput=()=>{draft.noticed=dI.value}}}
  function paint(ctx){if(!windows.has('demoReview')||!ready)return;const s=view.s;
   ctx.lineWidth=1/s;for(const [i,c] of cells.entries()){const b=c.b;ctx.strokeStyle=i===cur?'#ffd36a':'rgba(255,255,255,.25)';ctx.lineWidth=(i===cur?2.2:.8)/s;ctx.strokeRect(b[0],-b[3],CELL,CELL);
    if(done[c.id]){ctx.fillStyle='rgba(255,255,255,.06)';ctx.fillRect(b[0],-b[3],CELL,CELL)}}
@@ -205,6 +205,6 @@ window.DemoReview=(()=>{
    for(const q of draft.pos){ctx.fillStyle='#3ddc84';ctx.beginPath();ctx.arc(q[0],-q[1],4/s,0,7);ctx.fill()}
    for(const q of draft.neg){ctx.fillStyle='#ff4d24';ctx.beginPath();ctx.arc(q[0],-q[1],4/s,0,7);ctx.fill()}}}
  async function open(){for(const id of ['changeScan','preciseScan','observedLoss']){const w=windows.get(id);if(w){w.el.remove();windows.delete(id)}}  // the older demolition windows would cover this one
-  openWindow('demoReview');load();await fromFile();migrate();save();try{await setup()}catch(e){msg=e.message}refresh('demoReview');render()}
+  openWindow('demoReview');load();await fromFile();migrate();save(false);try{await setup()}catch(e){msg=e.message}refresh('demoReview');render()}
  return{get draft(){return draft},addPoint:(x,y,neg)=>{if(!draft)startAdd();(neg?draft.neg:draft.pos).push([x,y]);return segment()},open,content,bind,paint,get sites(){return sites},get cells(){return cells},exportData,PHASES,phaseOf};
 })();
