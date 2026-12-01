@@ -6,7 +6,7 @@
 //    the 2D map uses the same tilt (view squashed by cos θ), so every layer lines up
 //  · shadow: the prisms projected onto the ground for a chosen sun (true heights)
 window.City3D=(()=>{
- let gl=null,cv=null,prog=null,rprog=null,buf=null,rbuf=null,ready=false,building=false,count=0,rcount=[0,0,0],rstart=[0,0,0],origin=[-2226,15519];
+ let railBuf=null,railN=0,railS=1,gl=null,cv=null,prog=null,rprog=null,buf=null,rbuf=null,ready=false,building=false,count=0,rcount=[0,0,0],rstart=[0,0,0],origin=[-2226,15519];
  const opt={buildings:false,shadow:false,base:false,roads:false,msHi:false,fg:false,groups:{major:true,local:true,walking:false},theta:55*Math.PI/180,sun:{az:223,alt:18.7},exag:3};
  const WORKER=`
  function area(p){let a=0;for(let i=0;i<p.length;i++){const q=p[(i+1)%p.length];a+=p[i][0]*q[1]-q[0]*p[i][1]}return a/2}
@@ -68,7 +68,7 @@ window.City3D=(()=>{
   const th=tilt?opt.theta:0,K=Math.cos(th);
   if(opt.roads&&rbuf){gl.useProgram(rprog);const U=n=>gl.getUniformLocation(rprog,n);gl.uniform2f(U('uO'),origin[0],origin[1]);gl.uniform2f(U('uC'),view.x,view.y);gl.uniform2f(U('uHalf'),W/2,H/2);gl.uniform1f(U('uS'),view.s);gl.uniform1f(U('uK'),K);
    gl.disable(gl.DEPTH_TEST);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.bindBuffer(gl.ARRAY_BUFFER,rbuf);const a=gl.getAttribLocation(rprog,'aP');gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.SHORT,false,0,0);
-   const cols=[[1,1,1,1],[.72,.72,.74,1],[.56,.56,.58,1]];['major','local','walking'].forEach((g,i)=>{if(!opt.groups[g]||!rcount[i])return;gl.uniform4fv(U('uCol'),cols[i]);gl.drawArrays(gl.LINES,rstart[i]*2/2,rcount[i])})}
+   const cols=[[1,1,1,1],[.72,.72,.74,1],[.56,.56,.58,1]];['major','local','walking'].forEach((g,i)=>{if(!opt.groups[g]||!rcount[i])return;gl.uniform4fv(U('uCol'),cols[i]);gl.drawArrays(gl.LINES,rstart[i]*2/2,rcount[i])});if(window.RailBase?.ready){const sc=view.s;if(!railBuf||Math.abs(Math.log2(sc/railS))>.4){const seg=RailBase.segments(sc),q=new Int16Array(seg.length);let n=0;for(let i=0;i<seg.length;i+=4){const v=[seg[i],seg[i+1],seg[i+2],seg[i+3]].map((c,j)=>Math.round((c-origin[j%2])*2));if(v.some(c=>c<-32767||c>32767))continue;q.set(v,n);n+=4}railBuf=railBuf||gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,railBuf);gl.bufferData(gl.ARRAY_BUFFER,q.subarray(0,n),gl.DYNAMIC_DRAW);railN=n/2;railS=sc}gl.bindBuffer(gl.ARRAY_BUFFER,railBuf);gl.vertexAttribPointer(a,2,gl.SHORT,false,0,0);gl.uniform4fv(U('uCol'),RailBase.rgba());gl.drawArrays(gl.LINES,0,railN)}}
   gl.useProgram(prog);const U=n=>gl.getUniformLocation(prog,n);
   gl.uniform2f(U('uO'),origin[0],origin[1]);gl.uniform2f(U('uC'),view.x,view.y);gl.uniform2f(U('uHalf'),W/2,H/2);gl.uniform1f(U('uS'),view.s);gl.uniform1f(U('uE'),tilt?opt.exag:1);gl.uniform1f(U('uK'),K);gl.uniform1f(U('uZ'),Math.sin(th));
   const az=opt.sun.az*Math.PI/180;gl.uniform2f(U('uSun'),Math.sin(az),Math.cos(az));gl.uniform1f(U('uL'),1/Math.tan(Math.max(2,opt.sun.alt)*Math.PI/180));gl.uniform1f(U('uMsHi'),opt.msHi?1:0);

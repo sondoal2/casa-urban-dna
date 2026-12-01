@@ -2,7 +2,7 @@
    (made by prep/pack_data.py: numbers stored as differences, about half the download) and rebuilt here into the
    identical object, so no other script changes. On localhost the originals load, unless localStorage casa-packed=1. */
 (()=>{
- const PACKED=/*PACKED*/{"blocks":"c60c70eb","board_timeline":"f450a889","districts":"b2f9f2b4","ex13":"f0a94fa5","hist_extents":"d40dc6aa","layers13b":"580c862b","missing-ms":"a4bac3ca","parking":"78ddd71f","world_emig":"90f7c974"}/*END*/;
+ const PACKED=/*PACKED*/{"blocks":"c60c70eb","board_timeline":"f450a889","districts":"b2f9f2b4","ex13":"f0a94fa5","hist_extents":"d40dc6aa","layers13b":"580c862b","missing-ms":"a4bac3ca","parking":"78ddd71f","rail":"c92961b0","world_emig":"90f7c974"}/*END*/;
  let on=!/^(localhost|127\.0\.0\.1)$/.test(location.hostname);try{if(localStorage.getItem('casa-packed')==='1')on=true}catch{}
  if(!on)return;
  const undo=(d,s,k)=>{const out=new Array(d.length),prev=[0,0];for(let i=0;i<d.length;i++){const j=i%k;prev[j]+=d[i];out[i]=s===1?prev[j]:prev[j]/s}return out};
