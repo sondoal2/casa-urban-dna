@@ -511,10 +511,9 @@ body #d17sec{flex-direction:column;align-items:stretch;align-self:flex-start;hei
 body #d17sec button{display:none;order:1;text-align:start}
 body #d17sec button.smOn{display:block;order:0}
 body #d17sec button+button::before{display:none}
-body #d17sec:not(.smShut):is(:hover,:focus-within) button{display:block}
-body #d17sec:not(.smShut):is(:hover,:focus-within) button:not(.smOn){animation:smIn .18s both}
+body #d17sec.smDrop:not(.smShut) button,body #d17sec:not(.smShut):focus-within button{display:block}
+body #d17sec.smDrop:not(.smShut) button:not(.smOn){animation:smIn .18s both;translate:0 var(--mh,0px)}
 body #d17sec button:nth-child(2):not(.smOn){animation-delay:85ms!important}body #d17sec button:nth-child(3):not(.smOn){animation-delay:170ms!important}
-body:has(#d17sec:not(.smShut):hover) :is(#secMenu,#rhNext){visibility:hidden}
 @media (hover:none){body #d17sec button{display:block}body #d17sec{height:auto}}
 #noticeCard{position:fixed!important;left:auto!important;right:28px!important;top:118px!important;bottom:auto!important;transform:none!important;width:min(380px,32vw)!important;max-height:calc(100vh - 210px)!important;overflow:auto!important;z-index:30}
 html[dir=rtl] #noticeCard{right:auto!important;left:28px!important}
@@ -522,4 +521,12 @@ body:has(#noticeCard:not([hidden]))::after{content:'';display:block!important;op
 html[dir=rtl] body:has(#noticeCard:not([hidden]))::after{right:auto;left:0;background:linear-gradient(to right,rgba(12,12,12,.94) 62%,rgba(12,12,12,0))}
 `;document.head.appendChild(c);
 const go=()=>{const s=document.getElementById('d17sec');if(!s){setTimeout(go,600);return}
- document.addEventListener('click',e=>{if(e.isTrusted&&e.target.closest&&e.target.closest('#d17sec'))s.classList.add('smShut')},true);s.addEventListener('pointerleave',()=>s.classList.remove('smShut'))};go()})();
+ // a press no longer folds the titles: the list opens under its title and the others stand below it
+ // her note: the open title's list stays right under it; the other titles drop below that list (not over it).
+ // The pointer may move from the title into its list and on to the other titles: the three count as one place.
+ const mh=()=>{const m=document.getElementById('secMenu'),n=document.getElementById('rhNext'),b=s.getBoundingClientRect().bottom;let h=0;
+  if(m&&!m.hidden)h=m.getBoundingClientRect().bottom-b+4;else if(n&&!n.hidden&&n.getClientRects().length)h=n.getBoundingClientRect().bottom-b+4;s.style.setProperty('--mh',Math.max(0,Math.round(h))+'px')};
+ let tm=null;const on=()=>{clearTimeout(tm);if(!s.classList.contains('smDrop')){mh();s.classList.add('smDrop')}},
+  off=()=>{clearTimeout(tm);tm=setTimeout(()=>s.classList.remove('smDrop','smShut'),220)};
+ document.addEventListener('pointerover',e=>{if(e.target.closest&&e.target.closest('#d17sec,#secMenu,#rhNext'))on();else if(s.classList.contains('smDrop')||s.classList.contains('smShut'))off()});
+ document.addEventListener('click',()=>setTimeout(()=>{if(s.classList.contains('smDrop'))mh()},60))};go()})();
