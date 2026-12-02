@@ -431,3 +431,6 @@ html[lang=ar] #tourText,html[lang=he] #tourText{font:300 25px/1.7 'Noto Kufi Ara
   hook();   // last: it uses the corner and search parts declared above
   return { open: openMenu, close: closeMenu, tour: () => tourShow(0) };
 })();
+
+/* 02.12 her call: no grey caption under the menu items (MAPPING, ER-RHAMNA, CITY) */
+(()=>{const c=document.createElement('style');c.textContent='#secMenu button span,#secMenu button:is(:hover,:focus-visible) span,#chapterMenu .menuHome>button .smQ,#chapterMenu .menuHome>button:is(:hover,:focus-visible) .smQ{display:none!important}';document.head.appendChild(c)})();
