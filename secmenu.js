@@ -39,25 +39,79 @@ window.SecMenu = (() => {
        T('ساعتان: ساعة الهدم وساعة الناس.', 'Two clocks: the clock of demolition and the clock of the people.', 'שני שעונים: שעון ההריסה ושעון האנשים.'),
        () => t(() => Film.open())]
     ],
-    rh: [
-      [T('لماذا الرحامنة', 'Why Er-Rhamna', 'למה ER-RHAMNA'),
-       T('لماذا اخترنا هذا الكاريان من بين الـ 174.', 'Why this karyan, out of the 174.', 'למה הקריאן הזה, מתוך 174.'),
-       inBar('.arWhy')],
-      [T('الأرشيف الجوي', 'The aerial archive', 'הארכיון האווירי'),
-       T('الكاريان في كل صورة جوية من 2015 إلى 2026، تحت رسمنا باليد. السهمان ← → يقلّبان السنوات.', 'The karyan in every aerial from 2015 to 2026, under our hand tracing. ← → step the years.', 'הקריאן בכל תצלום אוויר מ-2015 עד 2026, מתחת לשרטוט היד. ← → מדפדפים בשנים.'),
-       () => when(bar, () => { const b = $('#archiveBar .arRuler [data-y]:last-child'); if (b) b.click() })],
-      [T('مخطط الدولة', 'The State plan', 'תוכנית המדינה'),
-       T('تصميم التهيئة الرسمي فوق الكاريان: ما يريده المخطط مكان البيوت.', 'The official plan d\'aménagement over the karyan: what the plan wants in place of the houses.', 'תוכנית ההסדרה הרשמית מעל הקריאן: מה התוכנית רוצה במקום הבתים.'),
-       inBar('.arPlan:not(.arNotice):not(.arWhy)')],
-      [T('إشعار الإخلاء', 'The eviction notice', 'צו הפינוי'),
-       T('7.11.2026: «بلوك 10» يُخلى خلال 15 يومًا.', '7.11.2026: "block 10" to be cleared within 15 days.', '7.11.2026: "בלוק 10" יפונה תוך 15 יום.'),
-       inBar('.arNotice')],
-      [T('تشريح الكاريان', 'Anatomy of the karyan', 'האנטומיה של הקריאן'),
-       T('الشمس والريح بين البيوت، على المجسّم، بمقياس 1:2000.', 'Sun and wind between the houses, on the model, at 1:2 000.', 'שמש ורוח בין הבתים, על המודל, ב-1:2000.'),
-       () => press('#scaleLadder [data-k=karyan]')]
-    ]
+    // her order (02.12): why, the karyan today, the aerials, the State plan, the notice, its anatomy, the model
+    rh: RH().map((st, i) => [st[0], st[1], () => rhGo(i)])
   });
 
+
+  /* ---------- Er-Rhamna in her order, one step after the other ---------- */
+  const RH = () => [
+    [T('لماذا الرحامنة', 'Why Er-Rhamna', 'למה ER-RHAMNA'), T('لماذا اخترنا هذا الكاريان من بين الـ 174.', 'Why this karyan, out of the 174.', 'למה הקריאן הזה, מתוך 174.'),
+     () => rhState({ y: null, why: true })],
+    [T('الكاريان اليوم', 'The karyan today', 'הקריאן היום'), T('رسمنا باليد للبيوت القائمة، على الخريطة.', 'Our hand tracing of the houses standing, on the map.', 'שרטוט היד שלנו של הבתים העומדים, על המפה.'),
+     () => rhState({ y: null })],
+    [T('الأرشيف الجوي', 'The aerial archive', 'הארכיון האווירי'), T('من 2015 إلى 2026، صورة بعد صورة: ما مُحي، وتوما أولًا.', 'From 2015 to 2026, picture after picture: what went, Thomas first.', 'מ-2015 עד 2026, תצלום אחר תצלום: מה נמחק, תומא ראשון.'),
+     () => rhState({}, playYears)],
+    [T('مخطط الدولة', 'The State plan', 'תוכנית המדינה'), T('تصميم التهيئة الرسمي فوق الكاريان: ما يريده المخطط مكان البيوت.', 'The official plan d\'aménagement over the karyan: what the plan wants in place of the houses.', 'תוכנית ההסדרה הרשמית מעל הקריאן.'),
+     () => rhState({ y: null, plan: true })],
+    [T('إشعار الإخلاء', 'The eviction notice', 'צו הפינוי'), T('7.11.2026: «بلوك 10» يُخلى خلال 15 يومًا.', '7.11.2026: "block 10" to be cleared within 15 days.', '7.11.2026: "בלוק 10" יפונה תוך 15 יום.'),
+     () => rhState({ y: null, notice: true })],
+    [T('تشريح الكاريان', 'Anatomy of the karyan', 'האנטומיה של הקריאן'), T('الشمس والريح بين البيوت، على المجسّم، بمقياس 1:2000.', 'Sun and wind between the houses, on the model, at 1:2 000.', 'שמש ורוח בין הבתים, על המודל, ב-1:2000.'),
+     () => { stopYears(); press('#scaleLadder [data-k=karyan]') }],
+    [T('المجسّم الثلاثي', 'The 3D model', 'המודל התלת־ממדי'), T('الكاريان والمدينة حوله بالارتفاعات، وما نقترحه.', 'The karyan and the city around it, with heights, and what we propose.', 'הקריאן והעיר סביבו, עם גבהים, ומה שאנחנו מציעים.'),
+     () => { stopYears(); const b = $('#go3d') || [...document.querySelectorAll('#scaleLadder button')].find(x => /3D/.test(x.textContent)); if (b) b.click() }]
+  ];
+  let rhStep = null, yT = null;
+  function stopYears() { clearTimeout(yT); yT = null }
+  // the archive bar to a state: year (null = the map), plan / notice / why on or off, the tracing on. The year first.
+  function rhState(o, then) {
+    stopYears();
+    const go = () => when(bar, () => {
+      const B = q => $('#archiveBar ' + q);
+      if ('y' in o) { const b = B(`.arRuler [data-y="${o.y === null ? 'map' : o.y}"]`); if (b && !b.classList.contains('on')) b.click() }
+      const tog = (q, v) => { const b = B(q); if (b && b.classList.contains('on') !== !!v) b.click() };
+      tog('.arPlan:not(.arNotice):not(.arWhy)', o.plan); tog('.arNotice', o.notice); tog('.arWhy', o.why);
+      const tr = B('.arTr input'); if (tr && !tr.checked) { tr.checked = true; tr.dispatchEvent(new Event('change', { bubbles: true })) }
+      if (then) then();
+    });
+    // from the anatomy or the model: back over Er-Rhamna first
+    if (!bar()) { const b = $('#d17sec [data-s=rh]'); if (b) { b.click(); setTimeout(closeMenu, 120) } }
+    go();
+  }
+  function playYears() {
+    const ys = [...document.querySelectorAll('#archiveBar .arRuler [data-y]')].map(b => b.dataset.y).filter(y => y !== 'map');
+    let i = 0; const next = () => { const b = $(`#archiveBar .arRuler [data-y="${ys[i]}"]`); if (b) b.click(); i++; if (i < ys.length) yT = setTimeout(next, 1800); else yT = null };
+    next();
+  }
+  function rhGo(i) {
+    const S = RH(); if (i < 0 || i >= S.length) return;
+    rhStep = i; t(S[i][2]); drawNext();
+  }
+  let nx = null;
+  function drawNext() {
+    if (!nx) { nx = document.createElement('div'); nx.id = 'rhNext'; document.body.appendChild(nx) }
+    if (rhStep === null) { nx.hidden = true; return }
+    const S = RH(), n = S.length, last = rhStep === n - 1, rtl = document.documentElement.dir === 'rtl';
+    nx.innerHTML = `<span class="rn" dir="ltr">0${rhStep + 1} / 0${n}</span><b>${S[rhStep][0]}</b>` +
+      (rhStep > 0 ? `<button data-g="-1" aria-label="${T('السابق', 'back', 'הקודם')}">${rtl ? '→' : '←'}</button>` : '') +
+      (last ? '' : `<button data-g="1" class="nn">${T('التالي', 'next', 'הבא')}: ${S[rhStep + 1][0]} ${rtl ? '←' : '→'}</button>`) +
+      `<button data-g="x" aria-label="${T('إغلاق', 'close', 'סגירה')}">×</button>`;
+    nx.querySelectorAll('[data-g]').forEach(b => b.onclick = e => { e.stopPropagation(); const g = b.dataset.g; if (g === 'x') { rhStep = null; stopYears(); drawNext() } else rhGo(rhStep + +g) });
+    nx.hidden = false; placeNext();
+  }
+  function placeNext() {
+    if (!nx || nx.hidden) return; const w = $('#d17sec [data-s=rh]'); if (!w) return;
+    const r = w.getBoundingClientRect(), rtl = document.documentElement.dir === 'rtl';
+    nx.style.top = (r.bottom + 4) + 'px';
+    if (rtl) { nx.style.left = 'auto'; nx.style.right = Math.max(12, innerWidth - r.right) + 'px' } else { nx.style.right = 'auto'; nx.style.left = Math.max(12, Math.min(r.left, innerWidth - nx.offsetWidth - 12)) + 'px' }
+  }
+  addEventListener('resize', placeNext);
+  // leaving for MAPPING or CITY ends the walk; your own press on a year stops the playing
+  document.addEventListener('click', e => {
+    if (!e.isTrusted) return;
+    if (e.target.closest('#d17sec [data-s=map],#d17sec [data-s=city]')) { rhStep = null; stopYears(); drawNext() }
+    if (e.target.closest('#archiveBar .arRuler')) stopYears();
+  }, true);
 
   const css = document.createElement('style');
   css.textContent = `
@@ -129,6 +183,17 @@ body.d17corner #d17 svg{transform:scale(var(--d17k,1));transform-origin:0 0;tran
 /* no vertical scroll bars anywhere: the panels still scroll with the wheel or a finger */
 *{scrollbar-width:none}
 *::-webkit-scrollbar{width:0;height:0;display:none}
+/* Er-Rhamna, one step after the other: one black strip under the word */
+#rhNext{position:fixed;z-index:59;display:flex;align-items:stretch;gap:0}
+#rhNext[hidden]{display:none}
+#rhNext>*{background:#0A0A0A;color:#F3F3ED;border:0;padding:3px 7px 4px;font:700 14px/1.3 Arial,sans-serif;animation:smIn .18s both}
+html[lang=ar] #rhNext>*,html[lang=he] #rhNext>*{font:500 12.5px/1.6 'Noto Kufi Arabic',Tahoma,sans-serif}
+#rhNext .rn{color:#8C8D91;font:400 11px/1.9 'Readex Pro',Arial,sans-serif}
+#rhNext b{color:#FFC20E}
+#rhNext button{cursor:pointer;color:#a0a09a}
+#rhNext button.nn{color:#F3F3ED}
+#rhNext button:hover{color:#FFC20E}
+body:has(#secMenu:not([hidden])) #rhNext{display:none}
 /* the section menus */
 #secMenu{position:fixed;z-index:60;display:flex;flex-direction:column;align-items:flex-start;max-width:340px}
 html[dir=rtl] #secMenu{align-items:flex-end}
@@ -240,6 +305,7 @@ html[lang=ar] #tourText,html[lang=he] #tourText{font:300 25px/1.7 'Noto Kufi Ara
 
   /* ---------- texts leave when you press elsewhere ---------- */
   document.addEventListener('click', e => {
+    if (!e.isTrusted) return;
     const tg = e.target;
     const nc = $('#noticeCard');
     const opening = tg.closest('#archiveBar .arRuler:not(.smOpen)>button.on');   // the press that only opens the year list
@@ -252,6 +318,7 @@ html[lang=ar] #tourText,html[lang=he] #tourText{font:300 25px/1.7 'Noto Kufi Ara
 
   /* ---------- the archive years: one shown, the rest on a press ---------- */
   document.addEventListener('click', e => {
+    if (!e.isTrusted) return;
     const b = e.target.closest('#archiveBar .arRuler>button'); if (!b) { const o = $('#archiveBar .arRuler.smOpen'); if (o && !e.target.closest('#archiveBar .arRuler')) o.classList.remove('smOpen'); return }
     const ru = b.parentElement;
     if (!ru.classList.contains('smOpen')) { e.preventDefault(); e.stopImmediatePropagation(); ru.classList.add('smOpen'); [...ru.children].forEach((x, i) => x.style.animationDelay = (i * 50) + 'ms') }
