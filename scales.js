@@ -4,7 +4,7 @@
    and draws its edge. The frames are the sheets themselves, turned with the plan frame. */
 window.Scales=(()=>{
  const L=(ar,en)=>Locale.L(ar,en);
- const NAMES={casa:['كازا','Casa','1:40 000'],district:['المقاطعة','district','1:10 000'],karyan:['الكاريان','karyan','1:2 000'],s1000:['المصالح','interests','1:1 000'],s250:['1:250','1:250','1:250']};
+ const NAMES={casa:['كازا','Casa','1:40 000'],district:['المقاطعة','district','1:10 000'],karyan:['الكاريان','karyan','1:2 000'],s1000:['المصالح','interests','1:1 000']};/* 1:250 out until the section exists (her call 02.12.2026) */
  let F=null,el=null,on=null;
  fetch('data/frames.json?v=1').then(r=>r.ok?r.json():null).then(d=>{F=d?.frames||null;draw()}).catch(()=>{});
  function go(k){const f=F?.[k];if(!f||!window.Search?.fly)return;const a=f.atlas,xs=a.map(p=>p[0]),ys=a.map(p=>p[1]);on=k;draw();

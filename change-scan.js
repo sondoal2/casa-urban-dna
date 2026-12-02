@@ -343,18 +343,28 @@ window.ChangeScan=(()=>{
    Transform.setPair(...pair);fit(scannedExtent);refreshPanel();render();return true;
   }catch{return false}
  }
+ /* 02.12.2026 her call: the demolition years are not a blue slider inside the card any more, but a quiet bar at the foot of the map,
+    in the site's language: dark ground, the years in yellow, the chosen one full, the others faint. It lives while the window is open. */
+ let ybar=null,ytick=0;
+ function yearBar(){const open=typeof windows!=='undefined'&&windows.has('changeScan'),D=window.Threats?.demolitions;
+  if(!open||!D){ybar?.remove();ybar=null;clearInterval(ytick);ytick=0;return}
+  if(!document.getElementById('demoYearsCss')){const st=document.createElement('style');st.id='demoYearsCss';st.textContent='#demoYears{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:26;display:flex;align-items:center;gap:2px;padding:4px 8px;background:rgba(22,22,22,.86);border:1px solid rgba(255,255,255,.12);font:400 12px/1 \'Readex Pro\',Arial,sans-serif;direction:ltr}'+'#demoYears small{color:rgba(244,242,236,.55);margin:0 6px 0 2px;font-size:11px}#demoYears button{background:none;border:0;color:#FFC20E;opacity:.42;padding:6px 7px;cursor:pointer;font:inherit;border-bottom:2px solid transparent}'+'#demoYears button:hover{opacity:.8}#demoYears button.on{opacity:1;border-bottom-color:#FFC20E;font-weight:600}';document.head.appendChild(st)}
+  const yrs=[...new Set(D.g.filter(g=>g.status!=='threatened').map(g=>g.gone))].sort(),up=Threats.upTo||yrs[yrs.length-1];
+  if(!ybar){ybar=document.createElement('div');ybar.id='demoYears';document.body.appendChild(ybar);ytick=setInterval(yearBar,600)}
+  const html=`<small>${L('حتى','up to')}</small>`+yrs.map(y=>`<button data-y="${y}" class="${y===up?'on':''}">${y}</button>`).join('');
+  if(ybar.dataset.h!==html){ybar.dataset.h=html;ybar.innerHTML=html;ybar.querySelectorAll('[data-y]').forEach(b=>b.onclick=()=>{Threats.upTo=+b.dataset.y;refresh('changeScan');yearBar();render()})}}
  // one site, clicked on the map: its numbers and the before / after crops from the archive
  let v4Pick=null,aerial=false;
  const relSrc=y=>{const rel=window.Threats?.demolitions?.meta.releases?.[y];return Imagery.sources.find(s=>s.release===rel)||null};
  function v4Site(){const g=v4Pick;if(!g)return`<p class="tiny" style="opacity:.75">${L('اضغطي على أي موقع أصفر في الخريطة لتظهر معلوماته وصورة المقارنة.','Click any yellow site on the map to see its details and the before / after images.')}</p>`;
   const thr=g.status==='threatened',ty={slum:L('تفكيك صفيح','slum clearance'),project:L('إخلاء لمشروع','clearance for a project'),rebuild:L('هدم وإعادة بناء','demolished and rebuilt'),collapse:L('انهيار','collapse')}[g.type]||g.type,
    yrs=thr?[2015,2026]:[g.before,g.gone];
-  return`<div class="card"><p class="tiny"><b>${g.id}</b> · ${thr?L('مهدد بالهدم','threatened'):ty} · <b>${fmt(g.ha,2)} ha</b>${thr?'':` · ${L('هُدم بين','demolished between')} ${g.before} ${L('و','and')} ${g.gone}`} <button class="action" data-v4-close style="min-width:0;padding:0 6px;float:inline-end">×</button></p>
+  return`<div class="card"><p class="tiny"><b>${g.id}</b> · ${thr?L('مهدد بالهدم','threatened'):ty} · <b>${fmt(g.ha,2)} ha</b>${thr?'':` · ${L('هُدم بين','demolished between')} ${g.before} ${L('و','and')} ${g.gone}`} <button class="action" data-v4-close style="min-width:0;padding:0 6px;float:inline-end">×</button><button class="action" data-v4-compare style="min-width:0;padding:0 8px;float:inline-end;margin-inline-end:6px">${L('قارن','Compare')}</button></p>
   <div class="evidencePair">${yrs.map((y,i)=>`<figure><figcaption>${y} · ${window.Threats.demolitions.meta.releases?.[y]||''}</figcaption><canvas data-v4-proof="${i}" data-y="${y}" width="400" height="400"></canvas><small data-v4-proof-status="${i}"></small></figure>`).join('')}</div>
   ${g.source?`<p class="tiny">${L('مصدر','Source')}: ${esc(g.source)}</p>`:''}<p class="tiny" style="opacity:.7">Esri Wayback · ${L('تواريخ نشر الأرشيف','archive release dates')}</p></div>`}
  function setAerial(on){aerial=on;const S=Imagery.state;if(on){const go=()=>{const s=relSrc(2026)||Imagery.sources.filter(x=>x.release).slice(-1)[0];if(s){S.enabled=true;S.swipe=false;S.left=s;S.right=s}Imagery.sync?.();render()};Imagery.sources.some(x=>x.release)?go():Imagery.loadCatalog().then(go)}else{S.enabled=false;S.swipe=false;Imagery.sync?.();render()}}
  {let d0=null;addEventListener('pointerdown',e=>{d0=e.target.id==='map'?[e.clientX,e.clientY]:null},true);
-  addEventListener('click',e=>{if(!d0||e.target.id!=='map'||Math.hypot(e.clientX-d0[0],e.clientY-d0[1])>5||windows.has('demoReview'))return;const g=window.Threats?.hitSite?.(e.clientX,e.clientY);if(!g)return;v4Pick=g;if(!windows.has('changeScan'))open();else refresh('changeScan')})}
+  addEventListener('click',e=>{if(!d0||e.target.id!=='map'||Math.hypot(e.clientX-d0[0],e.clientY-d0[1])>5||windows.has('demoReview'))return;const g=window.Threats?.hitSite?.(e.clientX,e.clientY);if(!g)return;if(window.YearCompare?.active&&v4Pick!==g)YearCompare.close();v4Pick=g;if(!windows.has('changeScan'))open();else refresh('changeScan')})}
 
  // public summary of the reviewed sites (data/demolition_v4.json): hectares per phase + a year slider
  let howOpen=false;   // keeps the "How we mapped" fold open while the year slider re-draws the window
@@ -376,8 +386,6 @@ window.ChangeScan=(()=>{
    ${row(L('أسرع فترة','Fastest phase'),L(D.PH[[0,1,2].sort((x,y)=>ha[y]/[6,2,3][y]-ha[x]/[6,2,3][x])[0]].ar,D.PH[[0,1,2].sort((x,y)=>ha[y]/[6,2,3][y]-ha[x]/[6,2,3][x])[0]].en))}
    ${Object.entries(ty).sort((x,y)=>y[1][1]-x[1][1]).map(([k,v])=>row(TYN[k]||k,v[0]+' · '+fmt(v[1],1)+' ha')).join('')}</table>`})()}
   <p class="tiny" style="margin-top:10px">${L('حتى سنة','Up to')} <b>${up}</b> · ${shown.length} ${L('موقع','sites')} · <b>${fmt(shHa,1)} ha</b></p>
-  <input type="range" data-v4-year min="0" max="${yrs.length-1}" step="1" value="${yrs.indexOf(up)}" style="width:100%;direction:ltr">
-  <p class="tiny" dir="ltr" style="display:flex;justify-content:space-between;margin:0">${yrs.map(y=>`<span>${y}</span>`).join('')}</p>
   ${thr.length?`<p class="tiny" style="margin-top:8px"><span style="color:#EAE9E7">┅</span> ${L('خط أبيض ينبض: مهدد بالهدم','Pulsing white outline: threatened with demolition')} · ${thr.length}</p>`:''}</div>
   <p class="tiny">${L('رُسمت كل المواقع باليد على أرشيف Esri Wayback، مربعًا مربعًا (شبكة 1 كم). السنة = أول نسخة أرشيف تختفي فيها البيوت، فالهدم حصل بينها وبين النسخة اللي قبلها. التواريخ تواريخ نشر الأرشيف لا تواريخ الالتقاط. أحياء الصفيح القائمة رُصدت أيضًا لكنها غير معروضة ولا محسوبة.','Every site was traced by hand on the Esri Wayback archive, cell by cell (1 km grid). The year is the first archive release in which the houses are gone, so the demolition happened between it and the release before. Dates are archive releases, not capture dates. Standing slums were also mapped but are neither shown nor counted.')}</p>${howMapped()}`}
  function fitV4(){const D=window.Threats?.demolitions;if(!D?.g.length)return false;const b=D.g.reduce((a,g)=>[Math.min(a[0],g.b[0]),Math.min(a[1],g.b[1]),Math.max(a[2],g.b[2]),Math.max(a[3],g.b[3])],[1e9,1e9,-1e9,-1e9]);fit(b);return true}
@@ -395,7 +403,7 @@ window.ChangeScan=(()=>{
   refreshPanel();render();
  }
  function content(){
-  return `<p class="lead">${L('أين اختفى النسيج؟','Where did the fabric disappear?')}</p><div class="menuGrid"><button class="action" data-v4-aerial aria-pressed="${aerial}">${aerial?'● ':'○ '}${L('التصوير الجوي','Aerial imagery')}</button><button class="action" data-yearcompare>⇆ ${L('مقارنة السنين','Compare years')}</button>${DEV&&window.DemoReview?`<button class="action" data-dr-open>✎ ${L('رسم وتعديل الكاريانات','Draw + edit karyans')}</button>`:''}</div>${v4Site()}${v4Summary()}`;
+  return `<p class="lead">${L('أين اختفى النسيج؟','Where did the fabric disappear?')}</p><div class="menuGrid"><button class="action" data-v4-aerial aria-pressed="${aerial}">${aerial?'● ':'○ '}${L('التصوير الجوي','Aerial imagery')}</button>${DEV&&window.DemoReview?`<button class="action" data-dr-open>✎ ${L('رسم وتعديل الكاريانات','Draw + edit karyans')}</button>`:''}</div>${v4Site()}${v4Summary()}`;
   return `<p class="lead">${L('أين اختفى النسيج؟','Where did the fabric disappear?')}</p>${v4Summary()}
   ${DEV?`<p>${L('تظهر المضلّعات أثناء فحص الصور داخل حدود الدار البيضاء وإطار الدراسة. يمكنك أيضًا فحص مساحة أصغر حول مركز الخريطة.','Polygons appear as images are checked within Casablanca and the study frame. You can also scan a smaller area around the map centre.')}</p>`:`<p>${L('مواقع هدم حدّدناها بمقارنة صورتين جويتين وراجعناها بصريًا واحدة واحدة.','Demolition sites found by comparing two aerial images and reviewed one by one.')}</p>`}
   ${pair.length?`<p dir="ltr">${pair.map(p=>p.release).join(' ↔ ')}</p>`:''}
@@ -409,7 +417,7 @@ window.ChangeScan=(()=>{
   ${groups.slice(0,80).map((g,i)=>`<button class="similarRow" data-scan-result="${i}">${L('موقع مرشّح','Candidate')} ${i+1} · ${fmt(g.area/10000,2)} ha${reviews[gid(g)]?' · '+reviewLabel(reviews[gid(g)]):''} ↗</button>`).join('')}`;
  }
  function bind(body){
-  const ae=body.querySelector('[data-v4-aerial]');if(ae)ae.onclick=()=>{setAerial(!aerial);refresh('changeScan')};const vc=body.querySelector('[data-v4-close]');if(vc)vc.onclick=()=>{v4Pick=null;refresh('changeScan')};
+  const ae=body.querySelector('[data-v4-aerial]');if(ae)ae.onclick=()=>{setAerial(!aerial);refresh('changeScan')};yearBar();const vc=body.querySelector('[data-v4-close]');if(vc)vc.onclick=()=>{v4Pick=null;if(window.YearCompare?.active)YearCompare.close();refresh('changeScan')};const vq=body.querySelector('[data-v4-compare]');if(vq)vq.onclick=()=>{const g=v4Pick;if(!g?.ring||!window.YearCompare)return;const xs=g.ring.map(p=>p[0]),ys=g.ring.map(p=>p[1]),b=[Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys)],thr=g.status==='threatened';if(YearCompare.active)YearCompare.close();window.Search?.fly?.({ar:g.id,en:g.id,kind:'frame',b,geo:{rings:[[...g.ring,g.ring[0]]]}},{fit:.55,T:1100});setTimeout(()=>YearCompare.open({box:b,ly:thr?2015:g.before,ry:thr?2026:g.gone}),1200)};
   if(v4Pick){const box=ChangeGeometry.evidenceBox(v4Pick.b);body.querySelectorAll('[data-v4-proof]').forEach(async cv=>{const st=body.querySelector('[data-v4-proof-status="'+cv.dataset.v4Proof+'"]');try{if(!Imagery.sources.some(x=>x.release))await Imagery.loadCatalog().catch(()=>{});for(let k=0;k<40&&!relSrc(+cv.dataset.y);k++)await new Promise(r=>setTimeout(r,250));const src=relSrc(+cv.dataset.y);if(!src){st.textContent=L('النسخة غير متاحة','Release unavailable');return}const r=await Imagery.renderEvidence(cv,src,box,v4Pick.rings,'#FFC20E');st.textContent=r.ok?'':L('الصورة غير مكتملة','Incomplete image')}catch{st.textContent=L('تعذّر عرض الصورة','Image unavailable')}})}
   const tg=body.querySelector('[data-v4-toggle]');if(tg)tg.onclick=()=>{Threats.showDemolition=!Threats.showDemolition;refresh('changeScan')};
   const hm=body.querySelector('.howMapped');if(hm)hm.ontoggle=()=>{howOpen=hm.open};const v4=body.querySelector('[data-v4-year]');if(v4)v4.oninput=()=>{const D=Threats.demolitions,yrs=[...new Set(D.g.filter(g=>g.status!=='threatened').map(g=>g.gone))].sort();Threats.upTo=yrs[+v4.value];const keep=v4.value;refresh('changeScan');const n=document.querySelector('[data-v4-year]');if(n){n.value=keep;n.focus()}};

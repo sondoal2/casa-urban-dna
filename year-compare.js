@@ -11,7 +11,7 @@ window.YearCompare=(()=>{
  const marks=()=>[...SEED.filter(m=>!st.removed.includes(m.id)),...st.marks];
  let pen=null,penForm=false,penSt={status:'gone',year:2026,note:''},drawn=[],d0=null,svg=null;
  const DEV=/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)&&new URLSearchParams(location.search).has('edit');
- let on=false,ui=null,pins=null,years=[],ly=2015,ry=2026,placing=false,raf=0;
+ let box=null,away=0,on=false,ui=null,pins=null,years=[],ly=2015,ry=2026,placing=false,raf=0;
  const relFor=y=>{const r=Imagery.sources.filter(s=>s.release&&s.release.startsWith(String(y))).sort((a,b)=>a.release<b.release?-1:1);return r[r.length-1]||null};
  const css=`#ycUI select,#ycUI button{font:inherit;font-size:13px;background:rgba(14,14,14,.88);color:#f4f2ec;border:1px solid rgba(244,242,236,.35);padding:5px 8px;cursor:pointer}
  #ycUI .yc{position:fixed;top:118px;z-index:30;display:flex;gap:6px;align-items:center;transform:translateX(-50%)}
@@ -68,11 +68,11 @@ window.YearCompare=(()=>{
   if(typeof toast==='function')toast(L(`انحفظ ${site.id} · ${(site.area/1e4).toFixed(2)} هكتار · حدّثي الصفحة عشان يدخل في الأرقام`,`Saved ${site.id} · ${(site.area/1e4).toFixed(2)} ha · reload to update the numbers`))
  }catch{if(msg)msg.textContent=L('ما انحفظ · لازم الأطلس يكون مفتوح من السيرفر المحلي','Not saved · open the atlas from the local server')}}
  addEventListener('click',e=>{if(!on||!placing||e.target.id!=='map')return;e.stopImmediatePropagation();const [x,y]=world(e.clientX,e.clientY);const n=st.marks.length+1;st.marks.push({id:'m'+Date.now(),x,y,ar:'علامة '+n,en:'Mark '+n});saveM();placing=false;document.getElementById('map').style.cursor='';draw()},true);
- async function open(){if(typeof setMenu==='function')setMenu(false);if(on)return;on=true;
+ async function open(o){if(typeof setMenu==='function')setMenu(false);if(on)return;on=true;/* 02.12.2026 her call: opened from a karyan (its years + box); it closes itself when the view leaves that karyan */box=o?.box||null;if(o?.ly)ly=o.ly;if(o?.ry)ry=o.ry;clearInterval(away);if(box)away=setInterval(()=>{if(!on){clearInterval(away);return}const m=Math.max(box[2]-box[0],box[3]-box[1])*1.5+300;if(view.x<box[0]-m||view.x>box[2]+m||view.y<box[1]-m||view.y>box[3]+m||view.s<.08)close()},500);
   if(!Imagery.sources.some(s=>s.release))await Imagery.loadCatalog().catch(()=>{});
   years=[...new Set(Imagery.sources.filter(s=>s.release).map(s=>+s.release.slice(0,4)))].sort();if(!years.includes(ly))ly=years[0];if(!years.includes(ry))ry=years[years.length-1];
   Imagery.state.split=.5;build();apply();raf=requestAnimationFrame(loop)}
- function close(){on=false;placing=false;pen=null;penForm=false;svg?.remove();svg=null;cancelAnimationFrame(raf);ui?.remove();pins?.remove();ui=pins=null;const S=Imagery.state;S.swipe=false;S.enabled=false;Imagery.sync?.();document.getElementById('map').style.cursor='';render()}
+ function close(){on=false;clearInterval(away);box=null;placing=false;pen=null;penForm=false;svg?.remove();svg=null;cancelAnimationFrame(raf);ui?.remove();pins?.remove();ui=pins=null;const S=Imagery.state;S.swipe=false;S.enabled=false;Imagery.sync?.();document.getElementById('map').style.cursor='';render()}
  document.addEventListener('click',e=>{if(!e.target.closest('[data-yearcompare]'))return;e.preventDefault();e.stopPropagation();open()},true);
  return{open,close,get active(){return on}};
 })();
