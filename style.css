@@ -602,3 +602,8 @@ html[dir=rtl] #tlMarks{top:84px}
 #tlMarks .cap b{color:#F3F3ED;font-weight:600}
 #tlMarks .cap span{color:#FFC20E}
 #tlMarks .cap a{color:#8a8983;font-size:9.5px;text-decoration:none}#tlMarks .cap a:hover{color:#F3F3ED}
+/* 02.12 her note «الصور صغيرة»: the pixels grow with the screen, up to 76 px */
+#tlMarks{--px:clamp(44px,calc((100vh - 470px) / 5),76px)}
+#tlMarks .px{grid-template-columns:repeat(5,var(--px));gap:5px}
+#tlMarks .px>*{width:var(--px);height:var(--px)}
+#tlMarks .cap{max-width:calc(var(--px) * 5 + 20px);font-size:11.5px}

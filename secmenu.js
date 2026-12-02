@@ -498,7 +498,7 @@ body #d17sec>button small{display:none;font:400 9px/1 'Readex Pro',Arial,sans-se
 body #d17sec>button.smOn small{display:inline}
 #secMenu button.smGap{margin-top:12px}
 #scaleLadder{display:none!important}
-#mapStrip .docs,#mapStrip .how,#mapStrip .num small,#coord{display:none!important}
+#mapStrip .how,#mapStrip .num small,#coord{display:none!important}
 `;document.head.appendChild(c)})();
 /* 02.12 her call: the levels one under the other. Only the level you are in shows; pointing drops the others down (like the first Explore), leaving folds them.
    The words of the header get air between them. The long texts (why / notice) leave the drawing for the side, over a soft dark edge, no box. */
@@ -544,3 +544,5 @@ body #d17sec #secMenu button:nth-child(1){margin-inline-start:9px}body #d17sec #
 body #d17sec #secMenu button.smGap{margin-top:12px}
 body:has(#d17sec.smDrop) #rhNext{visibility:hidden}
 `;document.head.appendChild(c)})();
+/* 02.12 her note: black, not grey: the other titles in white too */
+(()=>{const c=document.createElement('style');c.textContent='body #d17sec>button{color:#F3F3ED!important;background:#0A0A0A!important}body #d17sec>button:hover{color:#FFC20E!important}';document.head.appendChild(c)})();
