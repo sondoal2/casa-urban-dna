@@ -87,7 +87,7 @@ window.Ex13=(()=>{
   ndvi:{t:['الغطاء النباتي NDVI','Vegetation NDVI'],type:'value',unit:['NDVI','NDVI'],min:-0.2,max:0.5,ramp:'ndvi',src:'Sentinel/Landsat NDVI (user export)',frame:true},
   flood:{t:['أرض قابلة للغمر','Flood-prone ground'],type:'fill',color:'#3d8bff',alpha:.55,src:'GIS: HAND < 5 m above drainage lines · SRTM 1″ (2000)',frame:true},
   water:{t:['المجاري ووادي بوسكورة','Streams + Oued Bouskoura'],type:'water',src:'Hydrology (user) + OSM',frame:true},
-  contours:{t:['خطوط الكنتور · 10 م','Contours · 10 m'],type:'contours',unit:['م فوق سطح البحر','m a.s.l.'],src:'DEM contours (user)',frame:false},
+  contours:{t:['خطوط الكنتور · 5 م','Contours · 5 m'],type:'contours',unit:['م فوق سطح البحر','m a.s.l.'],src:'DEM contours (user)',frame:false},
   wind:{t:['الريح السائدة · محطة أنفا','Prevailing wind · Anfa station'],type:'wind',src:'Direction by season: EPW TMYx Casablanca-Anfa 601550 · local speed: Global Wind Atlas 3, 10 m, 250 m (CC BY 4.0) — 0.4–4.3 m/s, weaker inside the dense city',frame:true},
   dots:{t:['أين الناس: تجارة ومقاهٍ (نقطة = محل)','Where people are: shops + cafés (1 dot = 1 place)'],type:'dots',src:'OpenStreetMap POIs',frame:true},
   boundary:{t:['حدود الدار البيضاء','Casablanca boundary'],type:'outline',src:'OSM admin boundary',frame:false}
@@ -169,6 +169,8 @@ window.Ex13=(()=>{
    ...[[1918,'hist_1918'],[1938,'hist_kasmi1938'],[1942,'hist_1942'],[1955,'hist_kasmi1955']].map(([y,f])=>fetch(`data/${f}.json?v=1`).then(r=>r.ok?r.json():null).then(meta=>meta&&{year:y,meta}).catch(()=>null))]).then(([d,w,b,h,hb,he,...plans])=>{data=d;wind=w;Object.assign(data.layers,b.layers);data.history=hb;data.histExtents=he;data.histPlans=plans.filter(Boolean);
    if(h)data.hIndex=new Map(h.cells.map(([x,y,v])=>[Math.floor(x/h.res)+','+Math.floor(y/h.res),v]));
    if(h)data.layers.height={kind:'poly',features:h.cells.map(([x,y,v])=>({v,r:[[[x,y],[x+h.res,y],[x+h.res,y+h.res],[x,y+h.res],[x,y]]]}))};prepare()});return loading}
+ const TOPO={hs:{b:[-16100,4775,15100,25350],img:Object.assign(new Image(),{onload:()=>{try{render()}catch(e){}},src:'assets/hillshade_soft.png?v=1'})},c5:null};
+ fetch('data/contours5.json?v=1').then(r=>r.ok?r.json():null).then(g=>{if(!g)return;for(const f of g.features){f.p=pathOf(f.r);f.b=bbox(f.r)}TOPO.c5=g.features;try{render()}catch(e){}}).catch(()=>null);
  const pathOf=rings=>{const p=new Path2D();for(const r of rings)r.forEach((v,i)=>i?p.lineTo(v[0],-v[1]):p.moveTo(v[0],-v[1]));return p};
  const bbox=rings=>{let a=[1e9,1e9,-1e9,-1e9];for(const r of rings)for(const v of r){if(v[0]<a[0])a[0]=v[0];if(v[1]<a[1])a[1]=v[1];if(v[0]>a[2])a[2]=v[0];if(v[1]>a[3])a[3]=v[1]}return a};
  const inF=c=>c[0]>=FRAME[0]&&c[0]<=FRAME[2]&&c[1]>=FRAME[1]&&c[1]<=FRAME[3];
@@ -321,7 +323,20 @@ window.Ex13=(()=>{
   line(ctx,k,def,b,s){if(k==='rail')return;/* the railway is drawn by the base under the buildings (rail.js) */ctx.strokeStyle=def.color;ctx.lineWidth=def.w/s;for(const f of data.layers[k].features)if(vis(f,b))ctx.stroke(f.p||(f.p=pathOf(f.r)))},
   outline(ctx,k,def,b,s){ctx.strokeStyle='#8a8983';ctx.lineWidth=1.2/s;for(const f of data.layers[k].features)ctx.stroke(f.p||(f.p=pathOf(f.r)))},
   water(ctx,k,def,b,s){ctx.strokeStyle=C_BLUE;ctx.lineWidth=.8/s;for(const f of data.layers.streams.features)if(vis(f,b))ctx.stroke(f.p||(f.p=pathOf(f.r)));ctx.strokeStyle=C_BLUE;ctx.lineWidth=2/s;for(const f of data.layers.bouskoura.features)ctx.stroke(f.p||(f.p=pathOf(f.r)))},
-  contours(ctx,k,def,b,s){/* her A8 (01.12.2026): the streets step back under the topography, a hillshade from the same contours (prep/hillshade_contours.py), brighter lines */ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='rgba(22,22,22,.84)';ctx.fillRect(0,0,ctx.canvas.width,ctx.canvas.height);ctx.restore();const H=window.__hs||(window.__hs={b:[-16100,4775,15100,25350],img:Object.assign(new Image(),{onload:()=>render(),src:'assets/hillshade.png?v=1'})});if(H.img.complete&&H.img.naturalWidth){ctx.save();ctx.globalAlpha=.9;ctx.imageSmoothingQuality='high';ctx.drawImage(H.img,H.b[0],-H.b[3],H.b[2]-H.b[0],H.b[3]-H.b[1]);ctx.restore()}const step=s<.08?50:s<.2?20:10;for(const f of data.layers.contours.features){if(f.v%step||!vis(f,b))continue;const major=f.v%50===0;ctx.strokeStyle=major?'#d2d2ce':'#8a8a86';ctx.lineWidth=(major?1.3:.6)/s;ctx.stroke(f.p||(f.p=pathOf(f.r)))}},
+  contours(ctx,k,def,b,s){/* her A8 (01.12): the streets step back under the topography. 02.12 her note «أكثر خطوط مع الأرقام، والـ shade نفس الكاريان بس أهدى»:
+   a soft grey hillshade (prep/topo_soft.py, z x1.5), lines every 5 m when you come closer (the in-between ones traced on the same surface),
+   every 10 m line carries its height, small, along the line; 50 m a little brighter. Grey and white only. */
+   ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='rgba(22,22,22,.84)';ctx.fillRect(0,0,ctx.canvas.width,ctx.canvas.height);ctx.restore();
+   const H=TOPO.hs;if(H.img.complete&&H.img.naturalWidth){ctx.save();ctx.imageSmoothingQuality='high';ctx.drawImage(H.img,H.b[0],-H.b[3],H.b[2]-H.b[0],H.b[3]-H.b[1]);ctx.restore()}
+   if(TOPO.c5&&s>=.05)for(const f of TOPO.c5){if(!vis(f,b))continue;ctx.strokeStyle='#4c4c49';ctx.lineWidth=.45/s;ctx.stroke(f.p)}
+   const step=10,lab=[];
+   for(const f of data.layers.contours.features){if(f.v%step||!vis(f,b))continue;const major=f.v%50===0;ctx.strokeStyle=major?'#b3b3ae':'#74746f';ctx.lineWidth=(major?1:.55)/s;ctx.stroke(f.p||(f.p=pathOf(f.r)));if(f.v>0&&(s>=.05||major))lab.push(f)}
+   // the heights: one every ~320 px along each line, upright, with a dark halo so the line reads as broken under the number
+   ctx.save();ctx.font='400 9.5px "Readex Pro",Arial,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';
+   const GAP=320/s;for(const f of lab){const txt=String(f.v);for(const r of f.r){let acc=GAP*.5;for(let n=1;n<r.length;n++){const a=r[n-1],c=r[n],dx=c[0]-a[0],dy=c[1]-a[1],L0=Math.hypot(dx,dy);acc+=L0;if(acc<GAP)continue;acc=0;
+     const x=(a[0]+c[0])/2,y=(a[1]+c[1])/2;if(x<b[0]||x>b[2]||y<b[1]||y>b[3])continue;let ang=Math.atan2(-dy,dx);if(ang>Math.PI/2)ang-=Math.PI;else if(ang<-Math.PI/2)ang+=Math.PI;
+     ctx.save();ctx.translate(x,-y);ctx.rotate(ang);ctx.scale(1/s,1/s);ctx.lineWidth=4;ctx.strokeStyle='#161616';ctx.strokeText(txt,0,0);ctx.fillStyle=f.v%50?'#a3a39e':'#dcdcd7';ctx.fillText(txt,0,0);ctx.restore()}}}
+   ctx.restore()},
   // 02.12 contrast: residential a flat grey plane (no hatch, it vanished under the white streets), industry the one yellow (the argument), commerce white hatch
   landuse(ctx,k,def,b){const H={residential:null,commercial:hatch(ctx,'#F3F3ED',4,45,1.4),industrial:hatch(ctx,'#FFC20E',4,-45,1.8),park:hatch(ctx,'#8a8984',5,0,1.2),farmland:hatch(ctx,'#5a5955',9,90,1.2)},F={residential:'rgba(128,127,121,.5)',industrial:'rgba(255,194,14,.22)'};for(const f of data.layers.landuse.features){if(!vis(f,b))continue;const h=H[f.fclass];if(h===undefined)continue;const p=f.p||(f.p=pathOf(f.r));ctx.fillStyle=F[f.fclass]||'rgba(22,22,22,.62)';ctx.fill(p);if(h){ctx.fillStyle=h;ctx.fill(p)}}},
   circles(ctx,k,def,b,s){for(const c of data.centreCells){if(c.n<3)continue;const r=Math.sqrt(c.d/data.maxD)*480,hi=c.d>data.maxD*.5;ctx.fillStyle=hi?'rgba(255,194,14,.28)':'rgba(22,22,22,.55)';ctx.beginPath();ctx.arc(c.c[0],-c.c[1],r,0,7);ctx.fill();ring_(ctx,c.c[0],c.c[1],r,'rgba(22,22,22,.85)',s,hi?5.5:4);ring_(ctx,c.c[0],c.c[1],r,hi?'#FFC20E':'#F3F3ED',s,hi?2.4:1.4)}},
@@ -516,7 +531,7 @@ window.Ex13=(()=>{
   if(d.type==='bustime')return `<div class="lg">${BUS_CLASSES.map((v,i)=>`<span>${swatch(R.bustime(.08+i/(BUS_CLASSES.length-1)*.92))}${i===BUS_CLASSES.length-1?'≥ '+v:v+'–'+(BUS_CLASSES[i+1]-1)}</span>`).join('')}<small>${u} · <span data-bushour-span>${busHour}:00–${busHour+1}:00</span> ·${L('مجموع الرحلات على كل قطعة 25 م','departures summed per 25 m piece')}</small></div>`;
   if(k==='flood')return `<div class="lg">${swatch('#3d8bff')}<span>${L('أرض قابلة للغمر · أقل من 5 م فوق أقرب مجرى','Flood-prone ground · under 5 m above nearest stream')}</span></div>`;
   if(k==='water')return `<div class="lg"><span>${swatch('#5fb4ff')}${L('مجاري مائية','streams')}</span><span>${swatch('#8fd0ff')}Oued Bouskoura</span></div>`;
-  if(k==='contours')return `<div class="lg"><span>${swatch('#d2d2ce')}${L('كل 50 م','every 50 m')}</span><span>${swatch('#8a8a86')}${L('10 م','10 m')}</span><small>0–${data?Math.round(data.contourMax):''} ${u}</small></div>`;
+  if(k==='contours')return `<div class="lg"><span>${swatch('#b3b3ae')}${L('كل 50 م','every 50 m')}</span><span>${swatch('#74746f')}${L('10 م','10 m')}</span><span>${swatch('#4c4c49')}${L('5 م','5 m')}</span><small>0–${data?Math.round(data.contourMax):''} ${u}</small></div>`;
   if(k==='centres')return `<div class="lg"><span><em class="circ"></em>${L('مساحة الدائرة = عدد المحلات والخدمات في كم²','circle area = shops + services per km²')}</span><span><em class="circ" style="border:2px solid #FFC20E;background:#FFC20E40"></em>${L('الأكثف: أكثر من نصف أعلى خلية','densest: over half the top cell')}</span><small>${L('أعلى خلية','max cell')}: ${data?data.maxD:''} / km² · ${L('خلايا 500 م','500 m cells')}</small></div>`;
   if(k==='civic')return `<div class="lg"><span>${swatch('#fff')}${data?data.civic.length:''} ${L('مؤسسة: بلدية، محكمة، جامعة، مستشفى، مدرسة، بنك…','institutions: town hall, court, university, hospital, school, bank…')}</span></div>`;
   if(k==='stops')return `<div class="lg"><span>${swatch('#ff3b30')}${data?data.stops.length:''} ${L('محطة (OSM)','stops (OSM)')}</span></div>`;
@@ -578,7 +593,7 @@ window.Ex13=(()=>{
    {l:['ndvi'],t:['الأخضر: أين ما زال يبرّد','Green: where it still cools']},
    {l:['flood','water','buried'],t:['الماء: أرض قابلة للغمر، ووادي بوسكورة المدفون تحت المركز','Water: flood-prone ground and the Bouskoura buried under the centre']},
    {l:['wind','heat'],t:['الريح السائدة: من البحر نحو المدينة','Prevailing wind: from the sea into the city']},
-   {l:['contours'],t:['الطبوغرافيا: كل 10 م','Topography: every 10 m']},{concl:true}],
+   {l:['contours'],t:['الطبوغرافيا: كل 5 م','Topography: every 5 m']},{concl:true}],
   human:[{l:['photos'],t:['المدينة من الشارع، والمركز بلا صور تقريبًا','The city from the street, and the centre almost unphotographed']},
    {l:['nightlights'],t:['الضوء ليلًا لا يساوي الناس','Light at night is not people']},
    {l:['reloc'],t:['بعد هدم الصفيح: من أين وإلى أين رُحّل الناس','After the shacks: where people were moved from and to']},
