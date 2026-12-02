@@ -586,3 +586,19 @@ html[dir=rtl] body.tlOpen #exp13{bottom:246px}
 /* the District 17 corner steps away in the chapters, so the timeline photos go up in Arabic too, clear of the two round buttons */
 html[dir=rtl] #tlMarks{top:84px}
 #tlMarks{max-height:calc(100vh - 84px - 340px);overflow:hidden}
+
+/* 02.12 her note: the timeline photos as a field of pixels on the side that light up (gaps allowed, denser downwards); no cards */
+#tlMarks{width:auto;gap:0;pointer-events:none;max-height:none;overflow:visible}
+#tlMarks .px{display:grid;grid-template-columns:repeat(5,34px);gap:4px;pointer-events:auto}
+#tlMarks .px>*{width:34px;height:34px;display:block}
+#tlMarks .hole{visibility:hidden}
+#tlMarks .pc{background:#151515;outline:1px solid #262626;outline-offset:-1px;position:relative;cursor:default}
+#tlMarks .pc img{width:100%;height:100%;object-fit:cover;display:block;filter:grayscale(1) contrast(1.1);opacity:0;transition:opacity .6s}
+#tlMarks .pc.on img{opacity:var(--o,1)}
+#tlMarks .pc.on{outline-color:transparent}
+#tlMarks .pc.new{outline:2px solid #FFC20E;outline-offset:0;animation:tlPx .7s ease-out}
+@keyframes tlPx{from{outline-color:#FFF5C0;transform:scale(1.25)}to{outline-color:#FFC20E;transform:none}}
+#tlMarks .cap{margin:8px 0 0;max-width:186px;font:400 10.5px/1.45 "Readex Pro","Noto Kufi Arabic",sans-serif;color:#C9CACD;text-shadow:0 0 4px #000,0 0 2px #000;pointer-events:auto}
+#tlMarks .cap b{color:#F3F3ED;font-weight:600}
+#tlMarks .cap span{color:#FFC20E}
+#tlMarks .cap a{color:#8a8983;font-size:9.5px;text-decoration:none}#tlMarks .cap a:hover{color:#F3F3ED}

@@ -57,10 +57,21 @@ window.Timeline13=(()=>{
  function paintMarks(ctx,s){const M=marks().filter(b=>b.year<=year);if(!M.length)return;const top=M.at(-1),r=Math.max(14,4/s);
   for(const b of M){if(b===top)continue;ctx.beginPath();ctx.arc(b.c[0],-b.c[1],r*.8,0,7);ctx.fillStyle='#8a8984';ctx.fill()}
   ctx.beginPath();ctx.arc(top.c[0],-top.c[1],r*1.5,0,7);ctx.fillStyle='#FFC20E';ctx.fill();ctx.beginPath();ctx.arc(top.c[0],-top.c[1],r*4,0,7);ctx.strokeStyle="#FFC20E";ctx.lineWidth=2/s;ctx.stroke()}
- let markKey='';
+ // 02.12 her note: the photos do not leave. They stand on the side as a field of pixels that light up one by one, year after year;
+ // the field has gaps and grows denser downwards. The newest is lit (yellow edge), the older ones dim with age, the coming ones are dark
+ // squares. One line under the field: the name and year of the newest (or of the one you point at) and the Commons credit.
+ let markKey='',hoverMark=null;
  function sideMarks(){let el=document.getElementById('tlMarks');if(!panel){el?.remove();markKey='';return}if(!el){el=document.createElement('aside');el.id='tlMarks';document.body.appendChild(el)}
-  const M=marks().filter(b=>b.year<=year).slice(-2).reverse(),k=M.map(b=>b.wd).join()+Locale.language;if(k===markKey)return;markKey=k;
-  el.innerHTML=M.map((b,i)=>`<figure class="${i?'old':'new'}"><img src="${b.img}" alt="" loading="eager"><figcaption><b>${esc(Locale.language==='ar'&&b.ar?b.ar:b.name)}</b><span dir="ltr">${b.year}</span><a href="${b.file}" target="_blank" rel="noopener">${L('الصورة: ويكيميديا كومنز','Photo: Wikimedia Commons')}</a></figcaption></figure>`).join('')}
+  const A=marks(),k=A.map(b=>b.wd).join()+Locale.language;
+  if(k!==markKey){markKey=k;hoverMark=null;const C=5,cells=[];let n=0,c=0;
+   while(n<A.length){const row=Math.floor(c/C),h=((c*2654435761)>>>0)%100/100,gap=Math.max(0,.42-row*.09);
+    cells.push(h<gap?'<i class="hole"></i>':`<span class="pc" data-i="${n++}"><img src="${A[n-1].img}" alt=""></span>`);c++}
+   el.innerHTML=`<div class="px">${cells.join('')}</div><p class="cap"></p>`;
+   el.querySelectorAll('.pc').forEach(x=>{x.onmouseenter=()=>{if(x.classList.contains('on')){hoverMark=+x.dataset.i;sideMarks()}};x.onmouseleave=()=>{hoverMark=null;sideMarks()}})}
+  let last=-1;A.forEach((b,i)=>{if(b.year<=year)last=i});
+  el.querySelectorAll('.pc').forEach(x=>{const i=+x.dataset.i,on=i<=last;x.classList.toggle('on',on);x.classList.toggle('new',i===last);x.style.setProperty('--o',on?Math.max(.32,1-(last-i)*.09).toFixed(2):0)});
+  const show=hoverMark!=null&&hoverMark<=last?hoverMark:last,cap=el.querySelector('.cap'),b=A[show];
+  const h=b?`<b>${esc(Locale.language==='ar'&&b.ar?b.ar:b.name)}</b> <span dir="ltr">${b.year}</span> <a href="${b.file}" target="_blank" rel="noopener">${L('ويكيميديا','Wikimedia')}</a>`:'';if(cap.innerHTML!==h)cap.innerHTML=h}
  function pathFromRings(rings){const p=new Path2D();for(const r of rings)r.forEach((v,i)=>i?p.lineTo(v[0],-v[1]):p.moveTo(v[0],-v[1]));return p}
  const FAM={artdeco:'#ffd166',neomoorish:'#ff8a5b',modern:'#7ad7ff'};
  function paintBuildings(ctx,s){const items=data?.history?.items||[],r=Math.max(18,4.5/s);
