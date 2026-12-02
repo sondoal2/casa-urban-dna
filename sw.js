@@ -4,7 +4,7 @@
    - unversioned files: from the cache at once, refreshed in the background for the next visit;
    - the film streams in ranges and is never cached; the dev save endpoint is never touched.
    After one visit with internet the whole atlas opens instantly and works offline (crit without wifi). */
-const V = 'casa-atlas-v1';   /* sw 02.12.2026 */
+const V = 'casa-atlas-v2';   /* sw 02.12.2026 · v2: a browser that kept the atlas from before the fabric-families grid was removed (atlas.js v28) drops that cache */
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil((async () => {
   for (const k of await caches.keys()) if (k !== V) await caches.delete(k);
