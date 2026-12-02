@@ -240,10 +240,13 @@ html[lang=ar] #tourText,html[lang=he] #tourText{font:300 25px/1.7 'Noto Kufi Ara
     const items = lists()[k];
     menu.innerHTML = items.map((it, i) => `<button data-i="${i}" style="--d:${i * 85}ms"><b><small>0${i + 1}</small>${it[0]}<em>↗</em></b><span>${it[1]}</span></button>`).join('');
     menu.querySelectorAll('button').forEach(b => b.onclick = e => { e.stopPropagation(); const f = items[+b.dataset.i][2]; closeMenu(); t(f) });
+    menu.hidden = false; openK = k; btn.classList.add('open'); place(k, btn);
+  }
+  function place(k, btn) {
     const r = btn.getBoundingClientRect(), rtl = document.documentElement.dir === 'rtl';
     menu.style.top = (r.bottom + 4) + 'px';
     if (rtl) { menu.style.right = (innerWidth - r.right) + 'px'; menu.style.left = 'auto' } else { menu.style.left = r.left + 'px'; menu.style.right = 'auto' }
-    menu.hidden = false; openK = k; btn.classList.add('open');
+    btn.classList.add('open');
     const m = menu.getBoundingClientRect();
     if (m.right > innerWidth - 12) { menu.style.left = Math.max(12, innerWidth - 12 - m.width) + 'px'; menu.style.right = 'auto' }
     if (m.left < 12) { menu.style.left = '12px'; menu.style.right = 'auto' }
@@ -252,12 +255,26 @@ html[lang=ar] #tourText,html[lang=he] #tourText{font:300 25px/1.7 'Noto Kufi Ara
     const seg = $('#d17sec'); if (!seg) { setTimeout(hook, 600); return }
     for (const k of ['map', 'rh']) {
       const b = seg.querySelector(`[data-s=${k}]`); if (!b || b.dataset.sm) continue; b.dataset.sm = '1';
-      b.addEventListener('click', () => { if (openK === k) { closeMenu(); return } closeMenu(); setTimeout(() => openMenu(k, b), 60) });
+      b.dataset.sk = k;
     }
+    // 02.12 her note (11 not done): the menu falls in tick-tick at once, like CITY. The words open first;
+    // the section's own work (the map loading, ~0.7 s) runs two frames later, so it cannot freeze the stagger
+    seg.addEventListener('click', e => {
+      const b = e.target.closest('[data-sk]'); if (!b || e.smPass) return;
+      const k = b.dataset.sk;
+      if (openK === k) { closeMenu(); return }
+      e.stopImmediatePropagation(); e.preventDefault();
+      if (k === 'map') { rhStep = null; stopYears(); drawNext() }
+      closeMenu(); openMenu(k, b);
+      requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(() => {
+        const ev = new MouseEvent('click', { bubbles: true, cancelable: true }); ev.smPass = true; b.dispatchEvent(ev);
+        if (openK === k) setTimeout(() => openK === k && place(k, b), 0);
+      }, 30)));
+    }, true);
     seg.querySelector('[data-s=city]')?.addEventListener('click', closeMenu);
     findMark(); corner();
   }
-  document.addEventListener('click', e => { if (menu && !menu.hidden && !e.target.closest('#secMenu,#d17sec')) closeMenu() }, true);
+  document.addEventListener('click', e => { if (e.isTrusted && menu && !menu.hidden && !e.target.closest('#secMenu,#d17sec')) closeMenu() }, true);
   addEventListener('keydown', e => { if (e.key === 'Escape') closeMenu() });
   addEventListener('resize', closeMenu);
 
@@ -436,3 +453,5 @@ html[lang=ar] #tourText,html[lang=he] #tourText{font:300 25px/1.7 'Noto Kufi Ara
 (()=>{const c=document.createElement('style');c.textContent='#secMenu button span,#secMenu button:is(:hover,:focus-visible) span,#chapterMenu .menuHome>button .smQ,#chapterMenu .menuHome>button:is(:hover,:focus-visible) .smQ{display:none!important}';document.head.appendChild(c)})();
 /* 02.12 her call: the CITY stagger, the first three steps in by 9 / 18 / 27 px, the rest flush */
 (()=>{const c=document.createElement('style');c.textContent='#secMenu button:nth-child(1){margin-inline-start:9px}#secMenu button:nth-child(2){margin-inline-start:18px}#secMenu button:nth-child(3){margin-inline-start:27px}';document.head.appendChild(c)})();
+/* 02.12 her note (11): CITY also lifts the whole list 7 px while the lines come in, one after the other */
+(()=>{const c=document.createElement('style');c.textContent='#secMenu:not([hidden]){animation:smBox .17s both}@keyframes smBox{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}#rhNext:not([hidden]){animation:smBox .17s both}';document.head.appendChild(c)})();
