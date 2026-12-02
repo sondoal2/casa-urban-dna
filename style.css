@@ -632,3 +632,16 @@ html[dir=rtl] #tlMarks{top:84px}
 #view3d .v3dIn .moLg>span{display:flex;align-items:center;gap:6px;direction:ltr}
 #view3d .v3dIn .moLg i{display:inline-block;box-sizing:border-box;width:10px;height:10px;flex:none}
 #view3d .v3dIn .moLg small{margin-top:4px;font-size:9.5px;line-height:1.35;color:#8f8f8b}
+/* Karyan before / after in 3D (karyan3d.js, 02.12.2026): canvas over the tilted map, a slim bar under the header */
+#k3dCanvas{position:fixed;inset:0;width:100vw;height:100vh;z-index:4;pointer-events:none}
+#k3dBar{position:fixed;top:64px;left:50%;box-sizing:border-box;z-index:26;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;max-width:min(680px,calc(100vw - 24px));padding:7px 12px;background:rgba(22,22,22,.94);border-top:2px solid #FFC20E;font:400 12px/1.35 'Readex Pro','Noto Kufi Arabic',Arial,sans-serif;color:#F3F3ED}
+#k3dBar[hidden]{display:none}
+#k3dBar b{font-weight:500}#k3dBar b small{color:#8f8f8b;font-weight:400;margin-inline-start:4px}
+#k3dBar button{all:unset;cursor:pointer;padding:4px 9px;border:1px solid #6A6B6F;color:#C9CACD;font:500 11.5px/1 'Readex Pro','Noto Kufi Arabic',Arial,sans-serif}
+#k3dBar button:hover{color:#F3F3ED;border-color:#C9CACD}
+#k3dBar button.on{color:#161616;background:#F3F3ED;border-color:#F3F3ED}
+#k3dBar button[data-k3t="0"].on{background:#FFC20E;border-color:#FFC20E}
+#k3dBar button small{opacity:.7;margin-inline-start:3px}
+#k3dBar .k3dSl{display:flex;align-items:center;gap:8px;direction:ltr}
+#k3dBar input[type=range]{width:110px;accent-color:#C9CACD}
+#k3dBar p{flex-basis:100%;margin:0;font-size:10.5px;color:#8f8f8b}
