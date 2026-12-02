@@ -36,7 +36,7 @@ function endGesture(){gestureBase=null;clearTimeout(renderTimer);render()}
 function paint(){const p0=performance.now();renderPending=false;canvas.style.transform='';gestureBase=null;const d=Math.min(devicePixelRatio||1,1.5);if(canvas.width!==Math.round(W*d)||canvas.height!==Math.round(H*d)){canvas.width=Math.round(W*d);canvas.height=Math.round(H*d)}ctx.setTransform(d,0,0,d,0,0);window.Sea?.hide();// the GPU draws buildings + streets underneath in 1.3 (City3D), so the canvas keeps only the data on top
 const glb=!!(window.Ex13?.active&&window.City3D?.ready&&!window.Imagery?.state.enabled&&!window.Ex13World&&!light);window.GLBase=glb;if(glb&&!((window.TiltK||1)<1))ctx.clearRect(0,0,W,H);else{ctx.fillStyle=light?'#f4f4f0':'#161616';ctx.fillRect(0,0,W,H)}if(!ready&&!window.Atlas?.rastersReady)return;
  let bounds=currentBounds();const tk=window.TiltK||1;if(tk<1){const m=(bounds[3]-bounds[1])*.6;bounds=[bounds[0],bounds[1],bounds[2],bounds[3]+m]}ctx.save();ctx.translate(W/2-view.x*view.s,H/2+view.y*view.s*tk);ctx.scale(view.s,view.s*tk);
- if(window.Sea&&!glb)Sea.paint(ctx,view.s,light,bounds);
+ if(window.Sea)Sea.paint(ctx,view.s,light,bounds);
  if(window.Imagery)Imagery.paintBase(ctx,bounds);
  if(window.Imagery)Imagery.vectorsStart(ctx);
  const aerial=window.Imagery?.state.enabled;
@@ -46,7 +46,7 @@ const glb=!!(window.Ex13?.active&&window.City3D?.ready&&!window.Imagery?.state.e
  if(showRoads&&!glb)for(let g of ['local','walking','major']){if(!roadGroups[g])continue;const q=window.Ex13?.active&&!light;let color=g==='major'?(light?'#535353':q?'rgba(255,255,255,.8)':'#FFFFFF'):g==='walking'?(light?'#b0b0ad':q?'rgba(255,255,255,.18)':'rgba(255,255,255,.3)'):(light?'#858582':q?'rgba(255,255,255,.4)':'rgba(255,255,255,.55)');if(raster){Atlas.mask(ctx,g,color);continue}ctx.strokeStyle=color;ctx.lineWidth=(g==='major'?1.1:g==='walking'?.45:.65)/view.s;ctx.beginPath();for(let r of inView(roadIndex,renderCell,bounds)){if(r.g!==g)continue;for(let part of r.r)part.forEach((p,i)=>i?ctx.lineTo(p[0],-p[1]):ctx.moveTo(p[0],-p[1]))}ctx.stroke()}if(showRoads&&!glb)window.RailBase?.paint(ctx,view.s);
  // An open 1.3 chapter owns the map: fabric families, review cells, history and demolition layers stay hidden.
  const ex13=window.Ex13?.active;
- if(window.Morocco&&!glb&&!ex13)Morocco.after(ctx,bounds,view.s,light);   /* Casablanca lit inside its boundary, all past it dim (her call 28.11) */
+ if(window.Morocco&&!window.Ex13World)Morocco.after(ctx,bounds,view.s,light);/* 02.12.2026 her call: also under every city chapter */   /* Casablanca lit inside its boundary, all past it dim (her call 28.11) */
  if(window.Atlas&&!ex13)Atlas.paint(ctx,bounds);
  if(window.Ex13)Ex13.paint(ctx,bounds);
  if(window.Imagery){Imagery.vectorsEnd(ctx);if(!window.Ex13World&&!window.Ex13?.active&&view.s>.015)Imagery.drawBounds(ctx,ex13?{samplesOnly:true}:undefined);}

@@ -29,7 +29,7 @@ window.Morocco=(()=>{
  // canvas stays untouched), the built-up land shows a shade lighter ('lighten', never over the fabric), then the roads (each class from its
  // own zoom), the railway, the coast; last the Casablanca boundary itself, a thin white line (her call 28.11: Casa lit inside, all outside dim)
  const RS={1:[.26,.95,0],2:[.2,.85,0],3:[.14,.7,.0012],4:[.1,.6,.005]};
- M.after=(ctx,v,s,light)=>{if(!ready||light||window.Ex13?.active)return;ctx.save();ctx.clip(clip,'evenodd');
+ M.after=(ctx,v,s,light)=>{if(!ready||light||window.Ex13World)return;ctx.save();ctx.clip(clip,'evenodd');
   ctx.globalCompositeOperation='source-atop';ctx.fillStyle='rgba(22,22,22,.8)';ctx.fillRect(-4e6,-4e6,8e6,8e6);
   ctx.globalCompositeOperation='lighten';if(s>=.0015){ctx.fillStyle='#1F1F1F';for(const t of built)if(hit(t.b,v))ctx.fill(t.p,'evenodd')}
   ctx.globalCompositeOperation='source-over';ctx.lineJoin='round';ctx.lineCap='round';
@@ -38,7 +38,7 @@ window.Morocco=(()=>{
   ctx.strokeStyle='rgba(255,255,255,.34)';ctx.lineWidth=.9/s;ctx.stroke(coast);ctx.restore();
   ctx.save();ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=1/s;ctx.lineJoin='round';ctx.stroke(casaLine);ctx.restore()};
  // city names, faint, in the language of the atlas; the capital and the big cities from afar, the towns when close
- M.labels=(ctx,view,W,H)=>{if(!ready||window.Ex13?.active)return;const s=view.s,lim=s>.02?2:s>.0025?1:0.5,placed=[],a=ar();
+ M.labels=(ctx,view,W,H)=>{if(!ready||window.Ex13World)return;const s=view.s,lim=s>.02?2:s>.0025?1:0.5,placed=[],a=ar();
   ctx.save();ctx.font="400 11px 'Readex Pro','Noto Kufi Arabic',Arial,sans-serif";ctx.textBaseline='middle';ctx.textAlign='left';
   for(const c of cities){if(c[4]>lim&&!(c[4]===1&&lim===.5&&placed.length<9))continue;
    if(casaBox&&c[0]>casaBox[0]&&c[0]<casaBox[2]&&c[1]>casaBox[1]&&c[1]<casaBox[3])continue;
