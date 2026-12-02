@@ -434,3 +434,5 @@ html[lang=ar] #tourText,html[lang=he] #tourText{font:300 25px/1.7 'Noto Kufi Ara
 
 /* 02.12 her call: no grey caption under the menu items (MAPPING, ER-RHAMNA, CITY) */
 (()=>{const c=document.createElement('style');c.textContent='#secMenu button span,#secMenu button:is(:hover,:focus-visible) span,#chapterMenu .menuHome>button .smQ,#chapterMenu .menuHome>button:is(:hover,:focus-visible) .smQ{display:none!important}';document.head.appendChild(c)})();
+/* 02.12 her call: the CITY stagger, the first three steps in by 9 / 18 / 27 px, the rest flush */
+(()=>{const c=document.createElement('style');c.textContent='#secMenu button:nth-child(1){margin-inline-start:9px}#secMenu button:nth-child(2){margin-inline-start:18px}#secMenu button:nth-child(3){margin-inline-start:27px}';document.head.appendChild(c)})();
