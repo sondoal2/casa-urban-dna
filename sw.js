@@ -4,7 +4,7 @@
    - unversioned files: from the cache at once, refreshed in the background for the next visit;
    - the film streams in ranges and is never cached; the dev save endpoint is never touched.
    After one visit with internet the whole atlas opens instantly and works offline (crit without wifi). */
-const V = 'casa-atlas-v1';
+const V = 'casa-atlas-v1';   /* sw 02.12.2026 */
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil((async () => {
   for (const k of await caches.keys()) if (k !== V) await caches.delete(k);
@@ -26,8 +26,10 @@ self.addEventListener('fetch', e => {
   const fixed = !same || /[?&](v|h)=/.test(u.search);
   e.respondWith(caches.open(V).then(async c => {
     const hit = await c.match(r);
-    const net = fetch(r).then(res => { if (res && (res.ok || res.type === 'opaque')) c.put(r, res.clone()); return res; });
-    if (hit) { if (!fixed) net.catch(() => {}); return hit; }
-    return net;
+    /* 02.12.2026: the network is asked only on a miss, or to refresh an unversioned file in the background
+       (before, every cached file and tile was downloaded again on every visit, which could choke a slow connection) */
+    const net = () => fetch(r).then(res => { if (res && (res.ok || res.type === 'opaque')) c.put(r, res.clone()).catch(() => {}); return res; });
+    if (hit) { if (!fixed) net().catch(() => {}); return hit; }
+    return net();
   }));
 });
