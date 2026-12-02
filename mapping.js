@@ -30,23 +30,12 @@ window.Sections = (() => {
       const st = window.Ex13 && Ex13.state, lit = !!st && Object.keys(st).some(k => st[k] && (st[k].on || st[k].fade > .01));
       if (window.Ex13 && (on(Ex13.active) || lit || window.Ex13World)) Ex13.close();
     });
-    plain();
     t(() => { const S = Imagery.state; if (S.enabled || S.swipe || S.plans) { S.enabled = false; S.swipe = false; S.plans = false; if (Imagery.sync) Imagery.sync() } });
     document.querySelectorAll('#windowStage [data-winaction="close"]').forEach(b => t(() => b.click()));   // the karyan card and any tool window
     t(() => window.Search && Search.clear && Search.clear());                                             // the last flight's label and outline
   }
-  // Her glitch (02.12, published site, Mapping open): coloured cells over all of Casa = the 1.2 fabric-families grid of atlas.js.
-  // atlas.js starts in mode 'families' and app.js turns it to 'footprints' only at the end of its start-up chain (masks + study.json),
-  // so on a slow line Mapping showed the grid for seconds (or for good if that chain fails). It is not part of this atlas: keep it off,
-  // unless the old atlas window itself is open.
-  function plain() {
-    t(() => {
-      if (!window.Atlas || (Atlas.mode !== 'families' && Atlas.mode !== 'review')) return;
-      if (document.querySelector('#windowStage .win[data-id="atlas"], #windowStage .win[data-id="familyLegend"], #windowStage .win[data-id="review"], #transition.active')) return;
-      Atlas.mode = 'footprints'; if (typeof render === 'function') render();
-    });
-  }
-  plain(); setInterval(plain, 300);
+  // Her glitch (02.12, Mapping open: coloured cells over all of Casa) was the 1.2 fabric-families grid of atlas.js; her call
+  // «هذه مو موجود اصلا شيلها»: its drawing is removed in atlas.js itself (v28), so nothing is needed here.
   document.addEventListener('click', e => {
     const b = e.target.closest ? e.target.closest('#chapterMenu button, #scaleLadder [data-k="karyan"], #go3d') : null;
     if (!b || b.hidden) return;
@@ -166,7 +155,9 @@ body.d17sections .navigator>#currentChapter{position:absolute!important;width:1p
   function tick() {
     if (!built) return;
     const corner = document.body.classList.contains('d17corner');
-    const city = !!(window.Ex13 && Ex13.active);
+    // her call 02.12: the old chapters (Street networks, Building register, Compare samples) are City too, so the corner and the
+    // strip step aside while their window is open (the inspector alone is not: a building click in Mapping opens it)
+    const city = !!(window.Ex13 && Ex13.active) || !!document.querySelector('#windowStage .win:is([data-id="roads"],[data-id="table"],[data-id="samples"],[data-id="comparison"])');
     // fixed panels have no offsetParent: ask the box itself, and the modules (the anatomy and the 3D model belong to Er-Rhamna)
     const shown = e => !!(e && !e.hidden && getComputedStyle(e).display !== 'none' && e.getClientRects().length);
     const rh = shown($('#archiveBar')) || !!(window.Rhamna && (Rhamna.on || Rhamna.on3d));
