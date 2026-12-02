@@ -207,14 +207,16 @@ body:has(#secMenu:not([hidden])) #rhNext{display:none}
 #secMenu{position:fixed;z-index:60;display:flex;flex-direction:column;align-items:flex-start;max-width:340px}
 html[dir=rtl] #secMenu{align-items:flex-end}
 #secMenu[hidden]{display:none}
-#secMenu button{display:block;background:#0A0A0A;color:#fff;border:0;margin:0;padding:3px 6px 4px;text-align:start;cursor:pointer;width:max-content;max-width:100%;
- animation:smIn .18s both;animation-delay:var(--d,0ms)}
-#secMenu button b{display:flex;gap:6px;align-items:baseline;font:700 15px/1.2 Arial,sans-serif}
-#secMenu button b small{font:9px 'Readex Pro',Arial;color:#8C8D91}
-#secMenu button b em{font-style:normal;font-weight:400}
-#secMenu button span{display:block;max-width:300px;font:12px/1.35 'Readex Pro',Arial,sans-serif;color:#a0a09a;margin-top:1px}
+/* exactly the CITY menu (her screenshots 02.12): tight black strips, number, word, arrow; the line only on pointing */
+#secMenu button{display:block;background:#0A0A0A;color:#fff;border:0;border-radius:0;margin:0;padding:2px 4px;text-align:start;cursor:pointer;width:max-content;max-width:100%;
+ box-shadow:none;text-shadow:none;animation:smIn .18s both;animation-delay:var(--d,0ms)}
+#secMenu button b{display:flex;gap:6px;align-items:baseline;font:700 16px/1.2 Arial,sans-serif;letter-spacing:0}
+#secMenu button b small{font:9px 'Readex Pro',Arial;color:#aaa}
+#secMenu button b em{font-style:normal;font-weight:400;font-family:Arial,sans-serif}
+#secMenu button span{display:none}
+#secMenu button:is(:hover,:focus-visible) span{display:block;white-space:normal;width:260px;font:400 12px/1.35 'Readex Pro',Arial,sans-serif;color:#a0a09a;margin-top:1px}
 html[lang=ar] #secMenu button b,html[lang=he] #secMenu button b{font:500 13px/1.55 'Noto Kufi Arabic',Tahoma,sans-serif}
-html[lang=ar] #secMenu button span,html[lang=he] #secMenu button span{font:11px/1.6 'Noto Kufi Arabic',Tahoma,sans-serif}
+html[lang=ar] #secMenu button:is(:hover,:focus-visible) span,html[lang=he] #secMenu button:is(:hover,:focus-visible) span{font:400 11px/1.6 'Noto Kufi Arabic',Tahoma,sans-serif}
 #secMenu button:hover b,#secMenu button:focus-visible b{color:#FFC20E}
 /* the tour: everything dark, the thing it speaks of lit, the words large on the dark (no card) */
 #tourLit{position:fixed;z-index:9000;pointer-events:none;box-shadow:0 0 0 200vmax rgba(5,5,5,.82);outline:1px solid #FFC20E;outline-offset:3px;transition:all .35s}
