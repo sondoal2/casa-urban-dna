@@ -137,7 +137,7 @@ const nav=$('.navigator');
 nav.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')setMenu(true)});
 nav.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')setMenu.timer=setTimeout(()=>setMenu(false),180)});
 nav.addEventListener('focusin',e=>{if(e.target!==$('#currentChapter'))setMenu(true)});
-nav.addEventListener('focusout',e=>{if(!nav.contains(e.relatedTarget))setMenu(false)});
+nav.addEventListener('focusout',e=>{if(nav.contains(e.relatedTarget))return;const t=e.target;setTimeout(()=>{if(nav.contains(document.activeElement))return;/* 02.12.2026: a quick click on Morphology hides that very button (the submenu opens), focus falls to the page: that is not leaving the menu */if(document.activeElement===document.body&&(!t.isConnected||!t.getClientRects().length||nav.matches(':hover')))return;setMenu(false)},0)});
 document.addEventListener('pointerdown',e=>{if(!nav.contains(e.target))setMenu(false)});
 $('#chapterMenu').addEventListener('click',e=>{if(e.target.closest('button')&&!e.target.closest('[data-submenu],[data-menu-back]'))setMenu(false)});
 $$('[data-open-panel]').forEach(b=>b.onclick=()=>{if(!ready){toast('Datasets are still loading.');return}openWindow(b.dataset.openPanel);setMenu(false)});
