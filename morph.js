@@ -5,6 +5,8 @@
    and building coverage (GSI). Each pattern has an explicit rule; the evidence stays on the map. */
 window.Morph13=(()=>{
  const CELL=400,FRAME=[-9725.897,8018.927,5274.103,23018.927];
+ // All Casa (fastdata.js, Package E): junctions and streets are measured over the whole city; cells keep the frame's 400 m lattice.
+ const EXT=window.CasaExtent||FRAME;
  const DRIVE=new Set(['primary','secondary','tertiary','residential','unclassified','living_street','service','trunk','primary_link','secondary_link','tertiary_link','trunk_link','pedestrian']);
  let cells=null,junctions=null,cellOf=null,segsAll=null,paths=null;
  const key=p=>Math.round(p[0]*2)+','+Math.round(p[1]*2); // 0.5 m snapping of shared OSM nodes
@@ -14,12 +16,12 @@ window.Morph13=(()=>{
   const deg=new Map(),pos=new Map();
   const segs=[];
   for(const r of roads){if(!DRIVE.has(r.t))continue;for(const part of r.r){for(let i=0;i<part.length;i++){const k=key(part[i]);deg.set(k,(deg.get(k)||0)+(i===0||i===part.length-1?1:2));pos.set(k,part[i]);if(i)segs.push([part[i-1],part[i]])}}}
-  junctions=[];for(const [k,d] of deg){if(d===2)continue;const p=pos.get(k);if(p[0]<FRAME[0]||p[0]>FRAME[2]||p[1]<FRAME[1]||p[1]>FRAME[3])continue;junctions.push({c:p,t:d===1?1:d===3?3:4})}
+  junctions=[];for(const [k,d] of deg){if(d===2)continue;const p=pos.get(k);if(p[0]<EXT[0]||p[0]>EXT[2]||p[1]<EXT[1]||p[1]>EXT[3])continue;junctions.push({c:p,t:d===1?1:d===3?3:4})}
   const id=(x,y)=>Math.floor((x-FRAME[0])/CELL)+','+Math.floor((y-FRAME[1])/CELL),M=new Map();
   const get=k=>{let c=M.get(k);if(!c){const [i,j]=k.split(',').map(Number);c={i,j,box:[FRAME[0]+i*CELL,FRAME[1]+j*CELL,FRAME[0]+(i+1)*CELL,FRAME[1]+(j+1)*CELL],n1:0,n3:0,n4:0,len:0,bins:new Float64Array(18),built:0};M.set(k,c)}return c};
   for(const j of junctions){const c=get(id(...j.c));c['n'+j.t]++}
   // 2. Length-weighted bearings (0–180°, 10° bins).
-  for(const [a,b] of segs){const mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;if(mx<FRAME[0]||mx>FRAME[2]||my<FRAME[1]||my>FRAME[3])continue;const L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<1)continue;let ang=Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI;ang=((ang%180)+180)%180;const c=get(id(mx,my));c.bins[Math.min(17,Math.floor(ang/10))]+=L;c.len+=L}
+  for(const [a,b] of segs){const mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;if(mx<EXT[0]||mx>EXT[2]||my<EXT[1]||my>EXT[3])continue;const L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<1)continue;let ang=Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI;ang=((ang%180)+180)%180;const c=get(id(mx,my));c.bins[Math.min(17,Math.floor(ang/10))]+=L;c.len+=L}
   // 3. Built cover from GHS-BUILT (100 m, % of cell). OSM footprints are too incomplete for coverage (the medina reads 9%).
   const bc=new Map();for(const f of builtCells||[]){const x=(f.b[0]+f.b[2])/2,y=(f.b[1]+f.b[3])/2,k=id(x,y),a=bc.get(k)||[0,0];a[0]+=f.v;a[1]++;bc.set(k,a)}
   for(const [k,c] of M){const a=bc.get(k);c.built=a?a[0]/a[1]:0}

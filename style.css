@@ -485,3 +485,16 @@ html[lang=ar] #searchResults button,html[lang=he] #searchResults button{directio
 #view3d .v3dCap[hidden]{display:none}
 #view3d .v3dCap b{display:block;font:600 18px/1.35 'Readex Pro','Noto Kufi Arabic',Arial,sans-serif;color:#fff;margin-bottom:4px}
 #view3d .v3dLegend{bottom:96px}
+
+/* the interests slider (02.12): a thin line, a yellow handle, a word over each end; shown only with the schemes */
+#view3d .v3dMo{position:absolute;left:50%;bottom:78px;transform:translateX(-50%);z-index:22;width:min(520px,calc(100vw - 64px));padding-top:34px;pointer-events:none;font:400 12px/1.35 'Readex Pro','Noto Kufi Arabic',Arial,sans-serif;color:#F3F3ED}
+#view3d .v3dMo[hidden]{display:none}
+#view3d .v3dMo .moEnd{position:absolute;top:0;max-width:46%;display:flex;flex-direction:column;gap:2px}
+#view3d .v3dMo .moL{left:0;text-align:left;align-items:flex-start}#view3d .v3dMo .moR{right:0;text-align:right;align-items:flex-end}
+#view3d .v3dMo .moEnd b{font-weight:500;letter-spacing:.01em;text-shadow:0 0 6px #000}
+#view3d .v3dMo .moN{color:#C9CACD;font-size:11px;font-variant-numeric:tabular-nums}#view3d .v3dMo .moN:empty{display:none}
+#view3d .v3dMo input{-webkit-appearance:none;appearance:none;display:block;width:100%;height:22px;margin:0;background:transparent;pointer-events:auto;cursor:grab}
+#view3d .v3dMo input:active{cursor:grabbing}#view3d .v3dMo input:focus{outline:none}
+#view3d .v3dMo input::-webkit-slider-runnable-track{height:1px;background:rgba(242,242,238,.75)}#view3d .v3dMo input::-moz-range-track{height:1px;background:rgba(242,242,238,.75)}
+#view3d .v3dMo input::-webkit-slider-thumb{-webkit-appearance:none;width:6px;height:20px;margin-top:-10px;background:#FFC20E;border:0;border-radius:0}#view3d .v3dMo input::-moz-range-thumb{width:6px;height:20px;background:#FFC20E;border:0;border-radius:0}
+#view3d .v3dMo .moN small{font-size:10px;color:#8f8f8b}

@@ -2,7 +2,7 @@
 /* Exercise 1.3 — City identity card: five topics, layer stack, climate sequence, wind, SVG export */
 window.Ex13=(()=>{
  const L=(ar,en)=>Locale.L(ar,en);
- let data=null,wind=null,loading=null,topic=null,playTimer=null,windOn=false,windSeason='summer',particles=[],windRaf=0,overlay=null,octx=null,clipFrame=true;
+ let data=null,wind=null,loading=null,topic=null,playTimer=null,windOn=false,windSeason='summer',particles=[],windRaf=0,overlay=null,octx=null,clipFrame=!window.CasaExtent;
  const FRAME=[-9725.897,8018.927,5274.103,23018.927];
 
  /* ---------- colour ramps ---------- */
@@ -162,7 +162,7 @@ window.Ex13=(()=>{
    fetch('data/renewal.json?v=1').then(r=>r.ok?r.json():null).then(g=>{if(!g)return;for(const o of [...g.districts,...g.sites]){o.p=pathOf(o.r);o.b=bbox(o.r)}renew=g}).catch(()=>null),
    fetch('data/relocations.json?v=2').then(r=>r.ok?r.json():null).then(g=>{reloc=g}).catch(()=>null),
    fetch('data/kasmi_arrows.json?v=1').then(r=>r.ok?r.json():null).then(g=>{kArrows=g}).catch(()=>null),
-   fetch('data/wind_gwa.json?v=1').then(r=>r.ok?r.json():null).then(g=>{gwa=g;if(g){const v=g.v.filter(x=>x>0).sort((a,b)=>a-b);gwaMed=v[v.length>>1]/10||2.6}}).catch(()=>null),
+   fetch('data/wind_gwa.json?v=1').then(r=>r.ok?r.json():null).then(g=>{gwa=g;if(g){const v=[];for(let j=0;j<g.ny;j++)for(let i=0;i<g.nx;i++){const a=g.v[j*g.nx+i];if(a>0&&inF([g.x0+(i+.5)*g.cell,g.y0+(j+.5)*g.cell]))v.push(a)}v.sort((a,b)=>a-b);gwaMed=v[v.length>>1]/10||2.6}}).catch(()=>null),
    fetch('data/mapillary_points.json?v=1').then(r=>r.ok?r.json():null).then(g=>{mly=g}).catch(()=>null),
    // Plans shown under the timeline: the latest one not after the cursor year. 1938 and 1955 are the
    // Schéma directeur 1975 schematics reproduced by Kasmi (1994), georeferenced in prep/georef_kasmi*.json.
@@ -172,6 +172,8 @@ window.Ex13=(()=>{
  const pathOf=rings=>{const p=new Path2D();for(const r of rings)r.forEach((v,i)=>i?p.lineTo(v[0],-v[1]):p.moveTo(v[0],-v[1]));return p};
  const bbox=rings=>{let a=[1e9,1e9,-1e9,-1e9];for(const r of rings)for(const v of r){if(v[0]<a[0])a[0]=v[0];if(v[1]<a[1])a[1]=v[1];if(v[0]>a[2])a[2]=v[0];if(v[1]>a[3])a[3]=v[1]}return a};
  const inF=c=>c[0]>=FRAME[0]&&c[0]<=FRAME[2]&&c[1]>=FRAME[1]&&c[1]<=FRAME[3];
+ // All Casa (fastdata.js, Package E): the map draws the whole city (inE); the 15 x 15 km frame stays the print frame (inF, SVG export).
+ const EXT=window.CasaExtent||FRAME,inE=c=>c[0]>=EXT[0]&&c[0]<=EXT[2]&&c[1]>=EXT[1]&&c[1]<=EXT[3];
  function prepare(){
   for(const k in data.layers)for(const f of data.layers[k].features||[])if(f.r)f.b=bbox(f.r);
   data.busMax=Math.max(1,...(data.layers.bus_overlap?.features||[]).map(f=>f.n||1));
@@ -180,9 +182,9 @@ window.Ex13=(()=>{
   data.nightMax=Math.max(1,...(data.layers.night_lights?.cells||[]).map(c=>c[2]));
   data.hubIds=new Set((data.layers.transport_hubs?.features||[]).map(f=>f.c.join(',')));
   const P=data.layers.pois.features;
-  data.commerce=P.filter(p=>COMMERCE.has(p.fclass)||FOOD.has(p.fclass)).filter(p=>inF(p.c));
-  data.civic=P.filter(p=>CIVIC.has(p.fclass)).filter(p=>inF(p.c));
-  data.stops=[...P.filter(p=>p.fclass==='bus_stop'||p.fclass==='tram_stop'),...data.layers.transport.features.filter(p=>/bus|tram|railway_station|taxi/.test(p.fclass||''))].filter(p=>inF(p.c));
+  data.commerce=P.filter(p=>COMMERCE.has(p.fclass)||FOOD.has(p.fclass)).filter(p=>inE(p.c));
+  data.civic=P.filter(p=>CIVIC.has(p.fclass)).filter(p=>inE(p.c));
+  data.stops=[...P.filter(p=>p.fclass==='bus_stop'||p.fclass==='tram_stop'),...data.layers.transport.features.filter(p=>/bus|tram|railway_station|taxi/.test(p.fclass||''))].filter(p=>inE(p.c));
   // 500 m grid of commerce + services → proportional circles (count per km²)
   const g=new Map(),s=500;for(const p of [...data.commerce,...data.civic]){const k=Math.floor(p.c[0]/s)+','+Math.floor(p.c[1]/s);g.set(k,(g.get(k)||0)+1)}
   data.centreCells=[...g].map(([k,n])=>{const [i,j]=k.split(',').map(Number);return{c:[(i+.5)*s,(j+.5)*s],n,d:n*4}}).sort((a,b)=>b.n-a.n);
@@ -199,7 +201,7 @@ window.Ex13=(()=>{
   ctx.save();const d=Math.min(devicePixelRatio||1,1.5);ctx.setTransform(d,0,0,d,0,0);
   if(state.boundary.on){ctx.strokeStyle='#e0a050';ctx.lineWidth=1.4;for(const f of data.layers.boundary.features)for(const r of f.r){ctx.beginPath();r.forEach((p,i)=>{const q=isoProject(p[0],p[1],0,s);i?ctx.lineTo(...q):ctx.moveTo(...q)});ctx.stroke()}}
   if(k){const def=LAYERS[k],fn=R[def.ramp],val=f=>def.type==='grid'?classOf(f.v,def.breaks):Math.max(0,Math.min(1,(f.v-def.min)/(def.max-def.min)));
-   const list=data.layers[k].features.filter(f=>f.b&&inF([(f.b[0]+f.b[2])/2,(f.b[1]+f.b[3])/2])).map(f=>({f,t:val(f),w:((f.b[0]+f.b[2])/2-view.x)+((f.b[1]+f.b[3])/2-view.y)})).sort((a,b)=>b.w-a.w);
+   const list=data.layers[k].features.filter(f=>f.b&&inE([(f.b[0]+f.b[2])/2,(f.b[1]+f.b[3])/2])).map(f=>({f,t:val(f),w:((f.b[0]+f.b[2])/2-view.x)+((f.b[1]+f.b[3])/2-view.y)})).sort((a,b)=>b.w-a.w);
    ctx.globalAlpha=state[k].op;ctx.lineJoin='round';
    for(const {f,t} of list){const b=f.b,h=k==='height'?f.v*15:t*ISO_H*(k==='pop'?1:.6),c=fn(t),P=[[b[0],b[1]],[b[2],b[1]],[b[2],b[3]],[b[0],b[3]]],lo=P.map(p=>isoProject(p[0],p[1],0,s)),hi=P.map(p=>isoProject(p[0],p[1],h,s));
     if(h>1){for(const [i,j,f2] of [[0,1,.62],[1,2,.8]]){ctx.fillStyle=shade(c,f2);ctx.beginPath();ctx.moveTo(...lo[i]);ctx.lineTo(...lo[j]);ctx.lineTo(...hi[j]);ctx.lineTo(...hi[i]);ctx.closePath();ctx.fill()}}
@@ -425,8 +427,8 @@ window.Ex13=(()=>{
  const gwaAt=(x,y)=>{if(!gwa)return gwaMed;const i=Math.floor((x-gwa.x0)/gwa.cell),j=Math.floor((y-gwa.y0)/gwa.cell);const v=(i>=0&&j>=0&&i<gwa.nx&&j<gwa.ny)?gwa.v[j*gwa.nx+i]/10:0;return v||gwaMed};
  const windAng=(x,y,M,t)=>M.ang+.12*Math.sin(x/2600+t)*Math.cos(y/3100-t*.7);
  function windLines(){if(!wind)return null;if(wLines&&wLinesKey===windSeason)return wLines;const M=mean();wLines=[];wLinesKey=windSeason;
-  for(let x=FRAME[0]+450;x<FRAME[2];x+=900)for(let y=FRAME[1]+450;y<FRAME[3];y+=900){const p=[[x,y]];let px=x,py=y,f=0;
-   for(let n=0;n<28;n++){const a=windAng(px,py,M,0);px+=Math.sin(a)*90;py+=Math.cos(a)*90;if(!inF([px,py]))break;p.push([px,py]);f+=gwaAt(px,py)}
+  for(let x=FRAME[0]+450-Math.floor((FRAME[0]-EXT[0])/900)*900;x<EXT[2];x+=900)for(let y=FRAME[1]+450-Math.floor((FRAME[1]-EXT[1])/900)*900;y<EXT[3];y+=900){const p=[[x,y]];let px=x,py=y,f=0;
+   for(let n=0;n<28;n++){const a=windAng(px,py,M,0);px+=Math.sin(a)*90;py+=Math.cos(a)*90;if(!inE([px,py]))break;p.push([px,py]);f+=gwaAt(px,py)}
    if(p.length>4)wLines.push({p,f:Math.max(0,Math.min(1,(f/p.length-1)/(4.3-1)))})}
   return wLines}
  let tick=0,windCleared=false;   // speed: the idle wind / bus loops used to clear a full-screen canvas every frame forever; now they clear once
@@ -434,7 +436,7 @@ window.Ex13=(()=>{
   // A quiet vector field: one small arrow every 56 px, pointing where the wind goes, longer where it is faster
   // (Global Wind Atlas); a soft band of light travels through the field downwind, so it reads as moving air.
   octx.clearRect(0,0,overlay.width,overlay.height);if(!wind)return;tick+=1;const M=mean(),G=56,K=window.TiltK||1;octx.lineCap='round';
-  for(let sx=G/2;sx<overlay.width;sx+=G)for(let sy=G/2;sy<overlay.height;sy+=G){const [wx,wy]=world(sx,sy);if(!inF([wx,wy]))continue;
+  for(let sx=G/2;sx<overlay.width;sx+=G)for(let sy=G/2;sy<overlay.height;sy+=G){const [wx,wy]=world(sx,sy);if(!inE([wx,wy]))continue;
    const a=windAng(wx,wy,M,0),f=Math.max(0,Math.min(1,(gwaAt(wx,wy)-1)/3.3)),ux=Math.sin(a),uy=-Math.cos(a)*K,len=9+17*f;
    const ph=(((wx*Math.sin(a)+wy*Math.cos(a))/2200-tick/240)%1+1)%1,glow=Math.pow(Math.max(0,Math.cos(ph*Math.PI*2)),6);
    const x0=sx-ux*len/2,y0=sy-uy*len/2,x1=sx+ux*len/2,y1=sy+uy*len/2;
@@ -733,8 +735,8 @@ window.Ex13=(()=>{
    if(k==='landuse')feats.filter(inB).forEach(f=>g+=`<path fill="${LU[f.fclass]||LU._}" d="${pd(f.r)}Z"/>`);
    if(k==='boundary')g=`<path fill="none" stroke="${site?'#e8a24a':'#c07a20'}" stroke-width="${site?.45:.6}" d="${feats.map(f=>pd(f.r)+'Z').join('')}"/>`;
    if(k==='centres')data.centreCells.filter(c=>c.n>=3&&inF(c.c)).forEach(c=>g+=`<circle cx="${X(c.c[0])}" cy="${Y(c.c[1])}" r="${(Math.sqrt(c.d/data.maxD)*480*S).toFixed(2)}" fill="#ffb347" fill-opacity=".3" stroke="#d27d12" stroke-width=".2"/>`);
-   if(k==='civic')data.civic.forEach(p=>g+=`<rect x="${(X(p.c[0])-.6).toFixed(2)}" y="${(Y(p.c[1])-.6).toFixed(2)}" width="1.2" height="1.2" fill="#fff" stroke="#111" stroke-width=".15"/>`);
-   if(k==='stops')data.stops.forEach(p=>g+=`<circle cx="${X(p.c[0])}" cy="${Y(p.c[1])}" r=".45" fill="#ff3b30"/>`);
+   if(k==='civic')data.civic.filter(p=>inF(p.c)).forEach(p=>g+=`<rect x="${(X(p.c[0])-.6).toFixed(2)}" y="${(Y(p.c[1])-.6).toFixed(2)}" width="1.2" height="1.2" fill="#fff" stroke="#111" stroke-width=".15"/>`);
+   if(k==='stops')data.stops.filter(p=>inF(p.c)).forEach(p=>g+=`<circle cx="${X(p.c[0])}" cy="${Y(p.c[1])}" r=".45" fill="#ff3b30"/>`);
    if(k==='patterns'&&window.Morph13?.cells){const S2=Morph13.segmentsByType;for(const [id,,name,c] of Morph13.RULES){const d=S2[id].filter(([a,b])=>inF(a)||inF(b)).map(([a,b])=>`M${X(a[0])} ${Y(a[1])}L${X(b[0])} ${Y(b[1])}`).join('');if(d)g+=`<path id="pattern-${id}" fill="none" stroke="${c}" stroke-width="${id==='mixed'?.12:.3}" stroke-linecap="round"${id==='mixed'?' stroke-opacity=".5"':''} d="${d}"/>`}}
    if(k==='zones')for(const [key,c,,e] of ZONES){const f=data.layers[key]?.features[0];if(f)g+=`<path fill="${c}" fill-opacity=".18" stroke="${c}" stroke-width=".35" fill-rule="evenodd" d="${pd(f.r)}Z"/><text x="${X((f.b[0]+f.b[2])/2)}" y="${(+Y(f.b[3])-1).toFixed(2)}" font-size="2.4" text-anchor="middle" fill="${site?'#eeeeea':'#333'}">${e}</text>`}
    if(k==='inst')(data.layers.institutions?.features||[]).filter(p=>inF(p.c)).forEach(p=>{const x=+X(p.c[0]),y=+Y(p.c[1]);g+=`<path d="M${x},${(y-.7).toFixed(2)}L${(x+.7).toFixed(2)},${y}L${x},${(y+.7).toFixed(2)}L${(x-.7).toFixed(2)},${y}Z" fill="#2a9fd0" stroke="#0b2530" stroke-width=".08"/>`});
