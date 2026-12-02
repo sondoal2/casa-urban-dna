@@ -503,3 +503,23 @@ body #d17sec button.smOn small{display:inline}
 #scaleLadder{display:none!important}
 #mapStrip .docs,#mapStrip .how,#mapStrip .num small,#coord{display:none!important}
 `;document.head.appendChild(c)})();
+/* 02.12 her call: the levels one under the other. Only the level you are in shows; pointing drops the others down (like the first Explore), leaving folds them.
+   The words of the header get air between them. The long texts (why / notice) leave the drawing for the side, over a soft dark edge, no box. */
+(()=>{const c=document.createElement('style');c.textContent=`
+body .headerActions{gap:12px!important}
+body #d17sec{flex-direction:column;align-items:stretch;align-self:flex-start;height:27px;overflow:visible;margin-inline-end:4px}
+body #d17sec button{display:none;order:1;text-align:start}
+body #d17sec button.smOn{display:block;order:0}
+body #d17sec button+button::before{display:none}
+body #d17sec:not(.smShut):is(:hover,:focus-within) button{display:block}
+body #d17sec:not(.smShut):is(:hover,:focus-within) button:not(.smOn){animation:smIn .18s both}
+body #d17sec button:nth-child(2):not(.smOn){animation-delay:85ms!important}body #d17sec button:nth-child(3):not(.smOn){animation-delay:170ms!important}
+body:has(#d17sec:not(.smShut):hover) :is(#secMenu,#rhNext){visibility:hidden}
+@media (hover:none){body #d17sec button{display:block}body #d17sec{height:auto}}
+#noticeCard{position:fixed!important;left:auto!important;right:28px!important;top:118px!important;bottom:auto!important;transform:none!important;width:min(380px,32vw)!important;max-height:calc(100vh - 210px)!important;overflow:auto!important;z-index:30}
+html[dir=rtl] #noticeCard{right:auto!important;left:28px!important}
+body:has(#noticeCard:not([hidden]))::after{content:'';display:block!important;opacity:1!important;mix-blend-mode:normal!important;background-size:auto!important;position:fixed;top:0;bottom:0;right:0;left:auto;width:min(470px,40vw);background:linear-gradient(to left,rgba(12,12,12,.94) 62%,rgba(12,12,12,0));z-index:29;pointer-events:none}
+html[dir=rtl] body:has(#noticeCard:not([hidden]))::after{right:auto;left:0;background:linear-gradient(to right,rgba(12,12,12,.94) 62%,rgba(12,12,12,0))}
+`;document.head.appendChild(c);
+const go=()=>{const s=document.getElementById('d17sec');if(!s){setTimeout(go,600);return}
+ document.addEventListener('click',e=>{if(e.isTrusted&&e.target.closest&&e.target.closest('#d17sec'))s.classList.add('smShut')},true);s.addEventListener('pointerleave',()=>s.classList.remove('smShut'))};go()})();
