@@ -498,3 +498,42 @@ html[lang=ar] #searchResults button,html[lang=he] #searchResults button{directio
 #view3d .v3dMo input::-webkit-slider-runnable-track{height:1px;background:rgba(242,242,238,.75)}#view3d .v3dMo input::-moz-range-track{height:1px;background:rgba(242,242,238,.75)}
 #view3d .v3dMo input::-webkit-slider-thumb{-webkit-appearance:none;width:6px;height:20px;margin-top:-10px;background:#FFC20E;border:0;border-radius:0}#view3d .v3dMo input::-moz-range-thumb{width:6px;height:20px;background:#FFC20E;border:0;border-radius:0}
 #view3d .v3dMo .moN small{font-size:10px;color:#8f8f8b}
+
+/* ===== Package D 02.12 — her layer notes (ex13.js + timeline.js) ===== */
+/* four fabrics: four cards side by side, Morphology only */
+#sq13.sq4{top:84px!important;right:22px!important;left:auto!important;display:block!important;background:#161616e6!important;border:1px solid #2E2E2E!important;padding:8px!important;max-width:calc(100vw - 300px)}
+#sq13.sq4[hidden]{display:none!important}
+#sq13.sq4 .sqHead{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+#sq13.sq4 .sqLbl{padding:0;color:#A6A7AB;font-size:10px;letter-spacing:.04em}
+#sq13.sq4 .sqX{background:none;border:1px solid #2E2E2E;color:#A6A7AB;font-size:10px;padding:2px 8px}
+#sq13.sq4.closed .sqRow{display:none}
+#sq13.sq4 .sqRow{display:grid;grid-template-columns:repeat(4,minmax(0,210px));gap:6px}
+#sq13.sq4 .sqK{display:flex;flex-direction:column;gap:6px;text-align:start;background:#0e0e0e;border:1px solid #2E2E2E;padding:6px;cursor:pointer;color:#cfcdc6;font:400 10.5px/1.45 "Readex Pro","Noto Kufi Arabic",sans-serif;transition:border-color .2s}
+#sq13.sq4 .sqK:hover{border-color:#A6A7AB}
+#sq13.sq4 .sqK.on{border-color:#FFC20E}
+#sq13.sq4 .sqK img,#sq13.sq4 .sqK .sqImg{width:100%;aspect-ratio:1;max-height:110px;object-fit:cover;display:block;background:#0e0e0e}
+#sq13.sq4 .sqK b{display:block;color:#F3F3ED;font-weight:600;font-size:11px;margin-bottom:3px}
+#sq13.sq4 .sqK.on b{color:#FFC20E}
+@media (max-width:900px){#sq13.sq4 .sqRow{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* timeline: new growth yellow, older grey; landmark photos in black and white on the side */
+#tlYear .gNew{background:#FFC20E80!important;border:1px solid #FFC20E!important}#tlYear .gOld{background:#96948e47;border:1px solid #96948e!important}
+#tlYear .era{max-width:min(620px,70vw);white-space:normal;text-align:center}
+#tlMarks{position:fixed;left:22px;top:118px;z-index:9;width:188px;display:flex;flex-direction:column;gap:10px;pointer-events:none}
+#tlMarks figure{margin:0;background:#0b0b0bd9;border:1px solid #2E2E2E;padding:5px;pointer-events:auto;transition:opacity .4s}
+#tlMarks figure.new{border-color:#FFC20E;animation:tlIn .6s ease-out}
+#tlMarks figure.old{opacity:.45;width:130px}
+#tlMarks img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;filter:grayscale(1) contrast(1.05)}
+#tlMarks figcaption{font:400 10.5px/1.4 "Readex Pro","Noto Kufi Arabic",sans-serif;color:#C9CACD;padding-top:4px;display:flex;flex-direction:column}
+#tlMarks figcaption b{color:#F3F3ED;font-weight:600}
+#tlMarks figure.new figcaption span{color:#FFC20E}
+#tlMarks figcaption a{color:#8a8983;font-size:9.5px;text-decoration:none}#tlMarks figcaption a:hover{color:#F3F3ED}
+@keyframes tlIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (max-width:760px){#tlMarks{display:none}}
+/* street photos: a card slides in from the side, nearest photos to the click */
+#mly13{position:fixed;left:22px;top:118px;z-index:30;width:min(400px,calc(100vw - 44px));background:#161616f2;border:1px solid #2E2E2E;border-top:2px solid #FFC20E;padding:8px;color:#C9CACD;font:400 11px/1.5 "Readex Pro","Noto Kufi Arabic",sans-serif;transform:translateX(calc(-100% - 40px));opacity:0;transition:transform .45s cubic-bezier(.2,.8,.2,1),opacity .3s;pointer-events:none}
+#mly13.in{transform:none;opacity:1;pointer-events:auto}
+#mly13 .mlyHead{display:flex;align-items:center;gap:10px;margin-bottom:6px}#mly13 .mlyHead b{color:#F3F3ED;font-weight:600;flex:1}
+#mly13 button{background:none;border:1px solid #2E2E2E;color:#F3F3ED;cursor:pointer;padding:1px 9px;font-size:13px}#mly13 button:hover{border-color:#FFC20E}
+#mly13 iframe{width:100%;height:250px;border:0;display:block;background:#0e0e0e}
+#mly13 .mlyFoot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px}
+#mly13 .tiny a{color:#A6A7AB}#mly13 .mlyNone{margin:6px 0;color:#F3F3ED}

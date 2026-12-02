@@ -43,11 +43,24 @@ window.Timeline13=(()=>{
  /* ---------- map ---------- */
  // One reading for anyone: the city as it is in the chosen year is a light area with a white edge; what it gained since the
  // previous record is red; every older edge stays as a thin grey line, fainter the older it is.
+ // 02.12 her note: each period's new growth lights up yellow; when a newer record comes it turns grey. Older edges stay thin grey.
+ let glowY=null,glowT=0;const YEL='255,194,14';
  function paintExtents(ctx,s){const E=extents().filter(e=>e.y<=year);if(!E.length)return;const cur=E.at(-1),prev=E.at(-2),P=e=>e.f.p||(e.f.p=pathFromRings(e.f.r));
-  E.slice(0,-1).forEach((e,i)=>{ctx.strokeStyle=`rgba(170,168,160,${(.15+.45*(i+1)/E.length).toFixed(2)})`;ctx.lineWidth=.9/s;ctx.setLineDash(e.traced?[]:[5/s,4/s]);ctx.stroke(P(e))});ctx.setLineDash([]);
-  ctx.fillStyle='rgba(244,242,236,.08)';ctx.fill(P(cur),'evenodd');
-  if(prev){ctx.save();ctx.clip(P(cur),'evenodd');const pp=new Path2D();pp.rect(-1e6,-1e6,2e6,2e6);pp.addPath(P(prev));ctx.fillStyle='rgba(234,233,231,.34)';ctx.fill(pp,'evenodd');ctx.restore()}
-  ctx.strokeStyle='#f4f2ec';ctx.lineWidth=1.6/s;ctx.stroke(P(cur))}
+  if(cur.y!==glowY){glowY=cur.y;glowT=performance.now()}const g=Math.min(1,(performance.now()-glowT)/700);if(g<1)requestAnimationFrame(()=>onChange());
+  if(prev){ctx.fillStyle='rgba(150,148,142,.28)';ctx.fill(P(prev),'evenodd')}
+  E.slice(0,-1).forEach(e=>{ctx.strokeStyle='rgba(150,148,142,.5)';ctx.lineWidth=.8/s;ctx.setLineDash(e.traced?[]:[5/s,4/s]);ctx.stroke(P(e))});ctx.setLineDash([]);
+  ctx.save();ctx.clip(P(cur),'evenodd');const pp=new Path2D();pp.rect(-1e6,-1e6,2e6,2e6);if(prev)pp.addPath(P(prev));ctx.fillStyle=`rgba(${YEL},${(.5*g).toFixed(3)})`;ctx.fill(pp,'evenodd');ctx.restore();
+  ctx.strokeStyle=`rgba(${YEL},${(.35+.65*g).toFixed(3)})`;ctx.lineWidth=1.6/s;ctx.stroke(P(cur));paintMarks(ctx,s)}
+ // Landmarks: dated buildings with a Wikimedia Commons photo (Wikidata, history_buildings.json). The newest one up to the year is a yellow point,
+ // the older ones grey; its photo stands in black and white on the side. No photo in the data = not shown.
+ const marks=()=>(data?.history?.items||[]).filter(b=>b.year!=null&&b.year>=1900&&b.img).sort((a,b)=>a.year-b.year);
+ function paintMarks(ctx,s){const M=marks().filter(b=>b.year<=year);if(!M.length)return;const top=M.at(-1),r=Math.max(14,4/s);
+  for(const b of M){if(b===top)continue;ctx.beginPath();ctx.arc(b.c[0],-b.c[1],r*.8,0,7);ctx.fillStyle='#8a8984';ctx.fill()}
+  ctx.beginPath();ctx.arc(top.c[0],-top.c[1],r*1.5,0,7);ctx.fillStyle='#FFC20E';ctx.fill();ctx.beginPath();ctx.arc(top.c[0],-top.c[1],r*4,0,7);ctx.strokeStyle="#FFC20E";ctx.lineWidth=2/s;ctx.stroke()}
+ let markKey='';
+ function sideMarks(){let el=document.getElementById('tlMarks');if(!panel){el?.remove();markKey='';return}if(!el){el=document.createElement('aside');el.id='tlMarks';document.body.appendChild(el)}
+  const M=marks().filter(b=>b.year<=year).slice(-2).reverse(),k=M.map(b=>b.wd).join()+Locale.language;if(k===markKey)return;markKey=k;
+  el.innerHTML=M.map((b,i)=>`<figure class="${i?'old':'new'}"><img src="${b.img}" alt="" loading="eager"><figcaption><b>${esc(Locale.language==='ar'&&b.ar?b.ar:b.name)}</b><span dir="ltr">${b.year}</span><a href="${b.file}" target="_blank" rel="noopener">${L('الصورة: ويكيميديا كومنز','Photo: Wikimedia Commons')}</a></figcaption></figure>`).join('')}
  function pathFromRings(rings){const p=new Path2D();for(const r of rings)r.forEach((v,i)=>i?p.lineTo(v[0],-v[1]):p.moveTo(v[0],-v[1]));return p}
  const FAM={artdeco:'#ffd166',neomoorish:'#ff8a5b',modern:'#7ad7ff'};
  function paintBuildings(ctx,s){const items=data?.history?.items||[],r=Math.max(18,4.5/s);
@@ -75,17 +88,17 @@ window.Timeline13=(()=>{
  function card(){const e=eraOf(year),items=(data?.history?.items||[]).filter(b=>b.year!=null&&b.year>=e[0]&&b.year<=e[1]&&(!family||b.family===family));
   return `<div class="tlCard"><b style="color:${e[2]}" dir="ltr">${e[0]}–${e[1]}</b><p>${L(...e[3])}</p><small>${L('من بحث الميرو','From the studio\'s Miro research')}${e[0]===1956?L(' · حقبة أضفناها لتكتمل السلسلة',' · era added to complete the series'):''}</small></div>
   <div class="tlStrip">${items.length?items.map(b=>`<a class="tlItem" ${b.file?`href="${b.file}" target="_blank" rel="noopener"`:''} data-goto="${b.c.join(',')}">${b.img?`<img src="${b.img}" alt="" loading="lazy">`:'<span class="noimg"></span>'}<span>${esc(Locale.language==='ar'&&b.ar?b.ar:b.name)}<small>${b.year}${b.arch?' · '+esc(b.arch.join(', ')):''}${b.style?' · '+esc(b.style.join(', ')):''}</small></span></a>`).join(''):`<p class="tiny">${L('لا مبانٍ مؤرَّخة في Wikidata لهذه الحقبة.','No dated buildings in Wikidata for this era.')}</p>`}</div>`}
- function render(){if(!panel)return;const w=Math.max(520,panel.clientWidth-26);panel.querySelector('.tlChart').innerHTML=svg(w);panel.querySelector('.tlBody').innerHTML=card();bigYear();document.body.style.setProperty('--tlh',panel.offsetHeight+'px')}
+ function render(){if(!panel)return;const w=Math.max(520,panel.clientWidth-26);panel.querySelector('.tlChart').innerHTML=svg(w);panel.querySelector('.tlBody').innerHTML=card();bigYear();sideMarks();document.body.style.setProperty('--tlh',panel.offsetHeight+'px')}
  // The year, large and quiet over the map (as in the reference): the number, and one line for its era.
  function bigYear(){let el=document.getElementById('tlYear');if(!el){el=document.createElement('div');el.id='tlYear';document.body.appendChild(el)}const e=eraOf(year),E=extents().filter(x=>x.y<=year),cur=E.at(-1),first=E[0];const grow=cur?(cur!==first?L(`المدينة المبنية ≈${fmt(cur.km2,0)} كم² · ${(cur.km2/first.km2).toFixed(0)}× ما كانت في ${first.y}`,`built city ≈${fmt(cur.km2,0)} km² · ${(cur.km2/first.km2).toFixed(0)}× what it was in ${first.y}`):L(`المدينة المبنية ≈${fmt(cur.km2,1)} كم²`,`built city ≈${fmt(cur.km2,1)} km²`)):'';
-  el.innerHTML=`<span class="y">${year}</span><span class="era">${e[0]}–${e[1]} · ${L(...e[3]).split(/[.،,]/)[0]}</span>${grow?`<span class="grow"><i class="gNew"></i>${L('أبيض: ما أُضيف منذ السجل السابق','white: added since the previous record')} · <i class="gOld"></i>${L('رمادي: الحدود الأقدم','grey: older edges')}</span><span class="km">${grow}</span>`:''}`}
+  el.innerHTML=`<span class="y">${year}</span><span class="era">${e[0]}–${e[1]} · ${L(...e[3])}</span>${grow?`<span class="grow"><i class="gNew"></i>${L('أصفر: ما أُضيف منذ السجل السابق','yellow: added since the previous record')} · <i class="gOld"></i>${L('رمادي: المدينة قبله','grey: the city before it')}</span><span class="km">${grow}</span>`:''}`}
  function setYear(y){year=Math.max(Y0,Math.min(Y1,Math.round(y)));render();onChange()}
  // The city's growth plays on its own from 1900 to today, looping, until the visitor stops it or drags the axis.
  let playTimer=null;
  function stopPlay(){clearInterval(playTimer);playTimer=null;const b=panel?.querySelector('[data-tlplay]');if(b)b.textContent='▶ '+L('تشغيل','Play')}
  function startPlay(){stopPlay();if(year>=Y1)year=1900;playTimer=setInterval(()=>setYear(year>=Y1?1900:year+2),220);const b=panel?.querySelector('[data-tlplay]');if(b)b.textContent='■ '+L('إيقاف','Stop')}
  function open(){if(panel)return;panel=document.createElement('section');panel.id='timeline13';panel.innerHTML=`<div class="tlHead"><button class="act" data-tlplay>■ ${L('إيقاف','Stop')}</button><b>${L('مخطط الزمن · 1880–2026','Chart of time · 1880–2026')}</b><span class="tiny">${L('اسحب على الخط لتغيير السنة · اضغط مسار العمارة لتصفية المباني','Drag along the axis to change the year · click an architecture stream to filter buildings')}</span></div><div class="tlChart"></div><button class="tlMore" data-tlmore>${L('المباني المؤرّخة في هذه الحقبة ▴','Dated buildings of this era ▴')}</button><div class="tlBody"></div>`;
-  document.body.appendChild(panel);document.body.classList.add('tlOpen');panel.querySelector('[data-tlmore]').onclick=()=>panel.classList.toggle('more');panel.querySelector('[data-tlplay]').onclick=()=>playTimer?stopPlay():startPlay();year=1900;startPlay();
+  document.body.appendChild(panel);document.body.classList.add('tlOpen');for(const b of marks())new Image().src=b.img;panel.querySelector('[data-tlmore]').onclick=()=>panel.classList.toggle('more');panel.querySelector('[data-tlplay]').onclick=()=>playTimer?stopPlay():startPlay();year=1900;startPlay();
   const chart=panel.querySelector('.tlChart'),toYear=e=>{const svgEl=chart.querySelector('svg'),b=svgEl.getBoundingClientRect(),w=+svgEl.dataset.w,px=(e.clientX-b.left)/b.width*w;return Y0+(px-118)/(w-130)*(Y1-Y0)};
   chart.addEventListener('pointerdown',e=>{stopPlay();const fam=e.target.closest('.fam');if(fam){family=family===fam.dataset.fam?null:fam.dataset.fam;setYear(+fam.dataset.y+5);return}drag=true;e.preventDefault();chart.setPointerCapture(e.pointerId);setYear(toYear(e))});
   chart.addEventListener('pointermove',e=>{if(drag)setYear(toYear(e))});chart.addEventListener('pointerup',()=>drag=false);
@@ -93,6 +106,6 @@ window.Timeline13=(()=>{
   addEventListener('resize',render);render()}
  let hoverAt=null;
  function paintHover(ctx,s){if(!hoverAt)return;ctx.beginPath();ctx.arc(hoverAt[0],-hoverAt[1],Math.max(60,14/s),0,7);ctx.strokeStyle='#fff';ctx.lineWidth=3/s;ctx.stroke()}
- function close(){stopPlay();panel?.remove();panel=null;family=null;hoverAt=null;document.getElementById('tlYear')?.remove();document.body.classList.remove('tlOpen')}
+ function close(){stopPlay();panel?.remove();panel=null;family=null;hoverAt=null;document.getElementById('tlYear')?.remove();document.getElementById('tlMarks')?.remove();markKey='';document.body.classList.remove('tlOpen')}
  return{attach,open,close,render,setYear,paintPlan,paintExtents,paintBuildings,paintHover,extents,get year(){return year},get family(){return family},FAM,ERAS};
 })();
