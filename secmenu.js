@@ -74,10 +74,13 @@ body #d17sec button.open{color:#FFC20E}
 body:not(.d17sections) #toCover{display:none}
 .smX{position:absolute;top:6px;inset-inline-end:8px;z-index:5;width:28px;height:28px;padding:0;border:0;background:#0A0A0A;color:#F3F3ED;font:20px/1 Arial,sans-serif;cursor:pointer}
 .smX:hover{color:#FFC20E}
-#mapStrip .panel{position:relative}
+
 #mapStrip .panel>.smX{position:sticky;float:inline-end;top:0;margin:-4px -4px 0 6px}
 .smXfilm{position:fixed;top:24px;inset-inline-end:28px;background:transparent;font-size:26px;opacity:.7}
 .smXfilm:hover{opacity:1}
+/* no vertical scroll bars anywhere (her note 02.12): the panels still scroll with the wheel or a finger */
+*{scrollbar-width:none}
+*::-webkit-scrollbar{width:0;height:0;display:none}
 /* the CITY menu keeps the city only */
 #chapterMenu .menuHome>[data-film],#chapterMenu .menuHome>[data-book],#chapterMenu .menuHome>[data-demolition]{display:none!important}
 /* the section menus */
@@ -117,7 +120,7 @@ html[lang=ar] #tourBox,html[lang=he] #tourBox{font:12px/1.7 'Noto Kufi Arabic',T
     menu.innerHTML = items.map((it, i) => `<button data-i="${i}" style="--d:${i * 85}ms"><b><small>0${i + 1}</small>${it[0]}<em>↗</em></b><span>${it[1]}</span></button>`).join('');
     menu.querySelectorAll('button').forEach(b => b.onclick = e => { e.stopPropagation(); const f = items[+b.dataset.i][2]; closeMenu(); t(f) });
     const r = btn.getBoundingClientRect(), rtl = document.documentElement.dir === 'rtl';
-    menu.style.top = (r.bottom + 2) + 'px';
+    const hb = $('#navBack'); menu.style.top = (Math.max(r.bottom, hb && hb.getClientRects().length ? hb.getBoundingClientRect().bottom : 0) + 4) + 'px';
     if (rtl) { menu.style.right = (innerWidth - r.right) + 'px'; menu.style.left = 'auto' } else { menu.style.left = r.left + 'px'; menu.style.right = 'auto' }
     menu.hidden = false; openK = k; btn.classList.add('open');
     // keep it on screen: shift back from the edge it would cross
@@ -198,6 +201,17 @@ html[lang=ar] #tourBox,html[lang=he] #tourBox{font:12px/1.7 'Noto Kufi Arabic',T
     const g = $('#gate'); add(g, () => Film.close(), 'smXfilm');
   }
   setInterval(closers, 800);
+
+  /* nothing over anything (her note 02.12): How we mapped stays under the District 17 corner (it grew up over it) */
+  function clear() {
+    const s = $('#mapStrip'), p = $('#mapStrip .panel'), c = $('#d17 svg');
+    if (!s || !p || !s.classList.contains('open')) return;
+    p.style.maxHeight = '';
+    const cr = c && c.getClientRects().length ? c.getBoundingClientRect() : null, pr = p.getBoundingClientRect();
+    if (cr && cr.bottom > pr.top && cr.left < pr.right && cr.right > pr.left) p.style.maxHeight = Math.max(160, pr.bottom - cr.bottom - 18) + 'px';
+  }
+  document.addEventListener('click', e => { if (e.target.closest('#mapStrip .how,#secMenu')) { setTimeout(clear, 80); setTimeout(clear, 700) } });
+  addEventListener('resize', clear);
   addEventListener('keydown', e => { if (e.key === 'Escape') tourEnd() });
   return { open: openMenu, close: closeMenu, tour: () => tourShow(0) };
 })();

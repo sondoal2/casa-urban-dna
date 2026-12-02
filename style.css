@@ -573,3 +573,16 @@ html[dir=ltr] #tlMarks{right:22px;left:auto;top:84px}
 #rhAna .rhWind svg{display:block;margin-bottom:4px}
 #rhAna .rhWind svg text{fill:#8c8c89;font-size:10px}
 #rhAna .rhLay{max-width:260px}
+/* 02.12.2026 her note: nothing over anything. The chapter panel sits above the scales strip and the export arrow; the timeline starts
+   after the scales; in the timeline the two round buttons stack instead of sharing one place. */
+body.d17sections #moment13{bottom:96px}
+body.tlOpen #timeline13{left:340px!important}
+html[dir=rtl] body.d17sections #base13{bottom:132px}
+html[dir=rtl] body.d17sections #exp13{bottom:86px}
+html[dir=rtl] body.tlOpen #base13{bottom:292px}
+body.tlOpen #base13{bottom:292px}
+body.tlOpen #exp13{bottom:246px}
+html[dir=rtl] body.tlOpen #exp13{bottom:246px}
+/* the District 17 corner steps away in the chapters, so the timeline photos go up in Arabic too, clear of the two round buttons */
+html[dir=rtl] #tlMarks{top:84px}
+#tlMarks{max-height:calc(100vh - 84px - 340px);overflow:hidden}
