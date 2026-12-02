@@ -8,7 +8,7 @@
    off). window.CasaExtent = the all-Casa box in local metres (prep/casa_extent.py), or null when the switch is off. */
 (()=>{
  const PACKED=/*PACKED*/{"blocks":"c60c70eb","board_timeline":"f450a889","districts":"b2f9f2b4","ex13":"f0a94fa5","hist_extents":"d40dc6aa","layers13b":"580c862b","missing-ms":"a4bac3ca","parking":"78ddd71f","rail":"c92961b0","world_emig":"90f7c974","casa/blocks":"217e858d","casa/districts":"271721f0","casa/ex13":"4c95c4a2","casa/missing-ms":"6c3a1658","casa/rail":"04a6c9c4"}/*END*/;
- const ALL_CASA_LIVE=false,CASA_FILES=['ex13','heights','heights_gba','blocks','districts','wind_gwa','bus_gtfs','markets','missing-ms','missing-ms.c','rail','morph_pre'];
+ const ALL_CASA_LIVE=true,CASA_FILES=['ex13','heights','heights_gba','blocks','districts','wind_gwa','bus_gtfs','markets','missing-ms','missing-ms.c','rail','morph_pre'];
  let all=ALL_CASA_LIVE;try{const v=localStorage.getItem('casa-all');if(v==='1')all=true;else if(v==='0')all=false}catch{}
  const CASA=new Set(all?CASA_FILES:[]);window.CasaExtent=all?[-14327,6530,13341,23599]:null;
  let on=!/^(localhost|127\.0\.0\.1)$/.test(location.hostname);try{if(localStorage.getItem('casa-packed')==='1')on=true}catch{}
