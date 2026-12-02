@@ -24,6 +24,8 @@
  const d3=document.createElement('button');d3.id='nav3d';d3.className='navBtn';d3.style.font="600 11px/1 'Readex Pro',Arial,sans-serif";d3.title='City in 3D';d3.setAttribute('aria-label','City in 3D');d3.textContent='3D';d3.hidden=true;back.before(d3);
  const sync3d=()=>{const ok=!!(window.Ex13?.setTilt&&on(Ex13.active));d3.hidden=!ok;if(ok)d3.textContent=Ex13.tilt?'2D':'3D'};
  d3.onclick=()=>{t(()=>Ex13.setTilt(!Ex13.tilt));sync3d()};setInterval(sync3d,700);
+ /* 02.12.2026: on a small screen a floating window (e.g. the demolition window) is pulled back inside the viewport */
+ const fitWins=()=>{for(const w of document.querySelectorAll('#windowStage .win')){const r=w.getBoundingClientRect();if(!r.width)continue;if(r.width>innerWidth-12)w.style.width=(innerWidth-12)+'px';const r2=w.getBoundingClientRect();if(r2.right>innerWidth-6)w.style.left=Math.max(6,innerWidth-r2.width-6)+'px';if(r2.left<6)w.style.left='6px'}};addEventListener('resize',fitWins);setInterval(fitWins,800);
  if(!document.fullscreenEnabled)full.hidden=true;
  full.onclick=()=>{document.fullscreenElement?document.exitFullscreen().catch(()=>{}):document.documentElement.requestFullscreen().catch(()=>{})};
  document.addEventListener('fullscreenchange',ico);
