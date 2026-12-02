@@ -49,7 +49,7 @@ function makeMask(){const d=D3(),M=d.M,c=M.c,P=edgeA.map(([x,y])=>{const f=toF(x
 const VS='vec4 rhP=vec4(transformed,1.0);\n#ifdef USE_INSTANCING\nrhP=instanceMatrix*rhP;\n#endif\nvRhW=(modelMatrix*rhP).xyz;\n';
 const FS='if(uRhOn>.5){vec2 rq=(vRhW.xz-uRhB.xy)/(uRhB.zw-uRhB.xy);float rk=(rq.x<0.||rq.y<0.||rq.x>1.||rq.y>1.)?0.:texture2D(uRhM,rq).r;gl_FragColor.rgb*=mix(.34,1.,rk);}\n';
 function patch(m){if(!m||m.userData.rhP===m.onBeforeCompile||m.userData.rhSkip)return;const old=m.onBeforeCompile,own=Object.prototype.hasOwnProperty.call(m,'customProgramCacheKey')?m.customProgramCacheKey:null;
- const f=function(sh,r){if(old)old.call(this,sh,r);const pv=sh.vertexShader.includes('#include <project_vertex>'),fat=!pv&&sh.vertexShader.includes('instanceStart');if(!pv&&!fat)return;Object.assign(sh.uniforms,U);
+ const f=function(sh,r){if(old)old.call(this,sh,r);if(sh.vertexShader.includes("vRhW"))return;const pv=sh.vertexShader.includes('#include <project_vertex>'),fat=!pv&&sh.vertexShader.includes('instanceStart');if(!pv&&!fat)return;Object.assign(sh.uniforms,U);
   sh.vertexShader='varying vec3 vRhW;\n'+(pv?sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n'+VS):sh.vertexShader.replace(/}\s*$/,'vRhW=(modelMatrix*vec4(instanceStart,1.0)).xyz;\n}'));
   sh.fragmentShader='varying vec3 vRhW;uniform float uRhOn;uniform sampler2D uRhM;uniform vec4 uRhB;\n'+sh.fragmentShader.replace(/}\s*$/,FS+'}')};
  m.onBeforeCompile=f;m.customProgramCacheKey=function(){return(own?own.call(this):(old?old.toString():''))+'|rh'};m.userData.rhP=f;m.needsUpdate=true}
@@ -147,3 +147,10 @@ addEventListener('resize',()=>{[alleys].forEach(o=>o?.material.resolution.set(in
 addEventListener('languagechange',()=>{});
 document.addEventListener('click',e=>{if(e.target.closest('#langMenu [data-lang]')&&on3d)setTimeout(()=>{ui.innerHTML=html();sync()},0)});
 window.Rhamna={open,close,get on(){return on2d},get on3d(){return on3d},setSeason:i=>{season=i;sync()},setHour:h=>{hour=h;const r=ui?.querySelector('.rhHr input');if(r)r.value=h;setSun();drawHour()},sunNow};
+
+/* 02.12 her note «DIM outside, the rest only darker, in plan + 3D + axo»: the dim holds in every 3D view of the karyan
+   (3D, axo, the interests slider's plans), not only inside the anatomy. Meshes the slider builds later are patched as they appear. */
+setInterval(()=>{const d=window.View3D?.active&&D3();if(!d?.M||!d.scene||!edgeA){if(!on3d)U.uRhOn.value=0;return}if(!maskTex)makeMask();
+ let n=0;d.scene.traverse(o=>{if(o.userData.rh)return;(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{if(m&&!m.userData.rhSkip&&m.userData.rhP!==m.onBeforeCompile){patch(m);n++}})});
+ const v=d.xp>.01?0:1;   /* the exploded program diagram (slider) is a diagram, not the city: no dim while it is lifted */
+ if(n||U.uRhOn.value!==v){U.uRhOn.value=v;d.render()}},600);

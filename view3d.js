@@ -344,46 +344,137 @@ function buildInvestor(){return invP||(invP=(async()=>{await buildScheme();
  if(J.arrays.slabs)slabSrc.inv=a('slabs');
  // (people removed, her 29.11: "the people are columns? remove them")
  sqBlock.add(GI);clipAll(GI);capGroup(GI.children.filter(m=>m.userData.vol),0x161616,3,GI);return GI})())}
-// ---------- the interests slider (02.12, the argument of the Rhamna section: the same place takes its shape from who decides): both schemes on
-// the same 4 m grid of the square (the residents' rule grid); each cell keeps its roof in both (H_res, H_inv); the handle lerps the height of
-// every cell, so a block rises where the other goes down, in the same place; the colour follows the nearer end (no mixed colours); no shadows ----------
-let MO=null,moP=null,moOn=false,moBusy=false,moT=0,moGoal=0,moEl=null,moSide=-1;
-if(window.Locale?.extendHe)Locale.extendHe({"the residents’ interest":"האינטרס של התושבים","the investor’s and the State’s interest":"האינטרס של המשקיע והמדינה","who decides":"מי מחליט","8,787 households stay · 0 without a place":"8,787 משפחות נשארות · 0 בלי מקום","1,416 plots · 6,182 households without a place":"1,416 מגרשים · 6,182 משפחות בלי מקום","the whole karyan":"הקריאן כולו"});
-function buildMorph(){return moP||(moP=(async()=>{await buildScheme();await buildInvestor();
- const g=SC.grid,c=M.c,N=g.ni*g.nj,base=new Float32Array(N),tR=new Float32Array(N).fill(-1e9),tI=new Float32Array(N).fill(-1e9),cR=new Int8Array(N).fill(-1),cI=new Int8Array(N).fill(-1);
- const rast=(m,cls,top,cl)=>{const p=m.geometry.attributes.position.array;
-  for(let i=0;i+8<p.length;i+=9){const y=p[i+1];if(Math.abs(p[i+4]-y)>.05||Math.abs(p[i+7]-y)>.05)continue;const ax=p[i],az=p[i+2],bx=p[i+3],bz=p[i+5],cx=p[i+6],cz=p[i+8];
-   const i0=Math.max(0,Math.ceil((Math.min(ax,bx,cx)-g.x0)/g.cell-.5)),i1=Math.min(g.ni-1,Math.floor((Math.max(ax,bx,cx)-g.x0)/g.cell-.5)),
-    j0=Math.max(0,Math.ceil((Math.min(az,bz,cz)-g.z0)/g.cell-.5)),j1=Math.min(g.nj-1,Math.floor((Math.max(az,bz,cz)-g.z0)/g.cell-.5));
-   const d=(bz-cz)*(ax-cx)+(cx-bx)*(az-cz);if(Math.abs(d)<1e-9)continue;
-   for(let j=j0;j<=j1;j++)for(let ii=i0;ii<=i1;ii++){const x=g.x0+(ii+.5)*g.cell,z=g.z0+(j+.5)*g.cell,u=((bz-cz)*(x-cx)+(cx-bx)*(z-cz))/d,v=((cz-az)*(x-cx)+(ax-cx)*(z-cz))/d;
-    if(u<-1e-6||v<-1e-6||u+v>1+1e-6)continue;const k=j*g.ni+ii;if(y>top[k]){top[k]=y;cl[k]=cls}}}};
- [PV.home,PV.work,PV.public,PV.kept].forEach((m,k)=>m&&rast(m,k,tR,cR));GI.children.filter(m=>m.userData.vol).forEach((m,k)=>rast(m,k,tI,cI));
- const RC=[0xf4f4f0,0xf4f4f0,0x8c8c89,0x8c8c89],IC=[0xf4f4f0,0xb6b6b2,0x8c8c89],cells=[];
- for(let k=0;k<N;k++){if(cR[k]<0&&cI[k]<0)continue;const i=k%g.ni,j=(k/g.ni)|0,x=g.x0+(i+.5)*g.cell,z=g.z0+(j+.5)*g.cell,b=groundY(x+c[0],-z+c[1])-1;
-  cells.push({x,z,b,r:cR[k]<0?b:tR[k],v:cI[k]<0?b:tI[k],cr:cR[k]<0?null:RC[cR[k]],ci:cI[k]<0?null:IC[cI[k]]})}
- const box=new THREE.BoxGeometry(g.cell,1,g.cell).translate(0,.5,0),n=cells.length,aR=new Float32Array(n*3);
- const mat=new THREE.MeshLambertMaterial({color:0xffffff}),U={uMoT:{value:0}};mat.onBeforeCompile=sh=>{Object.assign(sh.uniforms,U);
-  sh.vertexShader='attribute vec3 aMo;\nuniform float uMoT;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\ntransformed.y*=max(mix(aMo.y,aMo.z,uMoT)-aMo.x,.001);')};
- mat.customProgramCacheKey=()=>'morph1';
- const im=new THREE.InstancedMesh(box,mat,n),o=new THREE.Object3D(),col=new THREE.Color();
- cells.forEach((q,k)=>{o.position.set(q.x,q.b,q.z);o.updateMatrix();im.setMatrixAt(k,o.matrix);aR[k*3]=q.b;aR[k*3+1]=q.r;aR[k*3+2]=q.v;im.setColorAt(k,col.set(q.cr??q.ci))});
- box.setAttribute('aMo',new THREE.InstancedBufferAttribute(aR,3));im.frustumCulled=false;im.castShadow=im.receiveShadow=false;
- MO=new THREE.Group();MO.visible=false;const po={polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4},pave=new THREE.MeshLambertMaterial({color:0x2e2e2d,...po});
- for(const k of ['pave','shared','pitch','green','alley','square'])if(gndGeo[k])MO.add(new THREE.Mesh(gndGeo[k],pave));MO.add(new THREE.Mesh(gndGeo.road,new THREE.MeshLambertMaterial({color:0x0b0b0b,...po})));
- MO.add(im);MO.userData={im,cells,U};sqBlock.add(MO);moSide=-1;moApply();return MO})())}
-function moApply(){if(!MO)return;const {im,cells,U}=MO.userData;U.uMoT.value=moT;const side=moT<.5?0:1;
- if(side!==moSide){moSide=side;const col=new THREE.Color();cells.forEach((q,k)=>im.setColorAt(k,col.set(side?(q.ci??q.cr):(q.cr??q.ci))));im.instanceColor.needsUpdate=true;
-  bar?.querySelector('[data-s]')?.classList.toggle('on',moOn&&!side);bar?.querySelector('[data-inv]')?.classList.toggle('on',moOn&&!!side);legend?.classList.toggle('sch',moOn&&!side);legend?.classList.toggle('inv',moOn&&!!side)}need=true}
+// ---------- the interests (02.12; her: "the idea is parametric: we play with the sliders and it gives us a result"; exercise 2.2: every interest
+// group maximises something; the professor 25.11: the State and the investor in ONE plan, the residents alone). Two whole plans on the same
+// square (prep/interests3d.py): the residents' houses (their scheme, room cell by room cell, rooms of 16 m2) and the State with the investor (a
+// classmate's blocks with her R+n). A yellow front line moves from the boulevard inward: south of it the State and the investor have taken the
+// land (the karyan cleared, her blocks built up to the building rights), north of it the houses stay. A house goes whole (by its centre, or when
+// one of her built blocks stands on it), never a part; no height is blended. The numbers are counted from the plan as it stands (moCount) ----------
+let MO=null,moP=null,moOn=false,moBusy=false,moT=0,moGoal=0,moEl=null,IP=null,moKey='';
+const MOV={cap:5,stay:100,m2:48},MOY=[150,457],MOC={home:0xf4f4f0,state:0xb6b6b2,inv:0x5e5e5c,prog:0x8c8c89,clear:0x1f1f1e,ghost:0x3a3a38};
+if(window.Locale?.extendHe)Locale.extendHe({"who decides?":"מי מחליט?","the residents":"התושבים","the State and the investor":"המדינה והמשקיע","households who stay":"משפחות שנשארות","m² a household":"מ״ר למשפחה","m² a person":"מ״ר לאדם","building rights":"זכויות בנייה","the land they take":"הקרקע שהם לוקחים","# households in their homes":"# משפחות בבתים שלהן","# households without a place":"# משפחות בלי מקום","# households in the State’s flats":"# משפחות בדירות של המדינה","# m² for sale":"# מ״ר למכירה","# houses erased · # households":"# בתים נמחקים · # משפחות","the residents’ homes":"הבתים של התושבים","the State’s housing":"הדיור של המדינה","the investor":"המשקיע","mosque, school, hammam, souk, clinic":"מסגד, בית ספר, חמאם, שוק, מרפאה","erased house":"בית שנמחק","the front line":"קו העימות","STATE · R+#":"המדינה · R+#","INVESTOR · R+#":"המשקיע · R+#","MOSQUE":"מסגד","SCHOOL E#":"בית ספר E#","HAMMAM":"חמאם","COVERED SOUK":"שוק מקורה","CLINIC":"מרפאה","rooms of # m² (the residents’ rule) · # people a household (Beier #) · the State’s flats: # % of its floor area (assumption)":"חדרים של # מ״ר (הכלל של התושבים) · # אנשים למשפחה (Beier #) · הדירות של המדינה: # % משטח הרצפה (הנחה)"});
+const moCnt=(a,v)=>{let lo=0,hi=a.length;while(lo<hi){const m=(lo+hi)>>1;if(a[m]<v)lo=m+1;else hi=m}return lo},moY=()=>MOY[0]+(MOY[1]-MOY[0])*moT;
+function buildMorph(){return moP||(moP=(async()=>{await buildScheme();
+ const J=await fetch('data/interests3d.json?v=1').then(r=>r.json()),c=M.c,g=J.grid,n=g.n,X=i=>g.ox+g.cell*i-c[0],Z=j=>-(g.oy+g.cell*j-c[1]),GY=(x,z)=>groundY(x+c[0],-z+c[1]),zB=-(MOY[0]-c[1]);
+ const P3=(x,y,z)=>new THREE.Vector3(x,y,z),U={pN:new THREE.Plane(P3(0,0,-1),0),pS:new THREE.Plane(P3(0,0,1),0),pBn:new THREE.Plane(P3(0,0,-1),zB),pBs:new THREE.Plane(P3(0,0,1),-zB),key:''};
+ const o=new THREE.Object3D(),box=new THREE.BoxGeometry(1,1,1).translate(0,.5,0),G=new THREE.Group();G.visible=false;G.userData=U;
+ const mat=(color,pl,un,f=-2)=>new THREE.MeshLambertMaterial({color,polygonOffset:true,polygonOffsetFactor:f,polygonOffsetUnits:2*f,...(pl?{clippingPlanes:pl,clipIntersection:!!un}:{})});
+ /* the ground: cleared earth south of the line, the residents' ground north of it (alleys black, squares and yards a step lighter), the State's roads in both */
+ {const pos=[],idx=[];for(let j=0;j<=n;j++)for(let i=0;i<=n;i++){const x=X(i),z=Z(j);pos.push(x,GY(x,z)+.03,z)}
+  for(let j=0;j<n;j++)for(let i=0;i<n;i++){const a=j*(n+1)+i,b=a+1,d=a+n+1,e=d+1;idx.push(a,b,d,b,e,d)}
+  const q=new THREE.BufferGeometry();q.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));q.setIndex(idx);q.computeVertexNormals();G.add(new THREE.Mesh(q,mat(MOC.clear,[U.pS,U.pBn],0,-1)))}
+ for(const [k,col] of [['pave',0x2e2e2d],['alley',0x0b0b0b],['square',0x3c3c3b],['pitch',0x3c3c3b],['green',0x3a3a38]])if(gndGeo[k])G.add(new THREE.Mesh(gndGeo[k],mat(col,[U.pN,U.pBs],1)));
+ G.add(new THREE.Mesh(gndGeo.road,mat(0x252525)));
+ /* the residents' houses, room cell by room cell (4 x 4 m, 3 m a floor) */
+ const cl=[];J.houses.forEach((h,k)=>{const f=h[5];for(let q=0;q<f.length;q+=3)if(f[q+2]>0)cl.push(k,f[q],f[q+1],f[q+2])});
+ const hm=new THREE.InstancedMesh(box,new THREE.MeshLambertMaterial({color:MOC.home}),cl.length/4),hr=J.houses.map(()=>[0,0]);
+ for(let m=0;m<cl.length/4;m++){const k=cl[m*4],x=X(cl[m*4+1])+2,z=Z(cl[m*4+2])-2;o.position.set(x,GY(x,z)-.4,z);o.scale.set(4,cl[m*4+3]*3+.4,4);o.updateMatrix();hm.setMatrixAt(m,o.matrix);if(!hr[k][1])hr[k][0]=m;hr[k][1]++}
+ hm.frustumCulled=false;U.hm=hm;U.hr=hr;U.h0=hm.instanceMatrix.array.slice();U.hs=new Int8Array(J.houses.length).fill(1);G.add(hm);
+ /* each house's outline on its roof (the joints between houses, her 29.11 rule) */
+ U.roofS=[];J.houses.forEach((h,k)=>{const f=h[5],own=new Map();for(let q=0;q<f.length;q+=3)own.set(f[q]+','+f[q+1],f[q+2]);const s=J.outl[k],r=[];
+  for(let q=0;q<s.length;q+=4){const i0=s[q],j0=s[q+1],i1=s[q+2],j1=s[q+3],oc=own.has(i0+','+j0)?[i0,j0]:j0===j1?[i0,j0-1]:[i0-1,j0],fl=own.get(oc[0]+','+oc[1])||0;
+   const top=GY(X(oc[0])+2,Z(oc[1])-2)+fl*3+.15,xa=X(i0),za=Z(j0),xb=X(i1),zb=Z(j1);r.push(xa,top,za,xb,top,zb)}
+  U.roofS.push(r)});
+ {const N=U.roofS.reduce((s,a)=>s+a.length,0),ge=new THREE.BufferGeometry();ge.setAttribute('position',new THREE.BufferAttribute(new Float32Array(N),3));U.roofL=new THREE.LineSegments(ge,new THREE.LineBasicMaterial({color:0x9a9a97}));U.roofL.frustumCulled=false;G.add(U.roofL)}
+ /* an erased house leaves its footprint on the cleared ground: a flat grey, the ghost of the fabric under the new blocks */
+ const gm=new THREE.InstancedMesh(box,new THREE.MeshLambertMaterial({color:MOC.ghost}),cl.length/4);
+ for(let m=0;m<cl.length/4;m++){const x=X(cl[m*4+1])+2,z=Z(cl[m*4+2])-2;o.position.set(x,GY(x,z)+.05,z);o.scale.set(4,.2,4);o.updateMatrix();gm.setMatrixAt(m,o.matrix)}
+ gm.frustumCulled=false;U.gm=gm;U.g0=gm.instanceMatrix.array.slice();gm.instanceMatrix.array.fill(0);G.add(gm);
+ /* which of her blocks stand on which house (a house under a built block goes with it) */
+ const inB=(b,i,j)=>{const x=g.ox+g.cell*(i+.5),y=g.oy+g.cell*(j+.5);return x>=b[1]&&x<=b[3]&&y>=b[2]&&y<=b[4]};
+ U.hb=J.houses.map(h=>{const f=h[5],r=[];J.blocks.forEach((b,k)=>{for(let q=0;q<f.length;q+=3)if(inB(b,f[q],f[q+1])){r.push(k);break}});return r});
+ /* her blocks (the State and the investor in one plan), each on its highest ground like her drawing, R+n = 5.5 + 3 n m */
+ const bm=new THREE.InstancedMesh(box,new THREE.MeshLambertMaterial({color:0xffffff}),J.blocks.length),col=new THREE.Color();
+ U.bb=J.blocks.map(([t,x0,y0,x1,y1,nn],k)=>{let hi=-1e9,lo=1e9;for(const a of [x0,x1,(x0+x1)/2])for(const b of [y0,y1,(y0+y1)/2]){const y_=groundY(a,b);hi=Math.max(hi,y_);lo=Math.min(lo,y_)}
+  bm.setColorAt(k,col.set(t==='s'?MOC.state:MOC.inv));return {t,x:(x0+x1)/2-c[0],z:-((y0+y1)/2-c[1]),w:x1-x0,d:y1-y0,n:nn,hi,lo,yc:(y0+y1)/2,lab:null,labs:{}}});
+ bm.frustumCulled=false;bm.instanceColor.needsUpdate=true;U.bm=bm;G.add(bm);
+ {const ge=new THREE.BufferGeometry();ge.setAttribute('position',new THREE.BufferAttribute(new Float32Array(J.blocks.length*24),3));U.bL=new THREE.LineSegments(ge,new THREE.LineBasicMaterial({color:0xdcdcd8}));U.bL.frustumCulled=false;G.add(U.bL)}
+ /* the kept buildings and the school stand in both plans (unless a quarter of one lies under her built blocks); the residents' program only in theirs */
+ const NM={'mosque 1':['جامع','MOSQUE'],'mosque 2':['جامع','MOSQUE'],'mosque 3':['جامع','MOSQUE'],school:['مدرسة E101','SCHOOL E101'],hammam:['حمّام','HAMMAM'],'covered souk':['سوق مغطّى','COVERED SOUK'],clinic:['مستوصف','CLINIC']};
+ const bl=[];U.grp=[];
+ for(const [kind,list,h] of [['kept',J.kept,6],['school',J.school,11.5],['district',J.district,6]])for(const [name,yc,cs] of list){const s=bl.length/3,ov=new Map();let i0=1e9,i1=-1e9,j0=1e9,j1=-1e9;
+  for(let q=0;q<cs.length;q+=2){const i=cs[q],j=cs[q+1];bl.push(i,j,h);i0=Math.min(i0,i);i1=Math.max(i1,i);j0=Math.min(j0,j);j1=Math.max(j1,j);J.blocks.forEach((b,k)=>{if(inB(b,i,j))ov.set(k,(ov.get(k)||0)+1)})}
+  const G_={kind,yc,s,n:bl.length/3-s,ov:[...ov],on:true,lab:null};
+  if(NM[name]){const w=(i1-i0+1)*4,d=(j1-j0+1)*4,x=X(i0)+w/2,z=(Z(j0)+Z(j1+1))/2,lw=Math.min(w,34),ld=Math.min(d,9),m=new THREE.Mesh(new THREE.PlaneGeometry(lw,ld).rotateX(-Math.PI/2),faceText(L(NM[name][0],NM[name][1]),lw,ld,'#111111'));
+   m.position.set(x,GY(x,z)+h+.3,z);m.renderOrder=4;G.add(m);G_.lab=m}
+  U.grp.push(G_)}
+ const km=new THREE.InstancedMesh(box,new THREE.MeshLambertMaterial({color:MOC.prog}),bl.length/3);
+ for(let m=0;m<bl.length/3;m++){const x=X(bl[m*3])+2,z=Z(bl[m*3+1])-2;o.position.set(x,GY(x,z)-.4,z);o.scale.set(4,bl[m*3+2]+.4,4);o.updateMatrix();km.setMatrixAt(m,o.matrix)}
+ km.frustumCulled=false;U.km=km;U.k0=km.instanceMatrix.array.slice();G.add(km);
+ /* the front line, yellow (the one yellow of this view), drawn over the plan */
+ U.line=fat([0,0,0,1,0,0],{linewidth:3,color:0xffc20e});U.line.material.depthTest=false;U.line.frustumCulled=false;U.line.renderOrder=6;G.add(U.line);
+ U.hOrd=J.houses.map((h,k)=>k).sort((a,b)=>J.houses[a][4]-J.houses[b][4]);U.hY=U.hOrd.map(k=>J.houses[k][4]);
+ U.bOrd=U.bb.map((b,k)=>k).sort((a,b)=>U.bb[a].yc-U.bb[b].yc);U.bY=U.bOrd.map(k=>U.bb[k].yc);
+ sqBlock.add(G);MO=G;IP=J;moKey='';moApply();return MO})().catch(e=>{moP=null;throw e}))}
+/* what stands where the line is: her blocks south of it are built, the houses south of it (or under a built block) are erased */
+function moState(yc){const U=MO.userData,J=IP,hN=moCnt(U.hY,yc),bN=moCnt(U.bY,yc),gone=new Int8Array(J.houses.length),on=new Int8Array(J.blocks.length);
+ for(let s=0;s<bN;s++)on[U.bOrd[s]]=1;for(let s=0;s<hN;s++)gone[U.hOrd[s]]=1;U.hb.forEach((r,k)=>{if(!gone[k]&&r.some(b=>on[b]))gone[k]=1});return {gone,on,hN,bN}}
+function moLine(yc){const U=MO.userData,g=IP.grid,c=M.c,z=-(yc-c[1]),p=[];for(let i=0;i<g.n;i++){const xa=g.ox+g.cell*i,xb=xa+g.cell;p.push(xa-c[0],groundY(xa,yc)+.6,z,xb-c[0],groundY(xb,yc)+.6,z)}U.line.geometry.setPositions(p)}
+function moGeo(S){const U=MO.userData,J=IP,A=U.hm.instanceMatrix.array,o=new THREE.Object3D();
+ const GA=U.gm.instanceMatrix.array;J.houses.forEach((h,k)=>{const v=S.gone[k]?0:1;if(U.hs[k]===v)return;U.hs[k]=v;const [s,m]=U.hr[k];if(!m)return;const a=s*16,b=(s+m)*16;
+  if(v){A.set(U.h0.subarray(a,b),a);GA.fill(0,a,b)}else{A.fill(0,a,b);GA.set(U.g0.subarray(a,b),a)}});U.hm.instanceMatrix.needsUpdate=U.gm.instanceMatrix.needsUpdate=true;
+ {const P=U.roofL.geometry.attributes.position,out=P.array;let w=0;U.roofS.forEach((a,k)=>{if(!S.gone[k]){out.set(a,w);w+=a.length}});P.needsUpdate=true;U.roofL.geometry.setDrawRange(0,w/3)}
+ const B=U.bm,BL=U.bL.geometry.attributes.position.array;let bw=0;U.bb.forEach((b,k)=>{const m=Math.min(b.n,MOV.cap),h=5.5+3*m;if(S.on[k]){o.position.set(b.x,b.lo-1,b.z);o.scale.set(b.w,b.hi-b.lo+1+h,b.d)}else{o.position.set(0,-1e4,0);o.scale.set(0,0,0)}o.updateMatrix();B.setMatrixAt(k,o.matrix);
+  if(!S.on[k]){if(b.lab)b.lab.visible=false;return}
+  {const y=b.hi+h+.12,x0=b.x-b.w/2,x1=b.x+b.w/2,z0=b.z-b.d/2,z1=b.z+b.d/2;BL.set([x0,y,z0,x1,y,z0,x1,y,z0,x1,y,z1,x1,y,z1,x0,y,z1,x0,y,z1,x0,y,z0],bw);bw+=24}
+  const txt=b.t==='s'?L('الدولة · R+'+m,'STATE · R+'+m):L('المستثمر · R+'+m,'INVESTOR · R+'+m),lw=Math.min(b.w,40),ld=Math.min(b.d,10);
+  if(!b.lab){b.lab=new THREE.Mesh(new THREE.PlaneGeometry(lw,ld).rotateX(-Math.PI/2));b.lab.renderOrder=4;MO.add(b.lab)}
+  b.lab.material=b.labs[txt]||(b.labs[txt]=faceText(txt,lw,ld,b.t==='s'?'#111111':'#f2f2ee'));b.lab.position.set(b.x,b.hi+h+.3,b.z);b.lab.visible=true});B.instanceMatrix.needsUpdate=true;U.bL.geometry.attributes.position.needsUpdate=true;U.bL.geometry.setDrawRange(0,bw/3);
+ const K=U.km.instanceMatrix.array;for(const G_ of U.grp){const v=G_.kind==='district'?G_.yc>=moY():G_.ov.reduce((t,[k,m])=>t+(S.on[k]?m:0),0)<=.25*G_.n;if(v===G_.on)continue;G_.on=v;
+  if(v)K.set(U.k0.subarray(G_.s*16,(G_.s+G_.n)*16),G_.s*16);else K.fill(0,G_.s*16,(G_.s+G_.n)*16);if(G_.lab)G_.lab.visible=v}U.km.instanceMatrix.needsUpdate=true}
+/* the numbers, counted from the plan as it stands: rooms of 16 m2 in the houses that stay (used as in year 1), the State's flats in its blocks, the investor's floors */
+function moCount(S){const J=IP,u=J.scheme.rooms_used/J.scheme.rooms_y1;let rooms=0,gone=0,goneH=0,stA=0,saA=0;
+ J.houses.forEach((h,k)=>{if(S.gone[k]){gone++;goneH+=h[1]}else rooms+=h[2]});
+ J.blocks.forEach((b,k)=>{if(!S.on[k])return;const A=(b[3]-b[1])*(b[4]-b[2])*(Math.min(b[5],MOV.cap)+1);if(b[0]==='s')stA+=A;else saA+=A});
+ const D=Math.round(J.today*MOV.stay/100),homes=Math.floor(u*rooms*16/MOV.m2+1e-6),flats=Math.floor(.8*stA/MOV.m2),inH=Math.min(D,homes),inF=Math.min(D-inH,flats);
+ return {D,inH,inF,flats,without:D-inH-inF,sale:Math.round(saA/10)*10,gone,goneH}}
+function moNums(S){if(!moEl||!IP)return;const n=moCount(S),f=v=>Number(v).toLocaleString('en-US'),put=(k,h)=>{const e=moEl.querySelector(`[data-n=${k}]`);if(e)e.innerHTML=h};
+ put('res',`${L(`${f(n.inH)} أسرة في بيوتها`,`${f(n.inH)} households in their homes`)}<br><b>${L(`${f(n.without)} أسرة بلا مكان`,`${f(n.without)} households without a place`)}</b>`);
+ put('si',`${L(`${f(n.inF)} أسرة في شقق الدولة`,`${f(n.inF)} households in the State’s flats`)}<br>${L(`${f(n.sale)} م² للبيع`,`${f(n.sale)} m² for sale`)}`);
+ put('clash',n.gone?L(`${f(n.gone)} بيت ينمسح · ${f(n.goneH)} أسرة`,`${f(n.gone)} houses erased · ${f(n.goneH)} households`):'')}
+function moApply(){if(!MO||!IP)return;const U=MO.userData,yc=moY(),zc=-(yc-M.c[1]);U.pN.constant=zc;U.pS.constant=-zc;moLine(yc);
+ const S=moState(yc),key=S.hN+'|'+S.bN+'|'+MOV.cap;if(key!==U.key){U.key=key;moGeo(S)}
+ const nk=key+'|'+MOV.stay+'|'+MOV.m2+'|'+(window.Locale?.language||'');if(nk!==moKey){moKey=nk;moNums(S)}need=true}
 async function moSet(on){if(on===moOn&&(!on||MO))return;
- if(on){await buildMorph();if(progOn)setProg(false);if(xpOn)setXp(false);if(planOn)setPlan(false);setSection(0);moOn=true;
-  if(stepCap)stepCap.hidden=true;const st=bar?.querySelector('.v3dSt');if(st)st.hidden=true;sqBlock.visible=true;pitOff=false;SCU.uScheme.value=SCU.uNight.value=1;
-  if(scheme)scheme.visible=false;if(GI)GI.visible=false;MO.visible=true;
-  if(!axo){setAxo(true);const t=new THREE.Vector3(SC.center[0],SC.center[1]+EXH+SCH_LIFT*.75,SC.center[2]),d=camO.position.clone().sub(ctrl.target).normalize();fly({t,p:t.clone().addScaledVector(d,6000)});camO.zoom=2.1;camO.updateProjectionMatrix()}
-  liftScheme(ease(Math.min(1,Math.max(0,ex))));moSide=-1;moApply();placeTrack()}
- else{moOn=false;if(MO)MO.visible=false;if(scheme)scheme.visible=schemeOn&&schemeKind==='res';if(GI)GI.visible=schemeOn&&schemeKind==='inv';stepUI()}need=true}
-function moUI(){if(!moEl)return;moEl.hidden=!active||planOn;if(!moOn&&!moBusy){const r=moEl.querySelector('input');r.value=schemeKind==='inv'?1000:0;moT=moGoal=+r.value/1000}}
+ if(on){try{await buildMorph()}catch(e){console.warn('interests',e);return}if(progOn)setProg(false);if(xpOn)setXp(false);setSection(0);moOn=true;if(anim){const a=anim;anim=null;a.res&&a.res()}
+  if(stepCap)stepCap.hidden=true;const st=bar?.querySelector('.v3dSt');if(st)st.hidden=true;bar?.querySelector('[data-s]')?.classList.remove('on');bar?.querySelector('[data-inv]')?.classList.remove('on');
+  sqBlock.visible=true;pitOff=false;SCU.uScheme.value=SCU.uNight.value=1;if(scheme)scheme.visible=false;if(GI)GI.visible=false;MO.visible=true;moPit(false);if(!planOn)setPlan(true);MO.userData.key='';moKey='';moApply()}
+ else{moOn=false;moPit(true);if(MO)MO.visible=false;if(scheme)scheme.visible=schemeOn&&schemeKind==='res';if(GI)GI.visible=schemeOn&&schemeKind==='inv';
+  bar?.querySelector('[data-s]')?.classList.toggle('on',schemeOn&&schemeKind==='res');bar?.querySelector('[data-inv]')?.classList.toggle('on',schemeOn&&schemeKind==='inv');stepUI()}
+ moUI();need=true}
+async function moToggle(){if(moBusy)return;moBusy=true;try{if(moOn)await moSet(false);else{if(!(schemeOn&&schemeKind==='res'))await setScheme('res');await moSet(true)}}finally{moBusy=false}}
+async function moInput(r){const k=r.dataset.k;if(k==='land')moGoal=r.value/1000;else MOV[k]=+r.value;moVals();if(moOn){moApply();return}if(moBusy)return;moBusy=true;try{if(!(schemeOn&&schemeKind==='res'))await setScheme('res');await moSet(true)}finally{moBusy=false}}
+function moVals(){if(!moEl)return;for(const r of moEl.querySelectorAll('input[data-k]')){const k=r.dataset.k,v=k==='land'?Math.round(moGoal*1000):MOV[k];if(+r.value!==v)r.value=v}
+ const s=(k,t)=>{const e=moEl.querySelector(`[data-v=${k}]`);if(e)e.textContent=t};s('stay',MOV.stay+'%');s('m2',MOV.m2+' · '+(MOV.m2/4.1).toFixed(1)+' '+L('م² للشخص','m² a person'));s('cap','R+'+MOV.cap)}
+function moUI(){if(!moEl)return;moEl.hidden=!active||!moOn;bar?.querySelector('[data-mo]')?.classList.toggle('on',moOn);if(legend)legend.style.visibility=moOn?'hidden':'';moVals()}
 function moStep(){moT+=(moGoal-moT)*.18;if(Math.abs(moGoal-moT)<.002)moT=moGoal;moApply()}
+/* the two groups laid beside the square (her 02.12 anatomy rule: controls on the model, no side panel): the residents at the north, the State and the
+   investor at the boulevard, the land slider along the east edge with its handle on the front line */
+function moHTML(){const sw=(c,t,x='')=>`<span>${t}<i style="background:${c};${x}"></i></span>`;
+ return `<div class="moLand"><input type="range" data-k="land" min="0" max="1000" dir="ltr" aria-label="${L('الأرض اللي ياخذوها','the land they take')}"></div><div class="moC" data-n="clash"></div>`+
+ `<div class="moG moGr"><b>${L('السكان','the residents')}</b><label class="moS"><span>${L('الأسر اللي تضلّ','households who stay')} <i data-v="stay"></i></span><input type="range" data-k="stay" min="20" max="100" step="5" dir="ltr"></label>`+
+ `<label class="moS"><span>${L('م² للأسرة','m² a household')} <i data-v="m2"></i></span><input type="range" data-k="m2" min="24" max="64" step="8" dir="ltr"></label><p class="moN" data-n="res"></p></div>`+
+ `<div class="moG moGs"><b>${L('الدولة والمستثمر','the State and the investor')}</b><label class="moS"><span>${L('حقوق البناء','building rights')} <i data-v="cap"></i></span><input type="range" data-k="cap" min="1" max="5" step="1" dir="ltr"></label><p class="moN" data-n="si"></p></div>`+
+ `<div class="moLg">${sw('#f4f4f0',L('بيوت السكان','the residents’ homes'))}${sw('#b6b6b2',L('سكن الدولة','the State’s housing'))}${sw('#5e5e5c',L('المستثمر','the investor'),'outline:1px solid #8a8983;outline-offset:-1px')}${sw('#8c8c89',L('جامع، مدرسة، حمّام، سوق، مستوصف','mosque, school, hammam, souk, clinic'))}`+
+ `${sw('#3a3a38',L('بيت انمسح','erased house'),'outline:1px solid #6a6a68;outline-offset:-1px')}${sw('#FFC20E',L('خط التماس','the front line'),'height:3px')}`+
+ `<small>${L('غرف 16 م² (قاعدة السكان) · 4.1 شخص للأسرة (Beier 2019) · شقق الدولة: 80% من مساحة طوابقها (افتراض)','rooms of 16 m² (the residents’ rule) · 4.1 people a household (Beier 2019) · the State’s flats: 80 % of its floor area (assumption)')}</small></div>`}
+function placeMo(){if(!moEl||moEl.hidden||!IP||!SC||!MO)return;const g=IP.grid,c=M.c,S=g.n*g.cell,W=cv.clientWidth,H=cv.clientHeight,E=g.ox+S,N=g.oy+S,v=new THREE.Vector3(),m=208;
+ const P=(fx,fy)=>{const y=groundY(Math.min(Math.max(fx,g.ox),E),Math.min(Math.max(fy,g.oy),N))||SC.center[1];v.set(fx-c[0],y,-(fy-c[1]));sqBlock.localToWorld(v).project(cam);return [(v.x+1)/2*W,(1-v.y)/2*H]};
+ const st=(q,o)=>{const e=moEl.querySelector(q);if(e)Object.assign(e.style,o)},[ax,ay]=P(E+8,MOY[0]),[bx,by]=P(E+8,MOY[1]),[hx,hy]=P(E+8,moY());
+ st('.moLand',{left:ax+'px',top:ay+'px',width:Math.hypot(bx-ax,by-ay)+'px',transform:`rotate(${Math.atan2(by-ay,bx-ax)*180/Math.PI}deg)`});st('.moC',{left:(hx+18)+'px',top:hy+'px'});
+ /* the groups stand beside the square: the residents at its north-west corner, the State and the investor at its south-east corner (by the boulevard),
+    the legend at its south-west corner; in the axo the last two hang below their corner (the land slider and the clash run up the east edge);
+    in the perspective they keep to the corners of the screen, off the model */
+ if(planOn||axo){const [tx,ty]=P(g.ox,N),[sx,sy]=P(E,g.oy),[wx,wy]=P(g.ox,g.oy),dn=planOn?'-100%':'16px';
+  st('.moGr',{left:Math.max(tx-40,m)+'px',top:Math.max(ty,64)+'px'});st('.moGs',{left:Math.min(sx+44,W-m)+'px',top:sy+'px',transform:`translate(0,${dn})`});st('.moLg',{left:Math.max(wx-40,m)+'px',top:wy+'px',transform:`translate(-100%,${dn})`})}
+ else{st('.moGr',{left:(m+8)+'px',top:'84px'});st('.moGs',{left:(W-m-8)+'px',top:(H-100)+'px',transform:'translate(0,-100%)'});st('.moLg',{left:(m+8)+'px',top:(H-100)+'px',transform:'translate(-100%,-100%)'})}
+ /* the front line is drawn over the plan; in 3D it lies on the ground and the houses standing on it hide it */
+ const lm=MO.userData.line.material;if(lm.depthTest===!!planOn){lm.depthTest=!planOn;lm.needsUpdate=true}}
+/* 3D = the axo of the lifted piece (like the schemes), framed on the square */
+function moAxo(){if(!SC)return;if(!axo)setAxo(true);const t=new THREE.Vector3(SC.center[0],SC.center[1]+EXH+SCH_LIFT*.75,SC.center[2]),d=camO.position.clone().sub(ctrl.target).normalize();
+ fly({t,p:t.clone().addScaledVector(d,6000)});camO.zoom=2.1;camO.updateProjectionMatrix();liftScheme(ease(Math.min(1,Math.max(0,ex))));need=true}
+/* the yellow rule grid in the pit (the residents' 4 m rooms) steps aside here: the one yellow is the front line */
+function moPit(v){pitG?.children.forEach(o=>{if(o.isLineSegments&&o.material?.color?.getHex?.()===0xffc20e)o.visible=v})}
 // ---------- the section (her 29.11: "the section is bad, it zooms; the bar we drag parallel to the axo, not below; it must be closed; four
 // views"): a vertical plane cuts the lifted piece from the side nearest the camera; what it cuts is filled (stencil caps: the buildings black,
 // the ground dark earth) and the floors show as white lines on the cut; the camera does not move; the bar lies along the piece ----------
@@ -512,7 +603,7 @@ function setNight(on){night=on;hemi.intensity=on?.12:1;hemi.color.set(on?0x9b9b9
 function size(){if(!R||!cv.parentNode)return;const w=innerWidth,h=innerHeight;R.setSize(w,h,false);camP.aspect=w/h;camP.updateProjectionMatrix();const s=camO.userData.span||1900;camO.left=-s*w/h/2;camO.right=s*w/h/2;camO.top=s/2;camO.bottom=-s/2;camO.updateProjectionMatrix();fatMats.forEach(m=>m.resolution.set(w,h));need=true}
 function cityFade(){if(legend&&!legend.classList.contains('far'))legend.classList.add('far')}   /* the city is always there, dim (no map layer any more) */
 function loop(){if(!active&&!anim)return;requestAnimationFrame(loop);const ch=ctrl.update();if(anim)step();if(zoomS)zoomStep();if(xpA!==xpGoal)xpStep();if(moOn&&moT!==moGoal)moStep();
- if(Math.abs(ex-exGoal)>.002){ex+=(exGoal-ex)*.07;if(Math.abs(ex-exGoal)<=.002)ex=exGoal;applyEx()}cityFade();if(axo&&schemeOn)placeTrack();if(ch||need||anim||zoomS){R.render(scene,cam);need=false}}
+ if(Math.abs(ex-exGoal)>.002){ex+=(exGoal-ex)*.07;if(Math.abs(ex-exGoal)<=.002)ex=exGoal;applyEx()}cityFade();if(axo&&schemeOn)placeTrack();if(moOn)placeMo();if(ch||need||anim||zoomS){R.render(scene,cam);need=false}}
 function clampTarget(){const D=M.dis,c=M.c,t=ctrl.target;t.x=Math.min(Math.max(t.x,D[0]-c[0]),D[2]-c[0]);t.z=Math.min(Math.max(t.z,-(D[3]-c[1])),-(D[1]-c[1]))}
 // the camera exactly at the map's view, from straight above, north up (so the change of mode keeps every line where it was)
 function mapPose(){const v=typeof view!=='undefined'?view:null,Hh=innerHeight;if(!v)return pose('district');const ax=v.x-7590,ay=v.y-17400,fx=C33*ax+S33*ay+515,fy=-S33*ax+C33*ay+305;
@@ -539,9 +630,9 @@ function mountUI(){if(!ui){ui=document.createElement('section');ui.id='view3d';u
  if(!legend){legend=document.createElement('div');legend.className='v3dLegend';ui.appendChild(legend)}
  bar.innerHTML=[['district',L('المقاطعة','district')],['karyan',L('الكاريان','karyan')],['near',L('أقرب','closer')]].map(([k,t])=>`<button data-v="${k}">${t}</button>`).join('')+`<span class="v3dSep"></span>`+
   `<button data-a class="${axo?'on':''}">${L('أكسونومتري','axonometric')}</button><button data-r${axo?'':' hidden'} title="${L('لفّي الأكسو ربع دورة','turn the axo a quarter')}">↻</button><button data-n class="${night?'on':''}">${L('ليل','night')}</button><span class="v3dSep"></span>`+
-  `<button data-s class="${schemeOn&&schemeKind==='res'?'on':''}">${L('مقترح السكان','residents’ scheme')}</button><span class="v3dYr v3dSt"${schemeOn&&schemeKind==='res'?'':' hidden'}>${STEPS.map((q,i)=>`<button data-st="${i+1}" class="${stepK===i+1?'on':''}" title="${L(q[0],q[1])}">${L('١٢٣٤٥٦٧'[i],String(i+1))}</button>`).join('')}</span><button data-inv class="${schemeOn&&schemeKind==='inv'?'on':''}">${L('المستثمر والدولة','investor & State')}</button>`+
+  `<button data-s class="${schemeOn&&schemeKind==='res'?'on':''}">${L('مقترح السكان','residents’ scheme')}</button><span class="v3dYr v3dSt"${schemeOn&&schemeKind==='res'?'':' hidden'}>${STEPS.map((q,i)=>`<button data-st="${i+1}" class="${stepK===i+1?'on':''}" title="${L(q[0],q[1])}">${L('١٢٣٤٥٦٧'[i],String(i+1))}</button>`).join('')}</span><button data-inv class="${schemeOn&&schemeKind==='inv'?'on':''}">${L('المستثمر والدولة','investor & State')}</button><button data-mo class="${moOn?'on':''}">${L('مين يقرّر؟','who decides?')}</button>`+
   `<span class="v3dI" title="${M?.sources||''} — ${L('اسحب: تحريك · الزر الأيمن: تدوير · العجلة: تقريب','drag: move · right-drag: turn · wheel: zoom')}">i</span><button class="v3dX">2D</button>`;
- bar.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{if(axo)setAxo(false);fly(pose(b.dataset.v))});bar.querySelector('[data-a]').onclick=()=>setAxo(!axo);bar.querySelector('[data-n]').onclick=()=>setNight(!night);bar.querySelector('[data-s]').onclick=()=>setScheme(schemeOn&&schemeKind==='res'&&!moOn?false:'res');bar.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>setStep(+b.dataset.st));if(!stepCap){stepCap=document.createElement('div');stepCap.className='v3dCap';stepCap.hidden=true;stepCap.innerHTML='<b></b><span></span>'}if(stepCap.parentNode!==ui)ui.appendChild(stepCap);stepUI();legend.onclick=e=>{const k=e.target.closest('.lgProg [data-k]')?.dataset.k;if(k){progSel=progSel===k?null:k;showProg()}};bar.querySelector('[data-inv]').onclick=()=>setScheme(schemeOn&&schemeKind==='inv'&&!moOn?false:'inv');bar.querySelector('.v3dX').onclick=()=>{if(schemeOn&&SC)setPlan(!planOn);else exit()};bar.querySelector('[data-r]').onclick=()=>setView(viewK+1);if(!secTrack){secTrack=document.createElement('div');secTrack.className='v3dTrack';secTrack.hidden=true;secTrack.innerHTML='<input type="range" min="0" max="1000" value="0" dir="ltr" aria-label="section">';ui.appendChild(secTrack);secTrack.querySelector('input').oninput=e=>setSection(e.target.value/1000)}if(!moEl){moEl=document.createElement('div');moEl.className='v3dMo';moEl.hidden=true;ui.appendChild(moEl)}moEl.innerHTML=`<div class="moEnd moL"><b>${L('مصلحة السكان','the residents’ interest')}</b><span class="moN">${L('8,787 أسرة تضلّ · 0 بلا مكان','8,787 households stay · 0 without a place')}<br><small>${L('الكاريان كله','the whole karyan')}</small></span></div><div class="moEnd moR"><b>${L('مصلحة المستثمر والدولة','the investor’s and the State’s interest')}</b><span class="moN">${L('1,416 قطعة · 6,182 أسرة بلا مكان','1,416 plots · 6,182 households without a place')}<br><small>${L('الكاريان كله','the whole karyan')}</small></span></div><input type="range" min="0" max="1000" value="${Math.round(moGoal*1000)}" dir="ltr" aria-label="${L('مين ياخذ القرار','who decides')}">`;if(moEl.parentNode!==ui)ui.appendChild(moEl);moEl.querySelector('input').oninput=async e=>{const r=e.target;moGoal=r.value/1000;if(moOn||moBusy)return;moBusy=true;try{if(!schemeOn)await setScheme('res');await moSet(true)}finally{moBusy=false}r.value=Math.round(moGoal*1000);need=true};moUI();
+ bar.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{if(axo)setAxo(false);fly(pose(b.dataset.v))});bar.querySelector('[data-a]').onclick=()=>setAxo(!axo);bar.querySelector('[data-n]').onclick=()=>setNight(!night);bar.querySelector('[data-s]').onclick=()=>setScheme(schemeOn&&schemeKind==='res'&&!moOn?false:'res');bar.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>setStep(+b.dataset.st));if(!stepCap){stepCap=document.createElement('div');stepCap.className='v3dCap';stepCap.hidden=true;stepCap.innerHTML='<b></b><span></span>'}if(stepCap.parentNode!==ui)ui.appendChild(stepCap);stepUI();legend.onclick=e=>{const k=e.target.closest('.lgProg [data-k]')?.dataset.k;if(k){progSel=progSel===k?null:k;showProg()}};bar.querySelector('[data-inv]').onclick=()=>setScheme(schemeOn&&schemeKind==='inv'&&!moOn?false:'inv');bar.querySelector('[data-mo]').onclick=moToggle;bar.querySelector('.v3dX').onclick=()=>{if(moOn&&SC){if(planOn)moAxo();else setPlan(true)}else if(schemeOn&&SC)setPlan(!planOn);else exit()};bar.querySelector('[data-r]').onclick=()=>setView(viewK+1);if(!secTrack){secTrack=document.createElement('div');secTrack.className='v3dTrack';secTrack.hidden=true;secTrack.innerHTML='<input type="range" min="0" max="1000" value="0" dir="ltr" aria-label="section">';ui.appendChild(secTrack);secTrack.querySelector('input').oninput=e=>setSection(e.target.value/1000)}if(!moEl){moEl=document.createElement('div');moEl.className='v3dIn';moEl.hidden=true;ui.appendChild(moEl)}moEl.innerHTML=moHTML();if(moEl.parentNode!==ui)ui.appendChild(moEl);moEl.querySelectorAll('input[data-k]').forEach(r=>r.oninput=()=>moInput(r));moUI();
  legend.innerHTML=`<div class="lgModel"><span><i class="gl"></i>${L('بيوت الكاريان','Karyan houses')}</span><span><i class="ye"></i>${L('مهدوم','Erased')}</span><span><i style="background:#232323;outline:1px solid #6a6a6a"></i>${L('المباني · ملف الراينو','Buildings · her Rhino file')}</span><span><i style="background:#8f8f8b"></i>${L('المساجد','Mosques')}</span><span><i style="background:#a9a9a5"></i>${L('الأرصفة','Sidewalks')}</span><span><i style="background:#74746f"></i>${L('مساحة خضراء','Green plot')}</span><span><i style="background:#b3b3b1"></i>${L('الشوارع','Streets')}</span><span><i class="lp"></i>${L('لمبات: فراشة · ר','Lamps: butterfly · ר')}</span></div>`+
   `<div class="lgCity"><span><i style="background:#5a5a58"></i>${L('المدينة حوله (خافتة)','The city around (dim)')}</span></div>`+
   `<div class="lgScheme"><span><i class="wh"></i>${L('البيوت، السنة الأولى: كل بيت كتلة','Homes, year 1: each house one mass')}</span><span><i class="dash"></i>${L('غرف بعدين: خط بس (زر «بعدين»)','Rooms for later: a line only (“later”)')}</span>`+
@@ -580,4 +671,4 @@ addEventListener('keydown',e=>{if(!active||!(schemeOn&&schemeKind==='res')||!ste
 (function wait(){if(!window.DNA?.ready){setTimeout(wait,1000);return}setTimeout(()=>(window.requestIdleCallback||setTimeout)(()=>build().catch(e=>console.warn('3D',e)),{timeout:9000}),7000)})();
 (function mount(){const a=document.getElementById('scaleLadder');if(!a){setTimeout(mount,500);return}if(document.getElementById('go3d'))return;const b=document.createElement('button');b.id='go3d';b.type='button';b.onclick=()=>active?exit():enter();a.appendChild(b);door(active);
  a.addEventListener('click',e=>{if(active&&e.target.closest('[data-k]'))exit()},true);new MutationObserver(()=>{if(!document.getElementById('go3d')){a.appendChild(b);door(active)}}).observe(a,{childList:true})})();
-window.View3D={open:enter,close:exit,setNight,setAxo,setScheme,setLater,get ready(){return ready},get active(){return active},get debug(){return{setStep,get step(){return stepK},setView,setSection,setProg,setXp,get xp(){return xpA},moSet,moNow:v=>{moT=moGoal=v;const r=moEl?.querySelector('input');if(r)r.value=v*1000;moApply()},xpNow:v=>{xpA=xpGoal=v;applyXp()},get PV(){return PV},get HG(){return HG},get PG(){return PG},get laterG(){return laterG},setLater,placeTrack,get pitG(){return pitG},SCU,get scheme(){return scheme},scene,cam,camP,camO,ctrl,R,fly,pose,mapPose,setAxo,setNight,cityFade,applyEx,setEx:v=>{ex=exGoal=v;applyEx()},fatMats,labels,paintLabel,/* Rhamna anatomy (rhamna.js, 02.12.2026) reads these, nothing else */get model(){return model},get sun(){return sun},get hemi(){return hemi},get M(){return M},groundY,get axo(){return axo},get night(){return night},render(){need=true}}}};
+window.View3D={open:enter,close:exit,setNight,setAxo,setScheme,setLater,get ready(){return ready},get active(){return active},get debug(){return{setStep,get step(){return stepK},setView,setSection,setProg,setXp,get xp(){return xpA},moSet,moNow:v=>{moT=moGoal=v;moVals();moApply()},moVal:(k,v)=>{MOV[k]=v;moVals();moApply()},get moCounts(){return MO&&IP?moCount(moState(moY())):null},get MO(){return MO},moAxo,xpNow:v=>{xpA=xpGoal=v;applyXp()},get PV(){return PV},get HG(){return HG},get PG(){return PG},get laterG(){return laterG},setLater,placeTrack,get pitG(){return pitG},SCU,get scheme(){return scheme},scene,cam,camP,camO,ctrl,R,fly,pose,mapPose,setAxo,setNight,cityFade,applyEx,setEx:v=>{ex=exGoal=v;applyEx()},fatMats,labels,paintLabel,/* Rhamna anatomy (rhamna.js, 02.12.2026) reads these, nothing else */get model(){return model},get sun(){return sun},get hemi(){return hemi},get M(){return M},groundY,get axo(){return axo},get night(){return night},render(){need=true}}}};
