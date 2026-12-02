@@ -92,7 +92,12 @@ body.d17guide2 #mapStrip{opacity:.2}
 #d17sec button.on{color:#F3F3ED;background:#232323;box-shadow:inset 0 -2px 0 #F3F3ED}
 body.d17sections #rhamnaGo{display:none!important}
 body.d17sections .navigator>#currentChapter{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:0!important;overflow:hidden!important;opacity:0!important;pointer-events:none!important}
+@media (max-width:1143px){#mapStrip .yr{width:52px}#mapStrip .yrs,#mapStrip .how,#mapStrip .num{left:min(max(50%,513px),calc(100% - 175px));right:auto;transform:translateX(-50%)}#mapStrip .num{white-space:nowrap}#mapStrip .docs{right:24px;gap:12px}#mapStrip .doc>div:not(.film){display:none}#mapStrip .doc img{height:64px}#mapStrip .film{width:64px;height:64px;font-size:9.5px}}
+@media (max-width:900px){#mapStrip .docs{display:none}}
 @media (max-width:820px){#mapStrip .docs{display:none}#mapStrip .yr{width:48px}#mapStrip .num{font-size:20px}#d17sec button{padding:0 8px}}`;
+  /* the two rules above: her note 02.12, at 1024 px the booklet's 174 covered the 2026 bar. From 1143 px down the years get
+     narrower and stay right of the scale ladder (24 + 300 px), the booklet and the film keep their pictures only; under 900 px
+     they leave the strip (both stay in the CITY menu). */
   document.head.appendChild(css);
 
   function stats() {
