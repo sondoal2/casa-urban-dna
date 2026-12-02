@@ -20,6 +20,18 @@ window.SecMenu = (() => {
   const bar = () => shown($('#archiveBar'));
   const inBar = s => () => when(bar, () => { const b = $('#archiveBar ' + s); if (b && !b.classList.contains('on')) b.click() });
 
+  // the seven City layers, now inside CASA (her call 02.12: one line of levels, CITY is the city's own scale)
+  const CITY = () => [
+    ['density', T('الكثافة', 'Density', 'צפיפות')], ['morph', T('المورفولوجيا', 'Morphology', 'מורפולוגיה')],
+    ['centre', T('مركز المدينة', 'City centre', 'מרכז העיר')], ['climate', T('المناخ', 'Climate', 'אקלים')],
+    ['human', T('البعد الإنساني', 'Human dimension', 'הממד האנושי')], ['history', T('التطور التاريخي', 'Historical development', 'התפתחות היסטורית')],
+    ['renewal', T('التجديد الحضري', 'Urban renewal', 'התחדשות עירונית')]];
+  function cityGo(k) {
+    if (k !== 'morph') { press(`#chapterMenu .menuHome>[data-ex13=${k}]`); return }
+    t(() => Sections.closeAll('city'));
+    const n = $('.headerActions .navigator'); if (!n || !n.classList.contains('open')) press('#currentChapter');
+    setTimeout(() => press('#chapterMenu .menuHome>[data-submenu=morph]'), 80);
+  }
   // built at each open, so the texts follow the language
   const lists = () => ({
     map: [
@@ -37,10 +49,15 @@ window.SecMenu = (() => {
        () => t(() => Booklet.open())],
       [T('الفيلم · TWO CLOCKS', 'The film · TWO CLOCKS', 'הסרט · TWO CLOCKS'),
        T('ساعتان: ساعة الهدم وساعة الناس.', 'Two clocks: the clock of demolition and the clock of the people.', 'שני שעונים: שעון ההריסה ושעון האנשים.'),
-       () => t(() => Film.open())]
+       () => t(() => Film.open())],
+      ...CITY().map(([k, n], i) => [n, '', () => cityGo(k), i === 0 ? 'gap' : ''])
     ],
-    // her order (02.12): why, the karyan today, the aerials, the State plan, the notice, its anatomy, the model
-    rh: RH().map((st, i) => [st[0], st[1], () => rhGo(i)])
+    // her order (02.12): why, the karyan today, the aerials, the State plan, the notice, its anatomy; then (her call, same day)
+    // the interests live inside the karyan, and the 3D model too, since the scale strip at the foot is gone
+    rh: RH().map((st, i) => [st[0], st[1], () => rhGo(i)]).concat([
+      [T('المصالح · 1:1000', 'Interests · 1:1 000', 'אינטרסים · 1:1000'), '', () => { rhStep = null; stopYears(); drawNext(); lv = 'rh'; sub = 's1000'; paint(); press('#scaleLadder [data-k=s1000]') }, 'gap'],
+      [window.View3D && View3D.active ? T('ثنائي الأبعاد', '2D', 'דו־ממד') : T('المجسّم 3D', '3D model', 'מודל 3D'), '', () => { stopYears(); press('#go3d') }]
+    ])
   });
 
 
@@ -83,7 +100,7 @@ window.SecMenu = (() => {
   }
   function rhGo(i) {
     const S = RH(); if (i < 0 || i >= S.length) return;
-    rhStep = i; t(S[i][2]); drawNext();
+    rhStep = i; sub = null; lv = 'rh'; t(S[i][2]); drawNext();
   }
   let nx = null;
   function drawNext() {
@@ -92,7 +109,7 @@ window.SecMenu = (() => {
     const S = RH(), n = S.length, last = rhStep === n - 1, rtl = document.documentElement.dir === 'rtl';
     nx.innerHTML = `<span class="rn" dir="ltr">0${rhStep + 1} / 0${n}</span><b>${S[rhStep][0]}</b>` +
       (rhStep > 0 ? `<button data-g="-1" aria-label="${T('السابق', 'back', 'הקודם')}">${rtl ? '→' : '←'}</button>` : '') +
-      (last ? '' : `<button data-g="1" class="nn">${T('التالي', 'next', 'הבא')}: ${S[rhStep + 1][0]} ${rtl ? '←' : '→'}</button>`) +
+      (last ? '' : `<button data-g="1" class="nn" aria-label="${T('التالي', 'next', 'הבא')}">${rtl ? '←' : '→'}</button>`) +
       `<button data-g="x" aria-label="${T('إغلاق', 'close', 'סגירה')}">×</button>`;
     nx.querySelectorAll('[data-g]').forEach(b => b.onclick = e => { e.stopPropagation(); const g = b.dataset.g; if (g === 'x') { rhStep = null; stopYears(); drawNext() } else rhGo(rhStep + +g) });
     nx.hidden = false; placeNext();
@@ -238,7 +255,7 @@ html[lang=ar] #tourText,html[lang=he] #tourText{font:300 25px/1.7 'Noto Kufi Ara
   function openMenu(k, btn) {
     if (!menu) { menu = document.createElement('nav'); menu.id = 'secMenu'; document.body.appendChild(menu) }
     const items = lists()[k];
-    menu.innerHTML = items.map((it, i) => `<button data-i="${i}" style="--d:${i * 85}ms"><b><small>0${i + 1}</small>${it[0]}<em>↗</em></b><span>${it[1]}</span></button>`).join('');
+    menu.innerHTML = items.map((it, i) => `<button data-i="${i}" class="${it[3] ? 'smGap' : ''}" style="--d:${i * 85}ms"><b><small>${String(i + 1).padStart(2, "0")}</small>${it[0]}<em>↗</em></b><span>${it[1]}</span></button>`).join('');
     menu.querySelectorAll('button').forEach(b => b.onclick = e => { e.stopPropagation(); const f = items[+b.dataset.i][2]; closeMenu(); t(f) });
     menu.hidden = false; openK = k; btn.classList.add('open'); place(k, btn);
   }
@@ -260,8 +277,16 @@ html[lang=ar] #tourText,html[lang=he] #tourText{font:300 25px/1.7 'Noto Kufi Ara
     // 02.12 her note (11 not done): the menu falls in tick-tick at once, like CITY. The words open first;
     // the section's own work (the map loading, ~0.7 s) runs two frames later, so it cannot freeze the stagger
     seg.addEventListener('click', e => {
-      const b = e.target.closest('[data-sk]'); if (!b || e.smPass) return;
-      const k = b.dataset.sk;
+      if (e.smPass) return;
+      const out3d = () => { if (window.View3D && View3D.active) press('#go3d') };
+      const c = e.target.closest('[data-s=city]');
+      if (c) {
+        e.stopImmediatePropagation(); e.preventDefault(); closeMenu(); out3d();
+        if ($('.headerActions .navigator.open')) press('#currentChapter');
+        rhStep = null; stopYears(); drawNext(); lv = 'city'; sub = null; paint(); press('#scaleLadder [data-k=district]'); return;
+      }
+      const b = e.target.closest('[data-sk]'); if (!b) return;
+      const k = b.dataset.sk; lv = k; sub = null; paint(); if (k === 'map') out3d();
       if (openK === k) { closeMenu(); return }
       e.stopImmediatePropagation(); e.preventDefault();
       if (k === 'map') { rhStep = null; stopYears(); drawNext() }
@@ -271,8 +296,7 @@ html[lang=ar] #tourText,html[lang=he] #tourText{font:300 25px/1.7 'Noto Kufi Ara
         if (openK === k) setTimeout(() => openK === k && place(k, b), 0);
       }, 30)));
     }, true);
-    seg.querySelector('[data-s=city]')?.addEventListener('click', closeMenu);
-    findMark(); corner();
+    findMark(); corner(); paint(); setInterval(paint, 500);
   }
   document.addEventListener('click', e => { if (e.isTrusted && menu && !menu.hidden && !e.target.closest('#secMenu,#d17sec')) closeMenu() }, true);
   addEventListener('keydown', e => { if (e.key === 'Escape') closeMenu() });
@@ -352,21 +376,32 @@ html[lang=ar] #tourText,html[lang=he] #tourText{font:300 25px/1.7 'Noto Kufi Ara
     if (!ru.classList.contains('smOpen')) { e.preventDefault(); e.stopImmediatePropagation(); ru.classList.add('smOpen'); [...ru.children].forEach((x, i) => x.style.animationDelay = (i * 50) + 'ms') }
   }, true);
 
+  /* ---------- the levels: CASA 1:40 000 · SIDI MOUMEN 1:10 000 · ER-RHAMNA 1:2 000 ---------- */
+  let lv = null, sub = null;
+  function paint() {
+    const seg = $('#d17sec'); if (!seg) return;
+    if (!lv) lv = seg.querySelector('[data-s=rh].on') ? 'rh' : 'map';
+    const L = { map: [T('كازا', 'CASA', 'קזבלנקה'), '1:40 000'], city: [T('سيدي مومن', 'SIDI MOUMEN', 'סידי מומן'), '1:10 000'],
+      rh: [T('الرحامنة', 'ER-RHAMNA', 'ER-RHAMNA'), sub === 's1000' ? '1:1 000' : '1:2 000'] };
+    for (const [k, [w, sc]] of Object.entries(L)) {
+      const b = seg.querySelector(`[data-s=${k}]`); if (!b) continue;
+      const h = `${w}<small dir="ltr">${sc}</small>`; if (b.innerHTML !== h) b.innerHTML = h;
+      b.classList.toggle('smOn', k === lv);
+    }
+  }
   /* ---------- the Morphology submenu says City, not Explore ---------- */
   setInterval(() => { const s = $('#chapterMenu .menuBack span'); const v = T('المدينة', 'City', 'העיר'); if (s && s.textContent !== v) s.textContent = v }, 700);
 
   /* ---------- the tour: dark, one thing lit, large words, it takes you there ---------- */
   const STEPS = () => [
     { sel: ['#d17sec [data-s=map]', '#secMenu'], go: () => { const b = $('#d17sec [data-s=map]'); if (openK !== 'map') b.click() },
-      h: T('الرصد', 'MAPPING', 'מיפוי'), p: T('174 كاريانًا مُحيت بين 2015 و2026، بالأصفر. من هنا: الهدم، كيف رسمنا، الكتيّب والفيلم.', '174 karyans erased between 2015 and 2026, in yellow. From here: the demolitions, how we mapped, the booklet and the film.', '174 קריאנים נמחקו בין 2015 ל-2026, בצהוב.') },
-    { sel: ['#d17sec [data-s=city]', '#chapterMenu'], go: () => { closeMenu(); const n = $('.headerActions .navigator'); if (!n || !n.classList.contains('open')) $('#d17sec [data-s=city]').click() },
-      h: T('المدينة', 'CITY', 'העיר'), p: T('سبع طبقات تقرأ الدار البيضاء: الكثافة، الشكل، المركز، المناخ، الناس، التاريخ، التجديد.', 'Seven layers that read Casablanca: density, form, centre, climate, people, history, renewal.', 'שבע שכבות שקוראות את קזבלנקה.') },
-    { sel: ['#d17sec [data-s=rh]', '#secMenu'], go: () => { const n = $('.headerActions .navigator.open'); if (n) $('#currentChapter')?.click(); const b = $('#d17sec [data-s=rh]'); if (openK !== 'rh') b.click() }, wait: 2600,
-      h: T('الرحامنة', 'ER-RHAMNA', 'ER-RHAMNA'), p: T('الكاريان الذي بدأ محوه: لماذا هو، صوره الجوية، مخطط الدولة، الإشعار، وتشريحه.', 'The karyan whose erasing has begun: why it, its aerials, the State plan, the notice, its anatomy.', 'הקריאן שמחיקתו החלה.') },
-    { sel: ['#scaleLadder'], go: closeMenu,
-      h: T('المقاييس', 'SCALES', 'קני מידה'), p: T('من المدينة كلها إلى الكاريان، بضغطة.', 'From the whole city down to the karyan, in one press.', 'מהעיר כולה עד הקריאן, בלחיצה.') },
+      h: T('كازا', 'CASA', 'קזבלנקה'), p: T('المدينة كلها: 174 كاريانًا مُحيت، وطبقات المدينة السبع.', 'The whole city: 174 karyans erased, and the seven layers of the city.', 'העיר כולה: 174 קריאנים שנמחקו, ושבע שכבות העיר.') },
+    { sel: ['#d17sec [data-s=city]'], go: () => { closeMenu(); $('#d17sec [data-s=city]').click() }, wait: 2400,
+      h: T('سيدي مومن', 'SIDI MOUMEN', 'סידי מומן'), p: T('الحيّ حول الكاريان.', 'The district around the karyan.', 'הרובע סביב הקריאן.') },
+    { sel: ['#d17sec [data-s=rh]', '#secMenu'], go: () => { const b = $('#d17sec [data-s=rh]'); if (openK !== 'rh') b.click() }, wait: 2600,
+      h: T('الرحامنة', 'ER-RHAMNA', 'ER-RHAMNA'), p: T('الكاريان، خطوة بعد خطوة.', 'The karyan, step after step.', 'הקריאן, צעד אחר צעד.') },
     { sel: ['#navBack'], go: closeMenu,
-      h: T('رجوع', 'BACK', 'חזרה'), p: T('يغلق أي نافذة. وعلى الخريطة كلها، يرجع للغلاف.', 'It closes any window. On the whole map, it takes you back to the cover.', 'סוגר כל חלון. על המפה כולה, חוזר לשער.') }
+      h: T('رجوع', 'BACK', 'חזרה'), p: T('يغلق أي نافذة، أو يرجع للغلاف.', 'Closes any window, or back to the cover.', 'סוגר כל חלון, או חזרה לשער.') }
   ];
   let lit = null, txt = null, step = 0, tT = null;
   function tourEnd() { if (lit) lit.hidden = true; if (txt) txt.hidden = true; clearTimeout(tT); closeMenu() }
@@ -455,3 +490,16 @@ html[lang=ar] #tourText,html[lang=he] #tourText{font:300 25px/1.7 'Noto Kufi Ara
 (()=>{const c=document.createElement('style');c.textContent='#secMenu button:nth-child(1){margin-inline-start:9px}#secMenu button:nth-child(2){margin-inline-start:18px}#secMenu button:nth-child(3){margin-inline-start:27px}';document.head.appendChild(c)})();
 /* 02.12 her note (11): CITY also lifts the whole list 7 px while the lines come in, one after the other */
 (()=>{const c=document.createElement('style');c.textContent='#secMenu:not([hidden]){animation:smBox .17s both}@keyframes smBox{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}#rhNext:not([hidden]){animation:smBox .17s both}';document.head.appendChild(c)})();
+
+/* 02.12 her call: one line of levels at the top (CASA / SIDI MOUMEN / ER-RHAMNA), nothing at the foot left; few words, the explanation only in the card */
+(()=>{const c=document.createElement('style');c.textContent=`
+body #d17sec button.on::after{display:none}
+body #d17sec button.on{color:#8C8D91}
+body #d17sec button.smOn{color:#F3F3ED}
+body #d17sec button.smOn::after{content:'';display:block;position:absolute;inset-inline:6px;bottom:0;height:2px;background:#FFC20E}
+body #d17sec button small{display:none;font:400 9px/1 'Readex Pro',Arial,sans-serif;color:#FFC20E;margin-inline-start:6px;letter-spacing:0}
+body #d17sec button.smOn small{display:inline}
+#secMenu button.smGap{margin-top:12px}
+#scaleLadder{display:none!important}
+#mapStrip .docs,#mapStrip .how,#mapStrip .num small,#coord{display:none!important}
+`;document.head.appendChild(c)})();
