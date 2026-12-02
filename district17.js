@@ -125,7 +125,7 @@ body.d17guide2 header .headerActions,body.d17guide2 #mapReadout{opacity:.2;trans
     const W = innerWidth, H = innerHeight, w0 = BX[2] - BX[0], h0 = BX[3] - BX[1];
     let left, top, w, h;
     if (mode === 'cover') { K = Math.min((W - 220) / w0, (H - 60) / h0); w = w0 * K; h = h0 * K; left = (W - w) / 2; top = (H - h) / 2 }
-    else { w = Math.min(440, W * .28); h = h0 * w / w0; left = 24; top = 16 }
+    else { w = Math.min(340, W * .22); h = h0 * w / w0; left = 24; top = 16 }   // her note 02.12: smaller, it covered the north-west (was 440 / .28)
     Object.assign(svg.style, { left: left + 'px', top: top + 'px', width: w + 'px', height: h + 'px' });
     if (mode === 'cover') { const fs = (16 / K).toFixed(2); for (const k of ['rh', 'th', 'hint']) labs[k].setAttribute('font-size', fs) }
     else { hint2.style.left = (left + w + 22) + 'px'; hint2.style.top = (top + h * .42) + 'px' }

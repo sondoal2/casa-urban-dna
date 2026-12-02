@@ -26,11 +26,27 @@ window.Sections = (() => {
       t(() => { if (window.Rhamna && (on(Rhamna.on) || on(Rhamna.on3d))) Rhamna.close() });
       t(() => { if (window.View3D && on(View3D.active)) View3D.close() });
     }
-    if (keep !== 'city') t(() => { if (window.Ex13 && on(Ex13.active)) Ex13.close() });
+    if (keep !== 'city') t(() => {     // the chapter and its layers: also a layer still on or fading with no chapter open
+      const st = window.Ex13 && Ex13.state, lit = !!st && Object.keys(st).some(k => st[k] && (st[k].on || st[k].fade > .01));
+      if (window.Ex13 && (on(Ex13.active) || lit || window.Ex13World)) Ex13.close();
+    });
+    plain();
     t(() => { const S = Imagery.state; if (S.enabled || S.swipe || S.plans) { S.enabled = false; S.swipe = false; S.plans = false; if (Imagery.sync) Imagery.sync() } });
     document.querySelectorAll('#windowStage [data-winaction="close"]').forEach(b => t(() => b.click()));   // the karyan card and any tool window
     t(() => window.Search && Search.clear && Search.clear());                                             // the last flight's label and outline
   }
+  // Her glitch (02.12, published site, Mapping open): coloured cells over all of Casa = the 1.2 fabric-families grid of atlas.js.
+  // atlas.js starts in mode 'families' and app.js turns it to 'footprints' only at the end of its start-up chain (masks + study.json),
+  // so on a slow line Mapping showed the grid for seconds (or for good if that chain fails). It is not part of this atlas: keep it off,
+  // unless the old atlas window itself is open.
+  function plain() {
+    t(() => {
+      if (!window.Atlas || (Atlas.mode !== 'families' && Atlas.mode !== 'review')) return;
+      if (document.querySelector('#windowStage .win[data-id="atlas"], #windowStage .win[data-id="familyLegend"], #windowStage .win[data-id="review"], #transition.active')) return;
+      Atlas.mode = 'footprints'; if (typeof render === 'function') render();
+    });
+  }
+  plain(); setInterval(plain, 300);
   document.addEventListener('click', e => {
     const b = e.target.closest ? e.target.closest('#chapterMenu button, #scaleLadder [data-k="karyan"], #go3d') : null;
     if (!b || b.hidden) return;
