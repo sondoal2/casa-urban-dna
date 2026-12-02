@@ -272,7 +272,9 @@ html[lang=ar] #tourText,html[lang=he] #tourText{font:300 25px/1.7 'Noto Kufi Ara
   }
   function hook() {
     const seg = $('#d17sec'); if (!seg) { setTimeout(hook, 600); return }
-    for (const k of ['map', 'rh']) {
+    // 02.12 her call: MAPPING has no list any more, it is only the way back to the map (everything else is already on the screen)
+    seg.addEventListener('click', e => { if (e.target.closest('[data-s=map]')) { closeMenu(); lv = 'map'; sub = null; paint(); if (window.View3D && View3D.active) press('#go3d') } }, true);
+    for (const k of ['rh']) {
       const b = seg.querySelector(`[data-s=${k}]`); if (!b || b.dataset.sm) continue; b.dataset.sm = '1';
       b.dataset.sk = k;
     }
@@ -401,7 +403,7 @@ html[lang=ar] #tourText,html[lang=he] #tourText{font:300 25px/1.7 'Noto Kufi Ara
 
   /* ---------- the tour: dark, one thing lit, large words, it takes you there ---------- */
   const STEPS = () => [
-    { sel: ['#d17sec [data-s=map]', '#secMenu'], go: () => { const b = $('#d17sec [data-s=map]'); if (openK !== 'map') b.click() },
+    { sel: ['#d17sec [data-s=map]', '#mapStrip .how'], go: () => { closeMenu(); $('#d17sec [data-s=map]').click() }, wait: 1500,
       h: T('الرصد', 'MAPPING', 'מיפוי'), p: T('174 كاريانًا مُحيت بين 2015 و2026.', '174 karyans erased between 2015 and 2026.', '174 קריאנים נמחקו בין 2015 ל-2026.') },
     { sel: ['#d17sec [data-s=city]', '#secMenu'], go: () => { if (openK !== 'city') $('#d17sec [data-s=city]').click() },
       h: T('كازا', 'CASA', 'קזבלנקה'), p: T('سبع طبقات تقرأ المدينة.', 'Seven layers that read the city.', 'שבע שכבות שקוראות את העיר.') },
@@ -508,7 +510,7 @@ body #d17sec>button small{display:none;font:400 9px/1 'Readex Pro',Arial,sans-se
 body #d17sec>button.smOn small{display:inline}
 #secMenu button.smGap{margin-top:12px}
 #scaleLadder{display:none!important}
-#mapStrip .how,#mapStrip .num small,#coord{display:none!important}
+#mapStrip .num small,#coord{display:none!important}
 `;document.head.appendChild(c)})();
 /* 02.12 her call: the levels one under the other. Only the level you are in shows; pointing drops the others down (like the first Explore), leaving folds them.
    The words of the header get air between them. The long texts (why / notice) leave the drawing for the side, over a soft dark edge, no box. */
@@ -552,3 +554,43 @@ body #d17sec>button.smOn,body #d17sec>button.open{color:#F3F3ED!important}
 body #d17sec>button:hover{color:#FFC20E!important}
 body #d17sec>button+button::before{display:block!important}
 `;document.head.appendChild(c)})();
+
+/* 02.12 her call: "How we mapped" is a small tab «اشرح» under the years, black like the header */
+(()=>{const c=document.createElement('style');c.textContent=`
+#mapStrip .how{background:#0A0A0A!important;color:#F3F3ED!important;border:0!important;border-radius:0!important;padding:3px 8px 4px!important;text-decoration:none!important;font:700 12px/1.3 Arial,sans-serif!important;letter-spacing:.04em}
+html[lang=ar] #mapStrip .how,html[lang=he] #mapStrip .how{font:500 12px/1.6 'Noto Kufi Arabic',Tahoma,sans-serif!important}
+#mapStrip .how:hover{color:#FFC20E!important}
+`;document.head.appendChild(c);
+setInterval(()=>{const h=document.querySelector('#mapStrip .how');if(!h)return;const l=window.Locale?Locale.language:'ar',v=l==='ar'?'اشرح':l==='he'?'הסבר':'EXPLAIN';if(h.textContent!==v)h.textContent=v},600)})();
+
+/* 02.12 her note «والكارد مو لغتنا البصرية»: the karyan card (change-scan window) in our language. Black, no grey panel, no border,
+   white words, yellow only for what is erased or switched on. Fewer words: the question, the hint, the summary that repeats the strip
+   and the "how we mapped" fold go (the «اشرح» tab carries it). What stays: the site, its numbers, before / after, Compare. */
+(()=>{const W='section.win[data-id="changeScan"]',c=document.createElement('style');c.textContent=`
+${W}{background:#0A0A0A!important;border:0!important;border-radius:0!important;box-shadow:0 20px 48px rgba(0,0,0,.6)!important;color:#F3F3ED!important}
+${W} .winbar{background:#0A0A0A!important;border:0!important;box-shadow:none!important}
+${W} .wintitle,${W} .wintitle *{color:#F3F3ED!important;font:700 11px/1.2 Arial,sans-serif!important;letter-spacing:.1em}
+${W} .wincontrols button{color:#F3F3ED!important;background:none!important;border:0!important}
+${W} .wincontrols button:hover{color:#FFC20E!important}
+${W} .winbody{background:#0A0A0A!important;color:#F3F3ED!important}
+${W} .winbody>.lead,${W} .winbody>p.tiny,${W} .winbody>.card:not(:has(.evidencePair)),${W} .winbody>details.howMapped,${W} .winbody>[data-v4-toggle]{display:none!important}
+${W} .menuGrid{background:none!important;border:0!important;padding:0!important;margin:0 0 10px!important;display:flex!important;gap:16px!important}
+${W} button.action{background:none!important;color:#F3F3ED!important;border:0!important;border-bottom:1px solid #F3F3ED!important;border-radius:0!important;box-shadow:none!important;
+ padding:2px 0 3px!important;min-height:0!important;font:700 12px/1.3 Arial,sans-serif!important;letter-spacing:.03em;cursor:pointer}
+${W} button.action[aria-pressed=true]{color:#FFC20E!important;border-bottom-color:#FFC20E!important}
+${W} button.action:hover{color:#FFC20E!important;border-bottom-color:#FFC20E!important}
+${W} .card{background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:0!important;margin:0!important}
+${W} .card p.tiny{color:#b9b8b2!important;font-size:11.5px!important;line-height:1.6!important}
+${W} .card p.tiny b{color:#F3F3ED!important}
+${W} .card p.tiny:first-child b:last-of-type{color:#FFC20E!important}
+${W} .card button.action{border-bottom:0!important;padding:0!important;margin-inline-start:12px!important;font-size:12px!important}
+${W} .card p.tiny:first-child{display:flow-root!important}
+${W} .wintitle small{margin:0 8px!important;opacity:.6}
+${W} .wintitle{unicode-bidi:isolate}
+${W} .evidencePair figure{background:none!important;border:0!important;margin:0!important}
+${W} .evidencePair figcaption{color:#F3F3ED!important;font:700 11px/1.4 Arial,sans-serif!important;letter-spacing:.03em}
+${W} .evidencePair canvas{border:0!important;border-radius:0!important;background:#161616!important}
+html[lang=ar] ${W} button.action,html[lang=ar] ${W} .evidencePair figcaption,html[lang=he] ${W} button.action{font:600 12px/1.6 'Noto Kufi Arabic',Tahoma,sans-serif!important;letter-spacing:0}
+`;document.head.appendChild(c)})();
+/* 02.12 the «اشرح» text: the same black ground as the karyan card (no grey box), so the words don't fight the map */
+(()=>{const c=document.createElement('style');c.textContent=`#mapStrip .panel{background:#0A0A0A!important;padding:20px 22px!important;box-shadow:0 20px 48px rgba(0,0,0,.6)!important;text-shadow:none!important}`;document.head.appendChild(c)})();
