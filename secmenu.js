@@ -57,9 +57,7 @@ window.SecMenu = (() => {
     [T('إشعار الإخلاء', 'The eviction notice', 'צו הפינוי'), T('7.11.2026: «بلوك 10» يُخلى خلال 15 يومًا.', '7.11.2026: "block 10" to be cleared within 15 days.', '7.11.2026: "בלוק 10" יפונה תוך 15 יום.'),
      () => rhState({ y: null, notice: true })],
     [T('تشريح الكاريان', 'Anatomy of the karyan', 'האנטומיה של הקריאן'), T('الشمس والريح بين البيوت، على المجسّم، بمقياس 1:2000.', 'Sun and wind between the houses, on the model, at 1:2 000.', 'שמש ורוח בין הבתים, על המודל, ב-1:2000.'),
-     () => { stopYears(); press('#scaleLadder [data-k=karyan]') }],
-    [T('المجسّم الثلاثي', 'The 3D model', 'המודל התלת־ממדי'), T('الكاريان والمدينة حوله بالارتفاعات، وما نقترحه.', 'The karyan and the city around it, with heights, and what we propose.', 'הקריאן והעיר סביבו, עם גבהים, ומה שאנחנו מציעים.'),
-     () => { stopYears(); const b = $('#go3d') || [...document.querySelectorAll('#scaleLadder button')].find(x => /3D/.test(x.textContent)); if (b) b.click() }]
+     () => { stopYears(); press('#scaleLadder [data-k=karyan]') }]
   ];
   let rhStep = null, yT = null;
   function stopYears() { clearTimeout(yT); yT = null }
@@ -180,6 +178,17 @@ body.d17corner #d17 svg{transform:scale(var(--d17k,1));transform-origin:0 0;tran
 #archiveBar .arRuler:not(.smOpen)>button.on::after{content:' ▴';color:#8C8D91}
 #archiveBar .arRuler.smOpen{display:flex;flex-direction:column-reverse;position:absolute;bottom:0;z-index:3}
 #archiveBar .arRuler.smOpen>button{background:#0A0A0A;animation:smIn .18s both}
+/* the archive bar keeps the year and the hand tracing only: the State plan, the notice and why are in the ER-RHAMNA menu */
+#archiveBar .arPlan{display:none!important}
+#archiveBar button,#archiveBar label,#archiveBar .arT{border:0!important;border-radius:0!important;background:#0A0A0A!important;color:#F3F3ED;padding:3px 7px 4px}
+#archiveBar .arT{color:#8C8D91}
+/* CITY: one line under each layer, its own question */
+#chapterMenu .menuHome>button{flex-wrap:wrap}
+/* the small «1.3 · CITY ID» label sat on the search mark */
+#chapterMenu .menuHome>.menuLabel{display:none}
+#chapterMenu .menuHome>button .smQ{display:none}
+#chapterMenu .menuHome>button:is(:hover,:focus-visible) .smQ{flex-basis:100%;display:block;white-space:normal;width:260px;font:400 12px/1.35 'Readex Pro',Arial,sans-serif;color:#a0a09a;text-align:start;margin-top:1px}
+html[lang=ar] #chapterMenu .menuHome>button .smQ,html[lang=he] #chapterMenu .menuHome>button .smQ{font:400 11px/1.6 'Noto Kufi Arabic',Tahoma,sans-serif}
 /* no vertical scroll bars anywhere: the panels still scroll with the wheel or a finger */
 *{scrollbar-width:none}
 *::-webkit-scrollbar{width:0;height:0;display:none}
@@ -401,6 +410,22 @@ html[lang=ar] #tourText,html[lang=he] #tourText{font:300 25px/1.7 'Noto Kufi Ara
   }
   document.addEventListener('click', e => { if (e.target.closest('#mapStrip .how,#secMenu')) { setTimeout(clear, 80); setTimeout(clear, 700) } });
   addEventListener('resize', clear);
+  const CQ = {
+    density: ['أين المدينة كثيفة — بالناس أم بالبناء؟', 'Where is the city dense — in people or in buildings?'],
+    morph: ['مِمّ صُنعت المدينة، وأين يتبدّل منطقها؟', 'What is the city made of, and where does its logic change?'],
+    centre: ['أين القلب — وهل هو واحد؟', 'Where is the heart — and is there only one?'],
+    climate: ['أين الحرّ وأين أقل — وبكم درجة؟', 'Where is it hot, where less — and by how much?'],
+    human: ['أين الناس فعلًا — أين يشترون ويلتقون؟', 'Where are people actually — buying, meeting?'],
+    history: ['كيف نمت المدينة، ومن خطّطها، وبأي لغة معمارية؟', 'How did the city grow, who planned it, and in which architectural language?'],
+    renewal: ['أين تُعاد كتابة المدينة اليوم، ومن يقرر، ولمن؟', 'Where is the city being rewritten today, who decides, and for whom?']
+  };
+  setInterval(() => {
+    for (const [k, q] of Object.entries(CQ)) {
+      const b = $(k === 'morph' ? '#chapterMenu .menuHome>[data-submenu=morph]' : `#chapterMenu .menuHome>[data-ex13=${k}]`); if (!b) continue;
+      let sp = b.querySelector('.smQ'); if (!sp) { sp = document.createElement('span'); sp.className = 'smQ'; sp.setAttribute('data-no-translate', ''); b.appendChild(sp) }
+      const v = T(q[0], q[1], q[1]); if (sp.textContent !== v) sp.textContent = v;
+    }
+  }, 700);
   hook();   // last: it uses the corner and search parts declared above
   return { open: openMenu, close: closeMenu, tour: () => tourShow(0) };
 })();
