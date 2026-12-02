@@ -250,5 +250,39 @@ body.d17guide2 header .headerActions,body.d17guide2 #mapReadout{opacity:.2;trans
   if (document.getElementById('welcome')) init(); else document.addEventListener('DOMContentLoaded', init);
   // the Mapping strip (mapping.js) picks a year: the corner shows the karyans erased up to it in yellow, the later ones white again
   function upTo(y) { if (!D) return; for (const q of D.pieces) if (q.el) q.el.classList.toggle('later', q.y > y) }
+
+  // ---------- 02.12.2026 her first note: «لو كل كاريان أضغط عليه يزوّم على الكاريان على الخريطة ويظهر القبل وبعد والسنة» ----------
+  // Tested on the published site with real presses: the cover and the corner fly and open the card; a press on a yellow site on the
+  // map opened the card (change-scan.js: the years, the two archive pictures) but left the map where it was, the site 20 px across.
+  // (1) A real press on a site on the map now flies the map onto it, the corner's own flight. Synthetic presses are left alone (the
+  //     corner's card() presses the map after its flight); so is a site already framed or closer, and a city chapter (its own camera).
+  {
+    let d0 = null;
+    addEventListener('pointerdown', e => { d0 = e.isTrusted && e.target.id === 'map' ? [e.clientX, e.clientY] : null }, true);
+    addEventListener('click', e => {
+      if (!d0 || !e.isTrusted || e.target.id !== 'map' || Math.hypot(e.clientX - d0[0], e.clientY - d0[1]) > 5) return;
+      if ((typeof windows !== 'undefined' && windows.has('demoReview')) || (window.Ex13 && Ex13.active)) return;
+      const g = window.Threats && Threats.hitSite ? Threats.hitSite(e.clientX, e.clientY) : null;
+      if (!g || !window.Search || !Search.fly || typeof screen !== 'function' || typeof view === 'undefined') return;
+      const a = screen(g.b[0], g.b[1]), b = screen(g.b[2], g.b[3]), W = innerWidth, H = innerHeight;
+      const s1 = Math.min(3, Math.min(W / Math.max(g.b[2] - g.b[0], 1), H / Math.max(g.b[3] - g.b[1], 1)) * .45);   // Search.fly's own frame
+      if (view.s >= s1 * .8 && Math.abs((a[0] + b[0]) / 2 - W / 2) < W * .35 && Math.abs((a[1] + b[1]) / 2 - H / 2) < H * .35) return;
+      if (svg) { svg.querySelectorAll('.sel').forEach(x => x.classList.remove('sel')); const p = byId.get(g.id); if (p && p.el) p.el.classList.add('sel') }
+      Search.fly({ ar: g.id, en: g.id, b: g.b, kind: 'site', geo: { rings: g.rings } }, { T: 1500, fit: .45 });
+    });
+  }
+  // (2) The card waits 10 s for the Wayback list before it gives a picture up («النسخة غير متاحة»). A press on the cover soon after
+  //     the site opens can come before the list (one run on the published site: both pictures stayed empty). When the list is in,
+  //     a card with a picture given up is drawn once more (once per site). The status line is empty while a picture loads or once it is in.
+  {
+    let again = '';
+    setInterval(() => {
+      if (typeof refresh !== 'function' || !window.Imagery || !Imagery.sources || !Imagery.sources.some(s => s.release)) return;
+      if (![...document.querySelectorAll('[data-v4-proof-status]')].some(s => s.textContent.trim())) return;
+      const x = document.querySelector('[data-v4-close]'), c = x && x.closest('.card'), id = c && c.querySelector('b');
+      const key = id ? id.textContent : '?'; if (key === again) return;
+      again = key; refresh('changeScan');
+    }, 1000);
+  }
   return { get state() { return state }, start: () => start(null), go: id => { const p = byId.get(id); if (p) go(p) }, upTo };
 })();
