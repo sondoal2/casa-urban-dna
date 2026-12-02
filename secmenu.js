@@ -50,10 +50,10 @@ window.SecMenu = (() => {
       [T('الفيلم · TWO CLOCKS', 'The film · TWO CLOCKS', 'הסרט · TWO CLOCKS'),
        T('ساعتان: ساعة الهدم وساعة الناس.', 'Two clocks: the clock of demolition and the clock of the people.', 'שני שעונים: שעון ההריסה ושעון האנשים.'),
        () => t(() => Film.open())],
-      ...CITY().map(([k, n], i) => [n, '', () => cityGo(k), i === 0 ? 'gap' : ''])
     ],
     // her order (02.12): why, the karyan today, the aerials, the State plan, the notice, its anatomy; then (her call, same day)
     // the interests live inside the karyan, and the 3D model too, since the scale strip at the foot is gone
+    city: CITY().map(([k, n]) => [n, '', () => cityGo(k)]),
     rh: RH().map((st, i) => [st[0], st[1], () => rhGo(i)]).concat([
       [T('المصالح · 1:1000', 'Interests · 1:1 000', 'אינטרסים · 1:1000'), '', () => { rhStep = null; stopYears(); drawNext(); lv = 'rh'; sub = 's1000'; paint(); press('#scaleLadder [data-k=s1000]') }, 'gap'],
       [window.View3D && View3D.active ? T('ثنائي الأبعاد', '2D', 'דו־ממד') : T('المجسّم 3D', '3D model', 'מודל 3D'), '', () => { stopYears(); press('#go3d') }]
@@ -257,11 +257,19 @@ html[lang=ar] #tourText,html[lang=he] #tourText{font:300 25px/1.7 'Noto Kufi Ara
     const items = lists()[k];
     menu.innerHTML = items.map((it, i) => `<button data-i="${i}" class="${it[3] ? 'smGap' : ''}" style="--d:${i * 85}ms"><b><small>${String(i + 1).padStart(2, "0")}</small>${it[0]}<em>↗</em></b><span>${it[1]}</span></button>`).join('');
     menu.querySelectorAll('button').forEach(b => b.onclick = e => { e.stopPropagation(); const f = items[+b.dataset.i][2]; closeMenu(); t(f) });
-    const sg = $('#d17sec'); if (sg && menu.parentNode !== sg) sg.appendChild(menu);
+    if (menu.parentNode !== document.body) document.body.appendChild(menu);
     document.querySelectorAll('#d17sec .open').forEach(b => b.classList.remove('open'));
-    menu.hidden = false; openK = k; btn.classList.add('open'); menu.style.order = (+btn.style.order || 0) + 1;
+    menu.hidden = false; openK = k; place(k, btn);
   }
-  function place(k, btn) { btn.classList.add('open'); if (menu) menu.style.order = (+btn.style.order || 0) + 1 }
+  function place(k, btn) {
+    const r = btn.getBoundingClientRect(), rtl = document.documentElement.dir === 'rtl';
+    menu.style.top = (r.bottom + 4) + 'px';
+    if (rtl) { menu.style.right = (innerWidth - r.right) + 'px'; menu.style.left = 'auto' } else { menu.style.left = r.left + 'px'; menu.style.right = 'auto' }
+    btn.classList.add('open');
+    const m = menu.getBoundingClientRect();
+    if (m.right > innerWidth - 12) { menu.style.left = Math.max(12, innerWidth - 12 - m.width) + 'px'; menu.style.right = 'auto' }
+    if (m.left < 12) { menu.style.left = '12px'; menu.style.right = 'auto' }
+  }
   function hook() {
     const seg = $('#d17sec'); if (!seg) { setTimeout(hook, 600); return }
     for (const k of ['map', 'rh']) {
@@ -275,13 +283,15 @@ html[lang=ar] #tourText,html[lang=he] #tourText{font:300 25px/1.7 'Noto Kufi Ara
       const out3d = () => { if (window.View3D && View3D.active) press('#go3d') };
       const c = e.target.closest('[data-s=city]');
       if (c) {
-        e.stopImmediatePropagation(); e.preventDefault(); closeMenu(); out3d();
-        if ($('.headerActions .navigator.open')) press('#currentChapter');
-        rhStep = null; stopYears(); drawNext(); lv = 'city'; sub = null; paint(); press('#scaleLadder [data-k=district]'); return;
+        e.stopImmediatePropagation(); e.preventDefault();
+        if (openK === 'city') { closeMenu(); return }
+        closeMenu(); out3d(); if ($('.headerActions .navigator.open')) press('#currentChapter');
+        rhStep = null; stopYears(); drawNext(); lv = 'city'; sub = null; paint(); t(() => Sections.closeAll('city'));
+        openMenu('city', c); return;
       }
       const b = e.target.closest('[data-sk]'); if (!b) return;
       const k = b.dataset.sk; lv = k; sub = null; paint(); if (k === 'map') out3d();
-      if (openK === k) { lv = k; sub = null; paint(); return }
+      if (openK === k) { closeMenu(); return }
       e.stopImmediatePropagation(); e.preventDefault();
       if (k === 'map') { rhStep = null; stopYears(); drawNext() }
       closeMenu(); openMenu(k, b);
@@ -375,8 +385,8 @@ html[lang=ar] #tourText,html[lang=he] #tourText{font:300 25px/1.7 'Noto Kufi Ara
   function paint() {
     const seg = $('#d17sec'); if (!seg) return;
     if (!lv) lv = seg.querySelector('[data-s=rh].on') ? 'rh' : 'map';
-    const L = { map: [T('كازا', 'CASA', 'קזבלנקה'), '1:40 000'], city: [T('سيدي مومن', 'SIDI MOUMEN', 'סידי מומן'), '1:10 000'],
-      rh: [T('الرحامنة', 'ER-RHAMNA', 'ER-RHAMNA'), sub === 's1000' ? '1:1 000' : '1:2 000'] };
+    const L = { map: [T('الرصد', 'MAPPING', 'מיפוי'), '1:40 000'], city: [T('كازا', 'CASA', 'קזבלנקה'), '1:40 000'],
+      rh: [T('الكاريان', 'KARYAN', 'הקריאן'), sub === 's1000' ? '1:1 000' : '1:2 000'] };
     for (const [k, [w, sc]] of Object.entries(L)) {
       const b = seg.querySelector(`[data-s=${k}]`); if (!b) continue;
       const h = `${w}<small dir="ltr">${sc}</small>`; if (b.innerHTML !== h) b.innerHTML = h;
@@ -392,11 +402,11 @@ html[lang=ar] #tourText,html[lang=he] #tourText{font:300 25px/1.7 'Noto Kufi Ara
   /* ---------- the tour: dark, one thing lit, large words, it takes you there ---------- */
   const STEPS = () => [
     { sel: ['#d17sec [data-s=map]', '#secMenu'], go: () => { const b = $('#d17sec [data-s=map]'); if (openK !== 'map') b.click() },
-      h: T('كازا', 'CASA', 'קזבלנקה'), p: T('المدينة كلها: 174 كاريانًا مُحيت، وطبقات المدينة السبع.', 'The whole city: 174 karyans erased, and the seven layers of the city.', 'העיר כולה: 174 קריאנים שנמחקו, ושבע שכבות העיר.') },
-    { sel: ['#d17sec [data-s=city]'], go: () => { closeMenu(); $('#d17sec [data-s=city]').click() }, wait: 2400,
-      h: T('سيدي مومن', 'SIDI MOUMEN', 'סידי מומן'), p: T('الحيّ حول الكاريان.', 'The district around the karyan.', 'הרובע סביב הקריאן.') },
+      h: T('الرصد', 'MAPPING', 'מיפוי'), p: T('174 كاريانًا مُحيت بين 2015 و2026.', '174 karyans erased between 2015 and 2026.', '174 קריאנים נמחקו בין 2015 ל-2026.') },
+    { sel: ['#d17sec [data-s=city]', '#secMenu'], go: () => { if (openK !== 'city') $('#d17sec [data-s=city]').click() },
+      h: T('كازا', 'CASA', 'קזבלנקה'), p: T('سبع طبقات تقرأ المدينة.', 'Seven layers that read the city.', 'שבע שכבות שקוראות את העיר.') },
     { sel: ['#d17sec [data-s=rh]', '#secMenu'], go: () => { const b = $('#d17sec [data-s=rh]'); if (openK !== 'rh') b.click() }, wait: 2600,
-      h: T('الرحامنة', 'ER-RHAMNA', 'ER-RHAMNA'), p: T('الكاريان، خطوة بعد خطوة.', 'The karyan, step after step.', 'הקריאן, צעד אחר צעד.') },
+      h: T('الكاريان', 'KARYAN', 'הקריאן'), p: T('الرحامنة، خطوة بعد خطوة.', 'Er-Rhamna, step after step.', 'הקריאן, צעד אחר צעד.') },
     { sel: ['#navBack'], go: closeMenu,
       h: T('رجوع', 'BACK', 'חזרה'), p: T('يغلق أي نافذة، أو يرجع للغلاف.', 'Closes any window, or back to the cover.', 'סוגר כל חלון, או חזרה לשער.') }
   ];
@@ -518,20 +528,7 @@ body:has(#noticeCard:not([hidden]))::after{content:'';display:block!important;op
 html[dir=rtl] body:has(#noticeCard:not([hidden]))::after{right:auto;left:0;background:linear-gradient(to right,rgba(12,12,12,.94) 62%,rgba(12,12,12,0))}
 `;document.head.appendChild(c);
 const go=()=>{const s=document.getElementById('d17sec');if(!s){setTimeout(go,600);return}
- // her note (02.12, «مش سلس»): titles and lists are one column. Pointing at it drops the other titles and opens the list of the
- // level you are in right under its title; nothing moves under the pointer while you are inside (no swapping on hover).
- // A press on another title takes you there (it comes to the top with its list). Leaving the column folds everything.
- let tm = null;
- const on = () => { clearTimeout(tm); if (s.classList.contains('smDrop')) return; s.classList.add('smDrop');
-  const a = s.querySelector('.smOn[data-sk]'); if (a && window.SecMenu && SecMenu.openK !== a.dataset.sk) SecMenu.open(a.dataset.sk, a) };
- // a list opened by a press stays open (the title jumps to the top, away from the pointer) until a press elsewhere or Esc closes it
- let pinned = false;
- document.addEventListener('click', e => { if (!e.isTrusted) return; pinned = !!(e.target.closest && e.target.closest('#d17sec>[data-sk]')) }, true);
- addEventListener('keydown', e => { if (e.key === 'Escape') { pinned = false; s.classList.remove('smDrop') } });
- const off = () => { clearTimeout(tm); tm = setTimeout(() => { if (pinned && window.SecMenu && SecMenu.openK) return; pinned = false; s.classList.remove('smDrop', 'smShut'); window.SecMenu && SecMenu.close() }, 420) };
- document.addEventListener('pointerover', e => {
-  if (e.target.closest && e.target.closest('#d17sec,#rhNext')) on(); else if (s.classList.contains('smDrop')) off();
- });
+ // 02.12 her choice: three words side by side again; nothing on hover, a press opens the list
 };go()})();
 
 /* 02.12 «مش سلس»: titles + list in one column; the column keeps the width of the title you are in and grows toward the screen's inside */
@@ -546,3 +543,12 @@ body:has(#d17sec.smDrop) #rhNext{visibility:hidden}
 `;document.head.appendChild(c)})();
 /* 02.12 her note: black, not grey: the other titles in white too */
 (()=>{const c=document.createElement('style');c.textContent='body #d17sec>button{color:#F3F3ED!important;background:#0A0A0A!important}body #d17sec>button:hover{color:#FFC20E!important}';document.head.appendChild(c)})();
+
+/* 02.12 her choice «3 جنب بعض»: MAPPING / CASA / KARYAN side by side, black; a press opens the list under the word */
+(()=>{const c=document.createElement('style');c.textContent=`
+body #d17sec{flex-direction:row!important;height:auto!important;width:auto!important;align-items:flex-start!important}
+body #d17sec>button{display:block!important;order:0!important;color:#F3F3ED!important;background:#0A0A0A!important}
+body #d17sec>button.smOn,body #d17sec>button.open{color:#F3F3ED!important}
+body #d17sec>button:hover{color:#FFC20E!important}
+body #d17sec>button+button::before{display:block!important}
+`;document.head.appendChild(c)})();
