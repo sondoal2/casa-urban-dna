@@ -546,3 +546,6 @@ html[dir=ltr] #sq13.sq4{right:22px!important;left:auto!important}
 #sq13.sq4 .sqK img,#sq13.sq4 .sqK .sqImg{max-height:72px;aspect-ratio:auto;height:72px}
 #sq13.sq4.closed{width:auto}
 html[dir=rtl] #sq13.sq4{top:262px!important;max-height:calc(100vh - 385px)}
+/* 02.12 fix: timeline photos on the side away from the chapter panel and below the District 17 corner */
+html[dir=rtl] #tlMarks{left:22px;right:auto;top:262px}
+html[dir=ltr] #tlMarks{right:22px;left:auto;top:84px}
