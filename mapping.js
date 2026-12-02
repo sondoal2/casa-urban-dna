@@ -8,6 +8,40 @@
    A press on a karyan opens its card with «Compare» inside it (change-scan.js, Atlas updates 4119d04); that card is not touched here.
    The header gets the three sections: MAPPING (back to this view) · CITY (the 1.3 chapters menu) · ER-RHAMNA (the flight).
    Atlas updates' foot bar (#demoYears) steps aside while this strip is on. Texts: Package C Part 1 (her review pending; Hebrew to be read). */
+/* One window at a time (her note, 02.12.2026: «لما افوت ع شباك ثاني لازم تسكر الباقي»). Entering MAPPING, CITY or ER-RHAMNA, from the
+   header, the Explore menu or the scale strip, first closes what the other sections left open. One function for every file:
+   Sections.closeAll(keep): the window being entered keeps its own things, everything else closes.
+     keep = 'map' (Mapping) | 'city' (a 1.3 chapter) | 'rhamna' (Er-Rhamna's archive bar) | 'anatomy' (the anatomy or the 3D model).
+   Other files (change-scan.js, rhamna.js, view3d.js, ex13.js) need not change: their entry buttons are caught here, in capture,
+   before they open; a new entry point elsewhere only has to call Sections.closeAll(keep) first. */
+window.Sections = (() => {
+  const t = f => { try { f() } catch (e) {} };
+  const on = v => typeof v === 'function' ? !!v() : !!v;
+  function closeAll(keep) {
+    t(() => window.Film && Film.close());
+    t(() => window.Booklet && Booklet.close());
+    t(() => { if (window.YearCompare && on(YearCompare.active)) YearCompare.close() });
+    if (keep !== 'rhamna') t(() => window.Archive && Archive.close());
+    if (keep !== 'anatomy') {         // the anatomy of the karyan (Package F) and the 3D model are one window
+      t(() => { if (window.Rhamna && (on(Rhamna.on) || on(Rhamna.on3d))) Rhamna.close() });
+      t(() => { if (window.View3D && on(View3D.active)) View3D.close() });
+    }
+    if (keep !== 'city') t(() => { if (window.Ex13 && on(Ex13.active)) Ex13.close() });
+    t(() => { const S = Imagery.state; if (S.enabled || S.swipe || S.plans) { S.enabled = false; S.swipe = false; S.plans = false; if (Imagery.sync) Imagery.sync() } });
+    document.querySelectorAll('#windowStage [data-winaction="close"]').forEach(b => t(() => b.click()));   // the karyan card and any tool window
+    t(() => window.Search && Search.clear && Search.clear());                                             // the last flight's label and outline
+  }
+  document.addEventListener('click', e => {
+    const b = e.target.closest ? e.target.closest('#chapterMenu button, #scaleLadder [data-k="karyan"], #go3d') : null;
+    if (!b || b.hidden) return;
+    if (b.matches('#chapterMenu [data-ex13], #chapterMenu [data-chapter]')) closeAll('city');      // Explore: a 1.3 chapter
+    else if (b.matches('#chapterMenu [data-demolition]')) closeAll('map');                         // Explore: demolition + risk
+    else if (b.matches('#scaleLadder [data-k="karyan"]')) closeAll('anatomy');                     // the anatomy of the karyan
+    else if (b.id === 'go3d' && !(window.View3D && on(View3D.active))) closeAll('anatomy');        // the 3D model, when it opens
+  }, true);
+  return { closeAll };
+})();
+
 window.Mapping = (() => {
   const T = (ar, en, he) => { const l = window.Locale ? Locale.language : 'ar'; return l === 'ar' ? ar : l === 'he' ? (he || en) : en };
   const $ = s => document.querySelector(s);
@@ -83,10 +117,11 @@ body.d17sections .navigator>#currentChapter{position:absolute!important;width:1p
       seg = document.createElement('div'); seg.id = 'd17sec';
       seg.innerHTML = '<button data-s="map"></button><button data-s="city"></button><button data-s="rh"></button>';
       nav.parentNode.insertBefore(seg, nav);
-      seg.querySelector('[data-s=map]').onclick = () => { const b = $('#navBack'); if (b) b.click(); setUp(2026) };
-      seg.querySelector('[data-s=city]').onclick = () => { const b = $('#currentChapter'); if (b) b.click() };
+      // one window at a time: each section first closes what the others left open (Sections.closeAll above)
+      seg.querySelector('[data-s=map]').onclick = () => { Sections.closeAll('map'); const b = $('#navBack'); if (b) b.click(); setUp(2026) };
+      seg.querySelector('[data-s=city]').onclick = () => { Sections.closeAll('city'); const b = $('#currentChapter'); if (b) b.click() };
       // through the original (hidden) button: change-scan.js closes the demolition window on #rhamnaGo clicks
-      seg.querySelector('[data-s=rh]').onclick = () => { const b = $('#rhamnaGo'); if (b) b.click(); else if (window.Search && Search.rhamna) Search.rhamna() };
+      seg.querySelector('[data-s=rh]').onclick = () => { Sections.closeAll('rhamna'); const b = $('#rhamnaGo'); if (b) b.click(); else if (window.Search && Search.rhamna) Search.rhamna() };
       document.body.classList.add('d17sections');
     }
     built = true; texts(); setUp(2026);
@@ -116,15 +151,17 @@ body.d17sections .navigator>#currentChapter{position:absolute!important;width:1p
     if (!built) return;
     const corner = document.body.classList.contains('d17corner');
     const city = !!(window.Ex13 && Ex13.active);
-    const arch = $('#archiveBar'); const rh = !!(arch && arch.offsetParent !== null);
-    const v3 = $('#view3d'); const three = !!(v3 && getComputedStyle(v3).display !== 'none' && v3.offsetParent !== null);
+    // fixed panels have no offsetParent: ask the box itself, and the modules (the anatomy and the 3D model belong to Er-Rhamna)
+    const shown = e => !!(e && !e.hidden && getComputedStyle(e).display !== 'none' && e.getClientRects().length);
+    const rh = shown($('#archiveBar')) || !!(window.Rhamna && (Rhamna.on || Rhamna.on3d));
+    const three = shown($('#view3d')) || !!(window.View3D && View3D.active);
     const map = corner && !city && !rh && !three;
     document.body.classList.toggle('d17map', map);
     // her review of the live site (02.12): the corner District 17 belongs to Mapping only; in a chapter, Er-Rhamna or 3D it steps away
     document.body.classList.toggle('d17away', corner && !map);
     // while a karyan is compared, YearCompare's own bar (.ycBar) sits at the foot: the strip steps aside
     document.body.classList.toggle('d17cmp', !!(window.YearCompare && YearCompare.active));
-    if (seg) { seg.querySelector('[data-s=map]').classList.toggle('on', map); seg.querySelector('[data-s=city]').classList.toggle('on', city); seg.querySelector('[data-s=rh]').classList.toggle('on', rh && !city) }
+    if (seg) { seg.querySelector('[data-s=map]').classList.toggle('on', map); seg.querySelector('[data-s=city]').classList.toggle('on', city); seg.querySelector('[data-s=rh]').classList.toggle('on', (rh || three) && !city) }
   }
   function init() {
     if (!window.Threats || !window.Locale) return;
