@@ -21,6 +21,11 @@ window.Timeline13=(()=>{
   [['العمارة','Architecture'],[[1912,1930,'نيو-موريسكي','Neo-Moorish','neomoorish'],[1925,1945,'آرت ديكو','Art Deco','artdeco'],[1945,1975,'الحداثة','Modernism','modern'],[1990,2026,'المعاصر','Contemporary']]],
   [['الأحياء','Neighbourhoods'],[[1880,1907,'المدينة القديمة','Medina',null,[-7.6185,33.6025]],[1912,1935,'المدينة الأوروبية','Ville nouvelle',null,[-7.616,33.595]],[1918,1935,'الأحباس','Habous',null,[-7.6075,33.5775]],[1930,1950,'أنفا','Anfa',null,[-7.66,33.586]],[1945,1955,'عين الشق','Aïn Chock',null,[-7.598,33.545]],[1950,1956,'كاريان سنطرال','Carrières Centrales',null,[-7.565,33.588]],[2012,2026,'Casa Anfa','Casa Anfa',null,[-7.645,33.562]]]],
   [['الامتداد','Extent'],[]]];
+ // 02.12 her note: quiet years run fast, the play waits on the events that changed the city. Only dates already in the atlas:
+ // 1912 Protectorate and 1956 independence (Power stream), 1946 Écochard (Plans stream), 2004 Villes Sans Bidonvilles
+ // (Er-Rhamna "why" text: Zaki 2007, Toutain 2012, Bogaert 2018), 2018 the largest wave of our own survey (83.9 ha). Yellow = demolition only.
+ const EVENTS=[[1912,['الحماية الفرنسية','French Protectorate']],[1946,['إيكوشار','Écochard']],[1956,['الاستقلال','Independence']],
+  [2004,['مدن بدون صفيح','Villes Sans Bidonvilles']],[2018,['أكبر موجة هدم · 83.9 هكتار','Largest wave of erasing · 83.9 ha'],1]];
  // Mapped extents from the studio GIS packages (layer names inside the packages give the year).
  const EXTENTS=[['history_1900',1900,'#e8b04a','T1900'],['history_1925',1935,'#ff6a3d','T1935'],['history_1952',1986,'#c58cff','T1986']];
  let year=1935,data=null,panel=null,family=null,drag=false,onChange=()=>{};
@@ -94,8 +99,10 @@ window.Timeline13=(()=>{
    if(row.ext){extents().forEach((e,j)=>{const r=Math.max(3,Math.min(13,Math.sqrt(e.km2)*1.1)),cy=y+rowH,ly=j%2?y+rowH*2-2:y+9;g+=`<circle cx="${x(e.y,w)}" cy="${cy}" r="${r}" fill="none" stroke="${e.y<=year?'#f4f2ec':'#4a4a46'}" stroke-width="1"/><line x1="${x(e.y,w)}" x2="${x(e.y,w)}" y1="${j%2?cy+r:cy-r}" y2="${j%2?ly-8:ly+2}" stroke="#4a4a46"/><text x="${x(e.y,w)+3}" y="${ly}" class="tv">${e.y} · ${fmt(e.km2,e.km2<10?1:0)}</text>`})}
    else row.items.forEach(({bar:[a,b,ar,en,fam],lane})=>{const on=year>=a&&year<=b,sel=fam&&family===fam,yy=y+lane*rowH;g+=`<g class="bar${fam?' fam':''}" data-fam="${fam||''}" data-y="${a}"><rect x="${x(a,w)}" y="${yy+11}" width="${Math.max(4,x(b,w)-x(a,w))}" height="${sel?3:2}" fill="${sel?'#eae9e7':on?'#f4f2ec':'#3a3a37'}"/><rect x="${x(a,w)}" y="${yy}" width="${Math.max(4,x(b,w)-x(a,w))}" height="${rowH}" fill="transparent"/><text x="${x(a,w)+1}" y="${yy+9}" class="tb" fill="${on?'#f4f2ec':'#6e6d69'}" style="fill:${on?'#f4f2ec':'#6e6d69'}">${L(ar,en)}</text></g>`});
    y+=row.lanes*rowH});
+  const by=top+total+6;EVENTS.forEach(([ey,nm,dem],i)=>{const here0=year===ey,ex=x(ey,w),ly=by+6+(here0&&w<900?28:(i%2)*14),lab=here0||w>=900?ey+' '+L(...nm):String(ey),end=ex+8+lab.length*5.8>w,here=year===ey,past=year>=ey,col=dem?(past?'#FFC20E':'#6b5a1e'):(here?'#ffffff':past?'#b9b8b2':'#55544f');
+   g+=`<line x1="${ex}" x2="${ex}" y1="${top-2}" y2="${by}" stroke="${col}" stroke-width="${here?1.4:.8}" stroke-dasharray="${here?'':'2 3'}" opacity="${here?1:.7}"/><line x1="${ex}" x2="${ex}" y1="${by}" y2="${ly}" stroke="${col}" stroke-width=".8" opacity=".7"/><rect x="${ex-3}" y="${by}" width="6" height="6" fill="${col}"/><text x="${end?ex-6:ex+6}" y="${ly}" text-anchor="${end?'end':'start'}" style="font:${here?700:400} ${here?11:9.5}px 'Readex Pro','Noto Kufi Arabic',Arial,sans-serif;fill:${col}">${lab}</text>`});
   const cx=x(year,w);g+=`<line x1="${cx}" x2="${cx}" y1="4" y2="${top+total+4}" class="cur"/><rect x="${cx-22}" y="2" width="44" height="16" rx="3" class="curb"/><text x="${cx}" y="14" class="cury">${year}</text>`;
-  return `<svg class="chrono" viewBox="0 0 ${w} ${top+total+8}" width="100%" data-w="${w}" direction="ltr" style="direction:ltr">${g}</svg>`}
+  return `<svg class="chrono" viewBox="0 0 ${w} ${top+total+(w<900?50:36)}" width="100%" data-w="${w}" direction="ltr" style="direction:ltr">${g}</svg>`}
  function card(){const e=eraOf(year),items=(data?.history?.items||[]).filter(b=>b.year!=null&&b.year>=e[0]&&b.year<=e[1]&&(!family||b.family===family));
   return `<div class="tlCard"><b style="color:${e[2]}" dir="ltr">${e[0]}–${e[1]}</b><p>${L(...e[3])}</p><small>${L('من بحث الميرو','From the studio\'s Miro research')}${e[0]===1956?L(' · حقبة أضفناها لتكتمل السلسلة',' · era added to complete the series'):''}</small></div>
   <div class="tlStrip">${items.length?items.map(b=>`<a class="tlItem" ${b.file?`href="${b.file}" target="_blank" rel="noopener"`:''} data-goto="${b.c.join(',')}">${b.img?`<img src="${b.img}" alt="" loading="lazy">`:'<span class="noimg"></span>'}<span>${esc(Locale.language==='ar'&&b.ar?b.ar:b.name)}<small>${b.year}${b.arch?' · '+esc(b.arch.join(', ')):''}${b.style?' · '+esc(b.style.join(', ')):''}</small></span></a>`).join(''):`<p class="tiny">${L('لا مبانٍ مؤرَّخة في Wikidata لهذه الحقبة.','No dated buildings in Wikidata for this era.')}</p>`}</div>`}
@@ -106,8 +113,10 @@ window.Timeline13=(()=>{
  function setYear(y){year=Math.max(Y0,Math.min(Y1,Math.round(y)));render();onChange()}
  // The city's growth plays on its own from 1900 to today, looping, until the visitor stops it or drags the axis.
  let playTimer=null;
- function stopPlay(){clearInterval(playTimer);playTimer=null;const b=panel?.querySelector('[data-tlplay]');if(b)b.textContent='▶ '+L('تشغيل','Play')}
- function startPlay(){stopPlay();if(year>=Y1)year=1900;playTimer=setInterval(()=>setYear(year>=Y1?1900:year+2),220);const b=panel?.querySelector('[data-tlplay]');if(b)b.textContent='■ '+L('إيقاف','Stop')}
+ function stopPlay(){clearTimeout(playTimer);playTimer=null;const b=panel?.querySelector('[data-tlplay]');if(b)b.textContent='▶ '+L('تشغيل','Play')}
+ function startPlay(){stopPlay();if(year>=Y1)year=1900;
+  const step=()=>{setYear(year>=Y1?1900:year+1);const d=Math.min(...EVENTS.map(e=>Math.abs(e[0]-year)));playTimer=setTimeout(step,d===0?2200:d<=3?260:55)};
+  playTimer=setTimeout(step,55);const b=panel?.querySelector('[data-tlplay]');if(b)b.textContent='■ '+L('إيقاف','Stop')}
  function open(){if(panel)return;panel=document.createElement('section');panel.id='timeline13';panel.innerHTML=`<div class="tlHead"><button class="act" data-tlplay>■ ${L('إيقاف','Stop')}</button><b>${L('مخطط الزمن · 1880–2026','Chart of time · 1880–2026')}</b><span class="tiny">${L('اسحب على الخط لتغيير السنة · اضغط مسار العمارة لتصفية المباني','Drag along the axis to change the year · click an architecture stream to filter buildings')}</span></div><div class="tlChart"></div><button class="tlMore" data-tlmore>${L('المباني المؤرّخة في هذه الحقبة ▴','Dated buildings of this era ▴')}</button><div class="tlBody"></div>`;
   document.body.appendChild(panel);document.body.classList.add('tlOpen');for(const b of marks())new Image().src=b.img;panel.querySelector('[data-tlmore]').onclick=()=>panel.classList.toggle('more');panel.querySelector('[data-tlplay]').onclick=()=>playTimer?stopPlay():startPlay();year=1900;startPlay();
   const chart=panel.querySelector('.tlChart'),toYear=e=>{const svgEl=chart.querySelector('svg'),b=svgEl.getBoundingClientRect(),w=+svgEl.dataset.w,px=(e.clientX-b.left)/b.width*w;return Y0+(px-118)/(w-130)*(Y1-Y0)};
