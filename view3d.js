@@ -401,6 +401,10 @@ function buildMorph(){return moP||(moP=(async()=>{await buildScheme();
  const km=new THREE.InstancedMesh(box,new THREE.MeshLambertMaterial({color:MOC.prog}),bl.length/3);
  for(let m=0;m<bl.length/3;m++){const x=X(bl[m*3])+2,z=Z(bl[m*3+1])-2;o.position.set(x,GY(x,z)-.4,z);o.scale.set(4,bl[m*3+2]+.4,4);o.updateMatrix();km.setMatrixAt(m,o.matrix)}
  km.frustumCulled=false;U.km=km;U.k0=km.instanceMatrix.array.slice();G.add(km);
+ /* what stands on each 4 m cell (the front line climbs over it, like a section line) */
+ U.cH=new Int32Array(n*n).fill(-1);U.cY=new Float32Array(n*n);for(let m=0;m<cl.length/4;m++){const i=cl[m*4+1],j=cl[m*4+2],q=j*n+i;U.cH[q]=cl[m*4];U.cY[q]=GY(X(i)+2,Z(j)-2)+cl[m*4+3]*3}
+ U.cB=new Int16Array(n*n).fill(-1);J.blocks.forEach((b,k)=>{for(let j=Math.max(0,Math.floor((b[2]-g.oy)/g.cell));j<=Math.min(n-1,Math.floor((b[4]-g.oy)/g.cell));j++)for(let i=Math.max(0,Math.floor((b[1]-g.ox)/g.cell));i<=Math.min(n-1,Math.floor((b[3]-g.ox)/g.cell));i++)if(U.cB[j*n+i]<0&&inB(b,i,j))U.cB[j*n+i]=k});
+ U.cK=new Int16Array(n*n).fill(-1);U.cKY=new Float32Array(n*n);U.grp.forEach((G_,k)=>{for(let m=G_.s;m<G_.s+G_.n;m++){const i=bl[m*3],j=bl[m*3+1],q=j*n+i;U.cK[q]=k;U.cKY[q]=GY(X(i)+2,Z(j)-2)+bl[m*3+2]}});
  /* the front line, yellow (the one yellow of this view), drawn over the plan */
  U.line=fat([0,0,0,1,0,0],{linewidth:3,color:0xffc20e});U.line.material.depthTest=false;U.line.frustumCulled=false;U.line.renderOrder=6;G.add(U.line);
  U.hOrd=J.houses.map((h,k)=>k).sort((a,b)=>J.houses[a][4]-J.houses[b][4]);U.hY=U.hOrd.map(k=>J.houses[k][4]);
@@ -409,7 +413,11 @@ function buildMorph(){return moP||(moP=(async()=>{await buildScheme();
 /* what stands where the line is: her blocks south of it are built, the houses south of it (or under a built block) are erased */
 function moState(yc){const U=MO.userData,J=IP,hN=moCnt(U.hY,yc),bN=moCnt(U.bY,yc),gone=new Int8Array(J.houses.length),on=new Int8Array(J.blocks.length);
  for(let s=0;s<bN;s++)on[U.bOrd[s]]=1;for(let s=0;s<hN;s++)gone[U.hOrd[s]]=1;U.hb.forEach((r,k)=>{if(!gone[k]&&r.some(b=>on[b]))gone[k]=1});return {gone,on,hN,bN}}
-function moLine(yc){const U=MO.userData,g=IP.grid,c=M.c,z=-(yc-c[1]),p=[];for(let i=0;i<g.n;i++){const xa=g.ox+g.cell*i,xb=xa+g.cell;p.push(xa-c[0],groundY(xa,yc)+.6,z,xb-c[0],groundY(xb,yc)+.6,z)}U.line.geometry.setPositions(p)}
+function moLine(yc,S){const U=MO.userData,g=IP.grid,c=M.c,n=g.n,z=-(yc-c[1]),j=Math.min(n-1,Math.max(0,Math.floor((yc-g.oy)/g.cell))),p=[];let py=null;
+ for(let i=0;i<n;i++){const q=j*n+i,xa=g.ox+g.cell*i,xb=xa+g.cell;let h=Math.max(groundY(xa,yc),groundY(xb,yc));const k=U.cH[q],b=U.cB[q],gk=U.cK[q];
+  if(k>=0&&!S.gone[k])h=Math.max(h,U.cY[q]);if(b>=0&&S.on[b]){const B=U.bb[b];h=Math.max(h,B.hi+5.5+3*Math.min(B.n,MOV.cap))}if(gk>=0&&U.grp[gk].on)h=Math.max(h,U.cKY[q]);
+  h+=.6;if(py!==null&&Math.abs(py-h)>.01)p.push(xa-c[0],py,z,xa-c[0],h,z);p.push(xa-c[0],h,z,xb-c[0],h,z);py=h}
+ U.line.geometry.setPositions(p)}
 function moGeo(S){const U=MO.userData,J=IP,A=U.hm.instanceMatrix.array,o=new THREE.Object3D();
  const GA=U.gm.instanceMatrix.array;J.houses.forEach((h,k)=>{const v=S.gone[k]?0:1;if(U.hs[k]===v)return;U.hs[k]=v;const [s,m]=U.hr[k];if(!m)return;const a=s*16,b=(s+m)*16;
   if(v){A.set(U.h0.subarray(a,b),a);GA.fill(0,a,b)}else{A.fill(0,a,b);GA.set(U.g0.subarray(a,b),a)}});U.hm.instanceMatrix.needsUpdate=U.gm.instanceMatrix.needsUpdate=true;
@@ -432,8 +440,8 @@ function moNums(S){if(!moEl||!IP)return;const n=moCount(S),f=v=>Number(v).toLoca
  put('res',`${L(`${f(n.inH)} أسرة في بيوتها`,`${f(n.inH)} households in their homes`)}<br><b>${L(`${f(n.without)} أسرة بلا مكان`,`${f(n.without)} households without a place`)}</b>`);
  put('si',`${L(`${f(n.inF)} أسرة في شقق الدولة`,`${f(n.inF)} households in the State’s flats`)}<br>${L(`${f(n.sale)} م² للبيع`,`${f(n.sale)} m² for sale`)}`);
  put('clash',n.gone?L(`${f(n.gone)} بيت ينمسح · ${f(n.goneH)} أسرة`,`${f(n.gone)} houses erased · ${f(n.goneH)} households`):'')}
-function moApply(){if(!MO||!IP)return;const U=MO.userData,yc=moY(),zc=-(yc-M.c[1]);U.pN.constant=zc;U.pS.constant=-zc;moLine(yc);
- const S=moState(yc),key=S.hN+'|'+S.bN+'|'+MOV.cap;if(key!==U.key){U.key=key;moGeo(S)}
+function moApply(){if(!MO||!IP)return;const U=MO.userData,yc=moY(),zc=-(yc-M.c[1]);U.pN.constant=zc;U.pS.constant=-zc;
+ const S=moState(yc),key=S.hN+'|'+S.bN+'|'+MOV.cap;if(key!==U.key){U.key=key;moGeo(S)}moLine(yc,S);
  const nk=key+'|'+MOV.stay+'|'+MOV.m2+'|'+(window.Locale?.language||'');if(nk!==moKey){moKey=nk;moNums(S)}need=true}
 async function moSet(on){if(on===moOn&&(!on||MO))return;
  if(on){try{await buildMorph()}catch(e){console.warn('interests',e);return}if(progOn)setProg(false);if(xpOn)setXp(false);setSection(0);moOn=true;if(anim){const a=anim;anim=null;a.res&&a.res()}
@@ -463,16 +471,19 @@ function placeMo(){if(!moEl||moEl.hidden||!IP||!SC||!MO)return;const g=IP.grid,c
  const st=(q,o)=>{const e=moEl.querySelector(q);if(e)Object.assign(e.style,o)},[ax,ay]=P(E+8,MOY[0]),[bx,by]=P(E+8,MOY[1]),[hx,hy]=P(E+8,moY());
  st('.moLand',{left:ax+'px',top:ay+'px',width:Math.hypot(bx-ax,by-ay)+'px',transform:`rotate(${Math.atan2(by-ay,bx-ax)*180/Math.PI}deg)`});st('.moC',{left:(hx+18)+'px',top:hy+'px'});
  /* the groups stand beside the square: the residents at its north-west corner, the State and the investor at its south-east corner (by the boulevard),
-    the legend at its south-west corner; in the axo the last two hang below their corner (the land slider and the clash run up the east edge);
+    the legend at its south-west corner; in the axo (any of its four views) they stand around the square's outline on the screen: the residents
+    top left, the legend and the State and the investor hanging below it (the land slider and the clash run along the east edge);
     in the perspective they keep to the corners of the screen, off the model */
- if(planOn||axo){const [tx,ty]=P(g.ox,N),[sx,sy]=P(E,g.oy),[wx,wy]=P(g.ox,g.oy),dn=planOn?'-100%':'16px';
-  st('.moGr',{left:Math.max(tx-40,m)+'px',top:Math.max(ty,64)+'px'});st('.moGs',{left:Math.min(sx+44,W-m)+'px',top:sy+'px',transform:`translate(0,${dn})`});st('.moLg',{left:Math.max(wx-40,m)+'px',top:wy+'px',transform:`translate(-100%,${dn})`})}
+ if(planOn){const [tx,ty]=P(g.ox,N),[sx,sy]=P(E,g.oy),[wx,wy]=P(g.ox,g.oy);
+  st('.moGr',{left:Math.max(tx-40,m)+'px',top:Math.max(ty,64)+'px'});st('.moGs',{left:Math.min(sx+44,W-m)+'px',top:sy+'px',transform:'translate(0,-100%)'});st('.moLg',{left:Math.max(wx-40,m)+'px',top:wy+'px',transform:'translate(-100%,-100%)'})}
+ else if(axo){const q=[P(g.ox,g.oy),P(E,g.oy),P(E,N),P(g.ox,N)],xs=q.map(a=>a[0]),ys=q.map(a=>a[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+  st('.moGr',{left:Math.max(x0-40,m)+'px',top:Math.max(y0,64)+'px'});st('.moGs',{left:Math.min(x1+44,W-m)+'px',top:Math.min(y1+16,H-200)+'px',transform:'translate(0,0)'});st('.moLg',{left:Math.max(x0-40,m)+'px',top:Math.min(y1+16,H-240)+'px',transform:'translate(-100%,0)'})}
  else{st('.moGr',{left:(m+8)+'px',top:'84px'});st('.moGs',{left:(W-m-8)+'px',top:(H-100)+'px',transform:'translate(0,-100%)'});st('.moLg',{left:(m+8)+'px',top:(H-100)+'px',transform:'translate(-100%,-100%)'})}
  /* the front line is drawn over the plan; in 3D it lies on the ground and the houses standing on it hide it */
  const lm=MO.userData.line.material;if(lm.depthTest===!!planOn){lm.depthTest=!planOn;lm.needsUpdate=true}}
 /* 3D = the axo of the lifted piece (like the schemes), framed on the square */
 function moAxo(){if(!SC)return;if(!axo)setAxo(true);const t=new THREE.Vector3(SC.center[0],SC.center[1]+EXH+SCH_LIFT*.75,SC.center[2]),d=camO.position.clone().sub(ctrl.target).normalize();
- fly({t,p:t.clone().addScaledVector(d,6000)});camO.zoom=2.1;camO.updateProjectionMatrix();liftScheme(ease(Math.min(1,Math.max(0,ex))));need=true}
+ fly({t,p:t.clone().addScaledVector(d,6000)});camO.zoom=3.2;camO.updateProjectionMatrix();liftScheme(ease(Math.min(1,Math.max(0,ex))));need=true}
 /* the yellow rule grid in the pit (the residents' 4 m rooms) steps aside here: the one yellow is the front line */
 function moPit(v){pitG?.children.forEach(o=>{if(o.isLineSegments&&o.material?.color?.getHex?.()===0xffc20e)o.visible=v})}
 // ---------- the section (her 29.11: "the section is bad, it zooms; the bar we drag parallel to the axo, not below; it must be closed; four
