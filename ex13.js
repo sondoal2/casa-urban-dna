@@ -541,7 +541,7 @@ window.Ex13=(()=>{
  function rose(w){const m=Math.max(...w.freq),c=40;let p='';w.freq.forEach((f,i)=>{const a1=(i*22.5-11.25-90)*Math.PI/180,a2=(i*22.5+11.25-90)*Math.PI/180,r=f/m*36;p+=`<path d="M${c},${c}L${c+r*Math.cos(a1)},${c+r*Math.sin(a1)}A${r},${r} 0 0 1 ${c+r*Math.cos(a2)},${c+r*Math.sin(a2)}Z"/>`});return `<svg class="rose" viewBox="0 0 80 80"><circle cx="40" cy="40" r="36"/>${p}<text x="40" y="9">N</text></svg>`}
 
  /* ---------- windows (same look + behaviour as the atlas windows) ---------- */
- let wins=[],speed=1000,maskOut=true,switching=Promise.resolve();
+ let wins=[],speed=1000,maskOut=false,switching=Promise.resolve();
  const wait=ms=>new Promise(r=>setTimeout(r,ms));
  const stage=()=>document.querySelector('#windowStage')||document.body;
  // All 1.3 windows share one size and cascade with a fixed step so each title bar stays visible:
@@ -643,8 +643,9 @@ window.Ex13=(()=>{
  // boundary, aerial photo, two dimming options, and the Microsoft footprints that fill OSM's gaps in another colour.
  const base={streets:true,buildings:true,districts:false,boundary:true,aerial:false,dimCasa:true,dimFrame:false,msHi:false,squares:true};
  try{Object.assign(base,JSON.parse(localStorage.getItem('casa13-base')||'{}'))}catch{}
+ /* 02.12 her note: the main map (all Morocco, dimmed by Morocco.after) stays in every chapter, so no veil outside Casa here */base.dimCasa=false;
  const BASE_UI=[['streets','الشوارع والسكك الحديدية','Streets + railways'],['buildings','المباني','Buildings'],['squares','المربعات الأربعة','The four squares'],['districts','المقاطعات وأسماؤها','Arrondissements + names'],['boundary','حدود الدار البيضاء','Casablanca boundary'],['aerial','التصوير الجوي','Aerial photo'],
-  ['dimCasa','تعتيم ما خارج حدود كازا','Dim outside Casablanca'],['dimFrame','تعتيم ما خارج المربع 15×15 كم','Dim outside the 15×15 km square'],['msHi','إبراز المباني المستكملة (Microsoft) بلون آخر','Highlight completed footprints (Microsoft)']];
+  ['dimFrame','تعتيم ما خارج المربع 15×15 كم','Dim outside the 15×15 km square'],['msHi','إبراز المباني المستكملة (Microsoft) بلون آخر','Highlight completed footprints (Microsoft)']];
  function applyBase(){state.rail.on=base.streets;state.districts.on=base.districts;state.boundary.on=base.boundary;maskOut=base.dimCasa;window.Ex13MSHi=base.msHi;
   showRoads=base.streets&&!iso;showBuildings=base.buildings&&!tilt;{const q=document.getElementById('sq13');if(q)q.hidden=!base.squares||topic?.id!=='morphology'}baseBtn();
   try{if(window.Imagery){Imagery.state.enabled=base.aerial;Imagery.sync?.()}}catch{}
