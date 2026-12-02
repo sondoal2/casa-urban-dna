@@ -50,6 +50,7 @@ body.d17corner #d17{z-index:101}
 #d17 .pc.lit.so{fill:#FFC20E}
 #d17 .pc.lit.ou{fill:rgba(0,0,0,0);stroke:#FFC20E;stroke-width:1}
 #d17 .pc.hov{fill:#FFC20E}
+#d17 .pc.lit.later{fill:#F3F3ED;stroke:none}
 body.d17corner #d17 .pc.hov,body.d17corner #d17 .pc.sel{fill:#F3F3ED;stroke:#fff;stroke-width:1.6}
 #d17 .th{fill:url(#d17h);stroke:#FFC20E;stroke-width:1.6;pointer-events:visiblePainted;cursor:pointer;transition:opacity .4s}
 #d17 .rh{fill:#FFC20E;pointer-events:visiblePainted;cursor:pointer}
@@ -246,5 +247,7 @@ body.d17guide2 header .headerActions,body.d17guide2 #mapReadout{opacity:.2;trans
   }
   // the script sits after #welcome and atlas.js: start at once (DOMContentLoaded waits for the 3D module and three.js from the network)
   if (document.getElementById('welcome')) init(); else document.addEventListener('DOMContentLoaded', init);
-  return { get state() { return state }, start: () => start(null), go: id => { const p = byId.get(id); if (p) go(p) } };
+  // the Mapping strip (mapping.js) picks a year: the corner shows the karyans erased up to it in yellow, the later ones white again
+  function upTo(y) { if (!D) return; for (const q of D.pieces) if (q.el) q.el.classList.toggle('later', q.y > y) }
+  return { get state() { return state }, start: () => start(null), go: id => { const p = byId.get(id); if (p) go(p) }, upTo };
 })();
