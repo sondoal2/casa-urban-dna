@@ -133,11 +133,11 @@ window.SecMenu = (() => {
 /* ONE LANGUAGE FOR EVERY CONTROL (her notes 02.12): the black strips of the CITY menu, tight around the word, coming in one by one */
 @keyframes smIn{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
 body #d17sec{gap:0;align-items:flex-start;margin-inline-end:10px}
-body #d17sec button,body .headerActions>.navBtn,body .headerActions>#language{height:auto;width:auto;min-width:0;background:#0A0A0A;border:0;border-radius:0;margin:0;padding:3px 6px 4px;color:#8C8D91;
+body #d17sec>button,body .headerActions>.navBtn,body .headerActions>#language{height:auto;width:auto;min-width:0;background:#0A0A0A;border:0;border-radius:0;margin:0;padding:3px 6px 4px;color:#8C8D91;
  font:700 15px/1.2 Arial,sans-serif;letter-spacing:.02em;box-shadow:none;position:relative;opacity:1;align-self:flex-start}
-html[lang=ar] body #d17sec button,html[lang=he] body #d17sec button{font:500 13px/1.55 'Noto Kufi Arabic',Tahoma,sans-serif}
+html[lang=ar] body #d17sec>button,html[lang=he] body #d17sec>button{font:500 13px/1.55 'Noto Kufi Arabic',Tahoma,sans-serif}
 body .headerActions>.navBtn svg{width:13px;height:13px;display:block;margin:2px 0}
-body .headerActions>.navBtn:hover,body .headerActions>#language:hover,body #d17sec button:hover{color:#F3F3ED}
+body .headerActions>.navBtn:hover,body .headerActions>#language:hover,body #d17sec>button:hover{color:#F3F3ED}
 body .headerActions>#language{color:#F3F3ED}
 body.d17sections .headerActions>*{animation:smIn .18s both}
 body.d17sections .headerActions>:nth-child(2){animation-delay:85ms}body.d17sections .headerActions>:nth-child(3){animation-delay:170ms}
@@ -145,10 +145,10 @@ body.d17sections .headerActions>:nth-child(4){animation-delay:255ms}body.d17sect
 body.d17sections .headerActions>:nth-child(6){animation-delay:425ms}body.d17sections .headerActions>:nth-child(7){animation-delay:510ms}
 body.d17sections .headerActions>:nth-child(8){animation-delay:595ms}body.d17sections .headerActions>:nth-child(9){animation-delay:680ms}
 .headerActions{align-items:flex-start;gap:2px}
-body #d17sec button+button::before{content:'/';color:#3a3a38;position:absolute;inset-inline-start:-4px;font-weight:400}
-body #d17sec button.on{color:#F3F3ED;background:#0A0A0A;box-shadow:none}
-body #d17sec button.on::after{content:'';position:absolute;inset-inline:6px;bottom:0;height:2px;background:#FFC20E}
-body #d17sec button.open{color:#FFC20E}
+body #d17sec>button+button::before{content:'/';color:#3a3a38;position:absolute;inset-inline-start:-4px;font-weight:400}
+body #d17sec>button.on{color:#F3F3ED;background:#0A0A0A;box-shadow:none}
+body #d17sec>button.on::after{content:'';position:absolute;inset-inline:6px;bottom:0;height:2px;background:#FFC20E}
+body #d17sec>button.open{color:#FFC20E}
 /* full screen lives on the cover (her call), not in the header */
 #navFull{display:none!important}
 #coverFull{margin-top:10px}
@@ -257,17 +257,11 @@ html[lang=ar] #tourText,html[lang=he] #tourText{font:300 25px/1.7 'Noto Kufi Ara
     const items = lists()[k];
     menu.innerHTML = items.map((it, i) => `<button data-i="${i}" class="${it[3] ? 'smGap' : ''}" style="--d:${i * 85}ms"><b><small>${String(i + 1).padStart(2, "0")}</small>${it[0]}<em>↗</em></b><span>${it[1]}</span></button>`).join('');
     menu.querySelectorAll('button').forEach(b => b.onclick = e => { e.stopPropagation(); const f = items[+b.dataset.i][2]; closeMenu(); t(f) });
-    menu.hidden = false; openK = k; btn.classList.add('open'); place(k, btn);
+    const sg = $('#d17sec'); if (sg && menu.parentNode !== sg) sg.appendChild(menu);
+    document.querySelectorAll('#d17sec .open').forEach(b => b.classList.remove('open'));
+    menu.hidden = false; openK = k; btn.classList.add('open'); menu.style.order = (+btn.style.order || 0) + 1;
   }
-  function place(k, btn) {
-    const r = btn.getBoundingClientRect(), rtl = document.documentElement.dir === 'rtl';
-    menu.style.top = (r.bottom + 4) + 'px';
-    if (rtl) { menu.style.right = (innerWidth - r.right) + 'px'; menu.style.left = 'auto' } else { menu.style.left = r.left + 'px'; menu.style.right = 'auto' }
-    btn.classList.add('open');
-    const m = menu.getBoundingClientRect();
-    if (m.right > innerWidth - 12) { menu.style.left = Math.max(12, innerWidth - 12 - m.width) + 'px'; menu.style.right = 'auto' }
-    if (m.left < 12) { menu.style.left = '12px'; menu.style.right = 'auto' }
-  }
+  function place(k, btn) { btn.classList.add('open'); if (menu) menu.style.order = (+btn.style.order || 0) + 1 }
   function hook() {
     const seg = $('#d17sec'); if (!seg) { setTimeout(hook, 600); return }
     for (const k of ['map', 'rh']) {
@@ -287,7 +281,7 @@ html[lang=ar] #tourText,html[lang=he] #tourText{font:300 25px/1.7 'Noto Kufi Ara
       }
       const b = e.target.closest('[data-sk]'); if (!b) return;
       const k = b.dataset.sk; lv = k; sub = null; paint(); if (k === 'map') out3d();
-      if (openK === k) { closeMenu(); return }
+      if (openK === k) { lv = k; sub = null; paint(); return }
       e.stopImmediatePropagation(); e.preventDefault();
       if (k === 'map') { rhStep = null; stopYears(); drawNext() }
       closeMenu(); openMenu(k, b);
@@ -388,6 +382,9 @@ html[lang=ar] #tourText,html[lang=he] #tourText{font:300 25px/1.7 'Noto Kufi Ara
       const h = `${w}<small dir="ltr">${sc}</small>`; if (b.innerHTML !== h) b.innerHTML = h;
       b.classList.toggle('smOn', k === lv);
     }
+    let o = 2; for (const k of ['map', 'city', 'rh']) { const b = seg.querySelector(`[data-s=${k}]`); if (!b) continue; const v = k === lv ? 0 : (o += 2) - 2; if (b.style.order !== String(v)) b.style.order = v }
+    if (menu && !menu.hidden && openK) { const ob = seg.querySelector(`[data-s=${openK}]`); if (ob) menu.style.order = (+ob.style.order || 0) + 1 }
+    const a = seg.querySelector('.smOn'); if (a) { const w = Math.ceil(a.getBoundingClientRect().width) + 'px'; if (w !== '0px' && seg.style.width !== w) seg.style.width = w }
   }
   /* ---------- the Morphology submenu says City, not Explore ---------- */
   setInterval(() => { const s = $('#chapterMenu .menuBack span'); const v = T('المدينة', 'City', 'העיר'); if (s && s.textContent !== v) s.textContent = v }, 700);
@@ -481,7 +478,7 @@ html[lang=ar] #tourText,html[lang=he] #tourText{font:300 25px/1.7 'Noto Kufi Ara
     }
   }, 700);
   hook();   // last: it uses the corner and search parts declared above
-  return { open: openMenu, close: closeMenu, tour: () => tourShow(0) };
+  return { open: openMenu, close: closeMenu, tour: () => tourShow(0), get openK() { return openK }, paint: () => paint() };
 })();
 
 /* 02.12 her call: no grey caption under the menu items (MAPPING, ER-RHAMNA, CITY) */
@@ -493,12 +490,12 @@ html[lang=ar] #tourText,html[lang=he] #tourText{font:300 25px/1.7 'Noto Kufi Ara
 
 /* 02.12 her call: one line of levels at the top (CASA / SIDI MOUMEN / ER-RHAMNA), nothing at the foot left; few words, the explanation only in the card */
 (()=>{const c=document.createElement('style');c.textContent=`
-body #d17sec button.on::after{display:none}
-body #d17sec button.on{color:#8C8D91}
-body #d17sec button.smOn{color:#F3F3ED}
-body #d17sec button.smOn::after{content:'';display:block;position:absolute;inset-inline:6px;bottom:0;height:2px;background:#FFC20E}
-body #d17sec button small{display:none;font:400 9px/1 'Readex Pro',Arial,sans-serif;color:#FFC20E;margin-inline-start:6px;letter-spacing:0}
-body #d17sec button.smOn small{display:inline}
+body #d17sec>button.on::after{display:none}
+body #d17sec>button.on{color:#8C8D91}
+body #d17sec>button.smOn{color:#F3F3ED}
+body #d17sec>button.smOn::after{content:'';display:block;position:absolute;inset-inline:6px;bottom:0;height:2px;background:#FFC20E}
+body #d17sec>button small{display:none;font:400 9px/1 'Readex Pro',Arial,sans-serif;color:#FFC20E;margin-inline-start:6px;letter-spacing:0}
+body #d17sec>button.smOn small{display:inline}
 #secMenu button.smGap{margin-top:12px}
 #scaleLadder{display:none!important}
 #mapStrip .docs,#mapStrip .how,#mapStrip .num small,#coord{display:none!important}
@@ -508,25 +505,42 @@ body #d17sec button.smOn small{display:inline}
 (()=>{const c=document.createElement('style');c.textContent=`
 body .headerActions{gap:12px!important}
 body #d17sec{flex-direction:column;align-items:stretch;align-self:flex-start;height:27px;overflow:visible;margin-inline-end:4px}
-body #d17sec button{display:none;order:1;text-align:start}
-body #d17sec button.smOn{display:block;order:0}
-body #d17sec button+button::before{display:none}
-body #d17sec.smDrop:not(.smShut) button,body #d17sec:not(.smShut):focus-within button{display:block}
-body #d17sec.smDrop:not(.smShut) button:not(.smOn){animation:smIn .18s both;translate:0 var(--mh,0px)}
-body #d17sec button:nth-child(2):not(.smOn){animation-delay:85ms!important}body #d17sec button:nth-child(3):not(.smOn){animation-delay:170ms!important}
-@media (hover:none){body #d17sec button{display:block}body #d17sec{height:auto}}
+body #d17sec>button{display:none;order:1;text-align:start}
+body #d17sec>button.smOn{display:block;order:0}
+body #d17sec>button+button::before{display:none}
+body #d17sec.smDrop>button{display:block}
+body #d17sec.smDrop>button:not(.smOn){animation:smIn .18s both}
+body #d17sec>button:nth-child(2):not(.smOn){animation-delay:85ms!important}body #d17sec>button:nth-child(3):not(.smOn){animation-delay:170ms!important}
+@media (hover:none){body #d17sec>button{display:block}body #d17sec{height:auto}}
 #noticeCard{position:fixed!important;left:auto!important;right:28px!important;top:118px!important;bottom:auto!important;transform:none!important;width:min(380px,32vw)!important;max-height:calc(100vh - 210px)!important;overflow:auto!important;z-index:30}
 html[dir=rtl] #noticeCard{right:auto!important;left:28px!important}
 body:has(#noticeCard:not([hidden]))::after{content:'';display:block!important;opacity:1!important;mix-blend-mode:normal!important;background-size:auto!important;position:fixed;top:0;bottom:0;right:0;left:auto;width:min(470px,40vw);background:linear-gradient(to left,rgba(12,12,12,.94) 62%,rgba(12,12,12,0));z-index:29;pointer-events:none}
 html[dir=rtl] body:has(#noticeCard:not([hidden]))::after{right:auto;left:0;background:linear-gradient(to right,rgba(12,12,12,.94) 62%,rgba(12,12,12,0))}
 `;document.head.appendChild(c);
 const go=()=>{const s=document.getElementById('d17sec');if(!s){setTimeout(go,600);return}
- // a press no longer folds the titles: the list opens under its title and the others stand below it
- // her note: the open title's list stays right under it; the other titles drop below that list (not over it).
- // The pointer may move from the title into its list and on to the other titles: the three count as one place.
- const mh=()=>{const m=document.getElementById('secMenu'),n=document.getElementById('rhNext'),b=s.getBoundingClientRect().bottom;let h=0;
-  if(m&&!m.hidden)h=m.getBoundingClientRect().bottom-b+4;else if(n&&!n.hidden&&n.getClientRects().length)h=n.getBoundingClientRect().bottom-b+4;s.style.setProperty('--mh',Math.max(0,Math.round(h))+'px')};
- let tm=null;const on=()=>{clearTimeout(tm);if(!s.classList.contains('smDrop')){mh();s.classList.add('smDrop')}},
-  off=()=>{clearTimeout(tm);tm=setTimeout(()=>s.classList.remove('smDrop','smShut'),220)};
- document.addEventListener('pointerover',e=>{if(e.target.closest&&e.target.closest('#d17sec,#secMenu,#rhNext'))on();else if(s.classList.contains('smDrop')||s.classList.contains('smShut'))off()});
- document.addEventListener('click',()=>setTimeout(()=>{if(s.classList.contains('smDrop'))mh()},60))};go()})();
+ // her note (02.12, «مش سلس»): titles and lists are one column. Pointing at it drops the other titles and opens the list of the
+ // level you are in right under its title; nothing moves under the pointer while you are inside (no swapping on hover).
+ // A press on another title takes you there (it comes to the top with its list). Leaving the column folds everything.
+ let tm = null;
+ const on = () => { clearTimeout(tm); if (s.classList.contains('smDrop')) return; s.classList.add('smDrop');
+  const a = s.querySelector('.smOn[data-sk]'); if (a && window.SecMenu && SecMenu.openK !== a.dataset.sk) SecMenu.open(a.dataset.sk, a) };
+ // a list opened by a press stays open (the title jumps to the top, away from the pointer) until a press elsewhere or Esc closes it
+ let pinned = false;
+ document.addEventListener('click', e => { if (!e.isTrusted) return; pinned = !!(e.target.closest && e.target.closest('#d17sec>[data-sk]')) }, true);
+ addEventListener('keydown', e => { if (e.key === 'Escape') { pinned = false; s.classList.remove('smDrop') } });
+ const off = () => { clearTimeout(tm); tm = setTimeout(() => { if (pinned && window.SecMenu && SecMenu.openK) return; pinned = false; s.classList.remove('smDrop', 'smShut'); window.SecMenu && SecMenu.close() }, 420) };
+ document.addEventListener('pointerover', e => {
+  if (e.target.closest && e.target.closest('#d17sec,#rhNext')) on(); else if (s.classList.contains('smDrop')) off();
+ });
+};go()})();
+
+/* 02.12 «مش سلس»: titles + list in one column; the column keeps the width of the title you are in and grows toward the screen's inside */
+(()=>{const c=document.createElement('style');c.textContent=`
+body #d17sec{align-items:flex-end}
+body #d17sec>button{width:max-content;align-self:flex-end!important}
+body #d17sec>#secMenu{position:static!important;margin:3px 0 7px;max-width:none;z-index:auto}
+body #d17sec #secMenu button{height:auto;letter-spacing:0;font-weight:inherit;margin-inline-start:0;border:0}
+body #d17sec #secMenu button:nth-child(1){margin-inline-start:9px}body #d17sec #secMenu button:nth-child(2){margin-inline-start:18px}body #d17sec #secMenu button:nth-child(3){margin-inline-start:27px}
+body #d17sec #secMenu button.smGap{margin-top:12px}
+body:has(#d17sec.smDrop) #rhNext{visibility:hidden}
+`;document.head.appendChild(c)})();
