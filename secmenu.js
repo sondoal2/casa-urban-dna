@@ -5,7 +5,10 @@
      the menu opens with it.
    - The CITY menu keeps only the city: the film, the booklet and Demolition + risk leave it (they are Mapping; the data stays).
    - The three section words are black strips like the menu, not grey boxes side by side.
-   - A small «tour» button: a few short steps that lead into the site; × or Esc leaves it.
+   - Every control in that one language (header, search, scales, archive years); full screen on the cover; back on the whole map = cover.
+   - Search: one mark, a press opens a thin white line. The District 17 corner in three sizes.
+   - Long texts without a box, and they leave when you press elsewhere. The archive shows one year; a press lets the others come up.
+   - The tour: everything dark, the thing it speaks of lit, large words, it takes you there; × / Esc ends it.
    Only the existing buttons are pressed (mapping.js, archive.js, scales.js, film.js, booklet.js are not changed). */
 window.SecMenu = (() => {
   const T = (ar, en, he) => { const l = window.Locale ? Locale.language : 'ar'; return l === 'ar' ? ar : l === 'he' ? (he || en) : en };
@@ -51,44 +54,87 @@ window.SecMenu = (() => {
        inBar('.arNotice')],
       [T('تشريح الكاريان', 'Anatomy of the karyan', 'האנטומיה של הקריאן'),
        T('الشمس والريح بين البيوت، على المجسّم، بمقياس 1:2000.', 'Sun and wind between the houses, on the model, at 1:2 000.', 'שמש ורוח בין הבתים, על המודל, ב-1:2000.'),
-       () => press('#scaleLadder [data-k=karyan]')],
-      [T('المجسّم الثلاثي', 'The 3D model', 'המודל התלת־ממדי'),
-       T('الكاريان والمدينة حوله بالارتفاعات.', 'The karyan and the city around it, with heights.', 'הקריאן והעיר סביבו, עם גבהים.'),
-       () => { const b = [...document.querySelectorAll('#scaleLadder button')].find(x => /3D/.test(x.textContent)); if (b) b.click() }]
+       () => press('#scaleLadder [data-k=karyan]')]
     ]
   });
 
+
   const css = document.createElement('style');
   css.textContent = `
-/* the three sections: black strips like the menu (her note 02.12: the black dropdown, not grey boxes side by side) */
-body #d17sec{gap:0;align-items:flex-start;margin-inline-end:14px}
-body #d17sec button{height:auto;background:#0A0A0A;border:0;margin:0;padding:3px 6px 4px;color:#8C8D91;font:700 15px/1.2 Arial,sans-serif;letter-spacing:.02em;box-shadow:none;position:relative}
+/* ONE LANGUAGE FOR EVERY CONTROL (her notes 02.12): the black strips of the CITY menu, tight around the word, coming in one by one */
+@keyframes smIn{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
+body #d17sec{gap:0;align-items:flex-start;margin-inline-end:10px}
+body #d17sec button,body .headerActions>.navBtn,body .headerActions>#language{height:auto;width:auto;min-width:0;background:#0A0A0A;border:0;border-radius:0;margin:0;padding:3px 6px 4px;color:#8C8D91;
+ font:700 15px/1.2 Arial,sans-serif;letter-spacing:.02em;box-shadow:none;position:relative;opacity:1;align-self:flex-start}
 html[lang=ar] body #d17sec button,html[lang=he] body #d17sec button{font:500 13px/1.55 'Noto Kufi Arabic',Tahoma,sans-serif}
+body .headerActions>.navBtn svg{width:13px;height:13px;display:block;margin:2px 0}
+body .headerActions>.navBtn:hover,body .headerActions>#language:hover,body #d17sec button:hover{color:#F3F3ED}
+body .headerActions>#language{color:#F3F3ED}
+body.d17sections .headerActions>*{animation:smIn .18s both}
+body.d17sections .headerActions>:nth-child(2){animation-delay:85ms}body.d17sections .headerActions>:nth-child(3){animation-delay:170ms}
+body.d17sections .headerActions>:nth-child(4){animation-delay:255ms}body.d17sections .headerActions>:nth-child(5){animation-delay:340ms}
+body.d17sections .headerActions>:nth-child(6){animation-delay:425ms}body.d17sections .headerActions>:nth-child(7){animation-delay:510ms}
+body.d17sections .headerActions>:nth-child(8){animation-delay:595ms}body.d17sections .headerActions>:nth-child(9){animation-delay:680ms}
+.headerActions{align-items:flex-start;gap:2px}
 body #d17sec button+button::before{content:'/';color:#3a3a38;position:absolute;inset-inline-start:-4px;font-weight:400}
-body #d17sec button:hover{color:#F3F3ED}
 body #d17sec button.on{color:#F3F3ED;background:#0A0A0A;box-shadow:none}
 body #d17sec button.on::after{content:'';position:absolute;inset-inline:6px;bottom:0;height:2px;background:#FFC20E}
 body #d17sec button.open{color:#FFC20E}
-#toCover{align-self:flex-start;background:#0A0A0A;color:#F3F3ED;text-decoration:none;font:700 15px/1.2 Arial,sans-serif;letter-spacing:.06em;padding:3px 6px 4px;margin-inline-end:10px;white-space:nowrap}
-#toCover:hover{color:#FFC20E}
-body:not(.d17sections) #toCover{display:none}
-.smX{position:absolute;top:6px;inset-inline-end:8px;z-index:5;width:28px;height:28px;padding:0;border:0;background:#0A0A0A;color:#F3F3ED;font:20px/1 Arial,sans-serif;cursor:pointer}
-.smX:hover{color:#FFC20E}
-
-#mapStrip .panel>.smX{position:sticky;float:inline-end;top:0;margin:-4px -4px 0 6px}
-.smXfilm{position:fixed;top:24px;inset-inline-end:28px;background:transparent;font-size:26px;opacity:.7}
-.smXfilm:hover{opacity:1}
-/* no vertical scroll bars anywhere (her note 02.12): the panels still scroll with the wheel or a finger */
-*{scrollbar-width:none}
-*::-webkit-scrollbar{width:0;height:0;display:none}
+/* full screen lives on the cover (her call), not in the header */
+#navFull{display:none!important}
+#coverFull{margin-top:10px}
+/* search: one quiet mark; a press opens a thin white line in a light hand */
+#searchBox{display:flex;align-items:center;align-self:flex-start;background:transparent!important;border:0!important;box-shadow:none!important}
+#searchBox .smFind{background:#0A0A0A;border:0;color:#8C8D91;padding:4px 6px;cursor:pointer;display:block}
+#searchBox .smFind:hover,#searchBox.smOpen .smFind{color:#F3F3ED}
+#searchBox .smFind svg{width:14px;height:14px;display:block;stroke:currentColor;fill:none;stroke-width:1.4}
+#searchBox #placeSearch{width:0;opacity:0;padding:0;border:0;border-bottom:1px solid #F3F3ED;background:transparent!important;color:#F3F3ED;
+ font:300 15px/1.4 'Readex Pro',Arial,sans-serif;outline:0;box-shadow:none;transition:width .25s,opacity .2s;height:24px;border-radius:0}
+html[lang=ar] #searchBox #placeSearch,html[lang=he] #searchBox #placeSearch{font:300 13px/1.6 'Noto Kufi Arabic',Tahoma,sans-serif}
+#searchBox.smOpen #placeSearch{width:220px;opacity:1;margin-inline:6px}
+#searchBox #placeSearch::placeholder{color:#a0a09a;font-weight:300}
+/* the District 17 corner in three sizes */
+body.d17corner #d17 svg{transform:scale(var(--d17k,1));transform-origin:0 0;transition:transform .25s}
+#d17size{position:fixed;z-index:40;display:flex;gap:2px;align-items:flex-end}
+#d17size[hidden]{display:none}
+#d17size button{background:#0A0A0A;border:0;padding:4px 5px;cursor:pointer;display:flex;align-items:flex-end}
+#d17size button i{display:block;background:#8C8D91;width:3px}
+#d17size button:hover i{background:#F3F3ED}#d17size button.on i{background:#FFC20E}
+/* the scales strip: no ground; the ratio shows only beside the scale chosen */
+#scaleLadder{gap:4px}
+#scaleLadder button,#scaleLadder #go3d{background:transparent!important;border:0!important;padding:3px 4px;text-shadow:0 0 4px #000,0 0 2px #000;flex-direction:row;align-items:baseline;gap:5px}
+#scaleLadder button small{display:none}
+#scaleLadder button.on small{display:inline;color:#FFC20E}
+#scaleLadder button b{font-weight:500}
+#scaleLadder button.on b{color:#fff;font-weight:700}
 /* the CITY menu keeps the city only */
 #chapterMenu .menuHome>[data-film],#chapterMenu .menuHome>[data-book],#chapterMenu .menuHome>[data-demolition]{display:none!important}
+/* long texts (why Er-Rhamna, the notice, how we mapped): no grey box, the words on the map; the numbering and the heads stay */
+#noticeCard,#mapStrip .panel{background:transparent!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;
+ text-shadow:0 0 6px #000,0 0 3px #000,0 0 1px #000}
+#noticeCard *,#mapStrip .panel *{background-color:transparent!important}
+.smX{position:absolute;top:6px;inset-inline-end:8px;z-index:5;width:28px;height:28px;padding:0;border:0;background:transparent;color:#F3F3ED;font:22px/1 Arial,sans-serif;cursor:pointer;text-shadow:0 0 4px #000}
+.smX:hover{color:#FFC20E}
+#mapStrip .panel>.smX{position:sticky;float:inline-end;top:0;margin:-4px -4px 0 6px}
+.smXfilm{position:fixed;top:24px;inset-inline-end:28px;font-size:26px;opacity:.7}
+.smXfilm:hover{opacity:1}
+/* Er-Rhamna archive: no ground, and one year shown; a press on it lets the years come up one by one */
+#archiveBar{background:transparent!important;border:0!important;box-shadow:none!important}
+#archiveBar>*{background-color:#0A0A0A}
+#archiveBar .arRuler{position:relative;background:transparent!important}
+#archiveBar .arRuler:not(.smOpen)>button:not(.on){display:none}
+#archiveBar .arRuler:not(.smOpen)>button.on::after{content:' ▴';color:#8C8D91}
+#archiveBar .arRuler.smOpen{display:flex;flex-direction:column-reverse;position:absolute;bottom:0;z-index:3}
+#archiveBar .arRuler.smOpen>button{background:#0A0A0A;animation:smIn .18s both}
+/* no vertical scroll bars anywhere: the panels still scroll with the wheel or a finger */
+*{scrollbar-width:none}
+*::-webkit-scrollbar{width:0;height:0;display:none}
 /* the section menus */
 #secMenu{position:fixed;z-index:60;display:flex;flex-direction:column;align-items:flex-start;max-width:340px}
 html[dir=rtl] #secMenu{align-items:flex-end}
 #secMenu[hidden]{display:none}
 #secMenu button{display:block;background:#0A0A0A;color:#fff;border:0;margin:0;padding:3px 6px 4px;text-align:start;cursor:pointer;width:max-content;max-width:100%;
- animation:menuItemReveal .18s both;animation-delay:var(--d,0ms)}
+ animation:smIn .18s both;animation-delay:var(--d,0ms)}
 #secMenu button b{display:flex;gap:6px;align-items:baseline;font:700 15px/1.2 Arial,sans-serif}
 #secMenu button b small{font:9px 'Readex Pro',Arial;color:#8C8D91}
 #secMenu button b em{font-style:normal;font-weight:400}
@@ -96,22 +142,21 @@ html[dir=rtl] #secMenu{align-items:flex-end}
 html[lang=ar] #secMenu button b,html[lang=he] #secMenu button b{font:500 13px/1.55 'Noto Kufi Arabic',Tahoma,sans-serif}
 html[lang=ar] #secMenu button span,html[lang=he] #secMenu button span{font:11px/1.6 'Noto Kufi Arabic',Tahoma,sans-serif}
 #secMenu button:hover b,#secMenu button:focus-visible b{color:#FFC20E}
-/* the tour */
-#tourBtn.navBtn{font:600 13px/1 'Readex Pro',Arial,sans-serif}
-#tourBtn.navBtn:hover{color:#FFC20E}
-#tourBox{position:fixed;z-index:62;max-width:290px;background:#0A0A0A;color:#F3F3ED;padding:10px 12px 9px;font:13px/1.45 'Readex Pro',Arial,sans-serif;box-shadow:0 0 0 1px #2e2e2e}
-html[lang=ar] #tourBox,html[lang=he] #tourBox{font:12px/1.7 'Noto Kufi Arabic',Tahoma,sans-serif}
-#tourBox[hidden]{display:none}
-#tourBox b{display:block;color:#FFC20E;font-weight:700;margin-bottom:2px}
-#tourBox .tf{display:flex;gap:10px;align-items:center;margin-top:8px;font-size:11px;color:#8C8D91}
-#tourBox .tf button{background:none;border:0;color:#F3F3ED;cursor:pointer;padding:0;font:inherit}
-#tourBox .tf button:hover{color:#FFC20E}
-#tourBox .tx{position:absolute;top:4px;inset-inline-end:6px;background:none;border:0;color:#8C8D91;font:16px/1 Arial;cursor:pointer}
-#tourBox .tx:hover{color:#F3F3ED}
-.tourRing{outline:2px solid #FFC20E!important;outline-offset:2px}
+/* the tour: everything dark, the thing it speaks of lit, the words large on the dark (no card) */
+#tourLit{position:fixed;z-index:9000;pointer-events:none;box-shadow:0 0 0 200vmax rgba(5,5,5,.82);outline:1px solid #FFC20E;outline-offset:3px;transition:all .35s}
+#tourLit[hidden],#tourText[hidden]{display:none}
+#tourText{position:fixed;z-index:9001;max-width:min(620px,80vw);color:#F3F3ED;font:300 30px/1.3 'Readex Pro',Arial,sans-serif}
+html[lang=ar] #tourText,html[lang=he] #tourText{font:300 25px/1.7 'Noto Kufi Arabic',Tahoma,sans-serif}
+#tourText small{display:block;font:700 12px/1 'Readex Pro',Arial,sans-serif;letter-spacing:.12em;color:#FFC20E;margin-bottom:12px}
+#tourText .tg{display:flex;gap:26px;align-items:baseline;margin-top:22px}
+#tourText .tg button{background:none;border:0;padding:0;color:#F3F3ED;cursor:pointer;font:400 20px/1 'Readex Pro','Noto Kufi Arabic',Arial,sans-serif}
+#tourText .tg button.nx{font-weight:700}
+#tourText .tg button:hover{color:#FFC20E}
+#tourText .tg button.sk{color:#8C8D91;font-size:15px}
 `;
   document.head.appendChild(css);
 
+  /* ---------- the section menus ---------- */
   let menu = null, openK = null;
   function closeMenu() { if (menu) menu.hidden = true; openK = null; document.querySelectorAll('#d17sec .open').forEach(b => b.classList.remove('open')) }
   function openMenu(k, btn) {
@@ -120,98 +165,175 @@ html[lang=ar] #tourBox,html[lang=he] #tourBox{font:12px/1.7 'Noto Kufi Arabic',T
     menu.innerHTML = items.map((it, i) => `<button data-i="${i}" style="--d:${i * 85}ms"><b><small>0${i + 1}</small>${it[0]}<em>↗</em></b><span>${it[1]}</span></button>`).join('');
     menu.querySelectorAll('button').forEach(b => b.onclick = e => { e.stopPropagation(); const f = items[+b.dataset.i][2]; closeMenu(); t(f) });
     const r = btn.getBoundingClientRect(), rtl = document.documentElement.dir === 'rtl';
-    const hb = $('#navBack'); menu.style.top = (Math.max(r.bottom, hb && hb.getClientRects().length ? hb.getBoundingClientRect().bottom : 0) + 4) + 'px';
+    menu.style.top = (r.bottom + 4) + 'px';
     if (rtl) { menu.style.right = (innerWidth - r.right) + 'px'; menu.style.left = 'auto' } else { menu.style.left = r.left + 'px'; menu.style.right = 'auto' }
     menu.hidden = false; openK = k; btn.classList.add('open');
-    // keep it on screen: shift back from the edge it would cross
     const m = menu.getBoundingClientRect();
     if (m.right > innerWidth - 12) { menu.style.left = Math.max(12, innerWidth - 12 - m.width) + 'px'; menu.style.right = 'auto' }
     if (m.left < 12) { menu.style.left = '12px'; menu.style.right = 'auto' }
   }
-  // the section words: MAPPING and ER-RHAMNA do what they did, and their menu opens under them; CITY opens its own menu
   function hook() {
     const seg = $('#d17sec'); if (!seg) { setTimeout(hook, 600); return }
     for (const k of ['map', 'rh']) {
       const b = seg.querySelector(`[data-s=${k}]`); if (!b || b.dataset.sm) continue; b.dataset.sm = '1';
-      b.addEventListener('click', () => {
-        if (openK === k) { closeMenu(); return }
-        closeMenu();
-        // after the section's own action (the flight to Er-Rhamna moves the map, not the header)
-        setTimeout(() => openMenu(k, b), 60);
-      });
+      b.addEventListener('click', () => { if (openK === k) { closeMenu(); return } closeMenu(); setTimeout(() => openMenu(k, b), 60) });
     }
     seg.querySelector('[data-s=city]')?.addEventListener('click', closeMenu);
-    // the way back to the cover from any page: the name of the atlas, first in the line (the cover opens on every load)
-    if (!$('#toCover')) {
-      const c = document.createElement('a'); c.id = 'toCover'; c.href = location.pathname + location.search; c.textContent = 'CASA DNA'; c.setAttribute('data-no-translate', '');
-      const ct = () => { const s = T('إلى الغلاف', 'To the cover', 'אל השער'); c.title = s; c.setAttribute('aria-label', 'CASA DNA · ' + s) }; ct();
-      seg.parentNode.insertBefore(c, seg);
-      document.addEventListener('click', e => { if (e.target.closest('#langMenu [data-lang],#language')) setTimeout(ct, 0) });
-    }
+    findMark(); corner();
   }
-  hook();
   document.addEventListener('click', e => { if (menu && !menu.hidden && !e.target.closest('#secMenu,#d17sec')) closeMenu() }, true);
   addEventListener('keydown', e => { if (e.key === 'Escape') closeMenu() });
   addEventListener('resize', closeMenu);
 
-  /* the tour: a small «?» at the foot; short steps that point at the real thing on the page; × / Esc leave it */
-  const STEPS = () => [
-    ['#d17sec [data-s=map]', T('الرصد', 'Mapping', 'מיפוי'), T('ابدأ هنا: 174 كاريانًا مُحيت بين 2015 و2026. اضغط لترى ما فيه.', 'Start here: 174 karyans erased between 2015 and 2026. Press it to see what it holds.', 'התחילו כאן: 174 קריאנים נמחקו בין 2015 ל-2026.')],
-    ['#d17sec [data-s=city]', T('المدينة', 'City', 'העיר'), T('سبع طبقات تقرأ الدار البيضاء: الكثافة، الشكل، المركز، المناخ، الناس، التاريخ، التجديد.', 'Seven layers that read Casablanca: density, form, centre, climate, people, history, renewal.', 'שבע שכבות שקוראות את קזבלנקה.')],
-    ['#d17sec [data-s=rh]', T('الرحامنة', 'Er-Rhamna', 'ER-RHAMNA'), T('الكاريان الذي بدأ محوه: الأرشيف الجوي، مخطط الدولة، الإشعار، والتشريح.', 'The karyan whose erasing has begun: aerials, the State plan, the notice, its anatomy.', 'הקריאן שמחיקתו החלה.')],
-    ['#scaleLadder', T('المقاييس', 'Scales', 'קני מידה'), T('من المدينة كلها إلى الكاريان، بضغطة.', 'From the whole city down to the karyan, in one press.', 'מהעיר כולה עד הקריאן, בלחיצה.')],
-    ['#navBack', T('رجوع', 'Back', 'חזרה'), T('من أي مكان: يرجع للخريطة كلها. Esc يغلق أي نافذة.', 'From anywhere: back to the whole map. Esc closes any window.', 'מכל מקום: חזרה למפה כולה. Esc סוגר חלון.')]
-  ];
-  let tb = null, box = null, step = 0, ring = null;
-  function tourEnd() { if (box) box.hidden = true; if (ring) ring.classList.remove('tourRing'); ring = null }
-  function tourShow(i) {
-    const S = STEPS().filter(s => shown($(s[0])));
-    if (!S.length) return tourEnd();
-    step = Math.max(0, Math.min(S.length - 1, i)); const [sel, h, p] = S[step], el = $(sel);
-    if (ring) ring.classList.remove('tourRing'); ring = el; el.classList.add('tourRing');
-    if (!box) { box = document.createElement('div'); box.id = 'tourBox'; box.setAttribute('role', 'dialog'); document.body.appendChild(box) }
-    box.innerHTML = `<button class="tx" aria-label="close">×</button><b>${h}</b>${p}<div class="tf"><span dir="ltr">${step + 1} / ${S.length}</span>` +
-      (step > 0 ? `<button data-g="-1">${T('السابق', 'back', 'הקודם')}</button>` : '') +
-      (step < S.length - 1 ? `<button data-g="1">${T('التالي ←', 'next →', 'הבא ←')}</button>` : `<button data-g="x">${T('تمّ', 'done', 'סיום')}</button>`) + '</div>';
-    box.hidden = false;
-    box.querySelector('.tx').onclick = tourEnd;
-    box.querySelectorAll('[data-g]').forEach(b => b.onclick = () => b.dataset.g === 'x' ? tourEnd() : tourShow(step + +b.dataset.g));
-    const r = el.getBoundingClientRect(), bw = box.offsetWidth, bh = box.offsetHeight;
-    let top = r.bottom + 10; if (top + bh > innerHeight - 10) top = r.top - bh - 10;
-    let left = Math.min(innerWidth - bw - 10, Math.max(10, r.left + r.width / 2 - bw / 2));
-    box.style.top = top + 'px'; box.style.left = left + 'px';
+  /* ---------- back: in a window it closes it; on the whole map it goes to the cover ---------- */
+  document.addEventListener('click', e => {
+    if (!e.isTrusted || !e.target.closest('#navBack')) return;   // mapping.js presses it from code on MAPPING: only a real press goes to the cover
+    const atBase = document.body.classList.contains('d17map') && !$('#archiveBar:not([hidden])') && !(window.Ex13 && (typeof Ex13.active === 'function' ? Ex13.active() : Ex13.active));
+    if (atBase) { e.preventDefault(); e.stopImmediatePropagation(); location.href = location.pathname + location.search }
+  }, true);
+
+  /* ---------- full screen on the cover ---------- */
+  function coverFull() {
+    const r = $('#welcomeMore'); if (!r) return; if ($('#coverFull')) return;
+    const b = document.createElement('button'); b.id = 'coverFull'; b.type = 'button';
+    const cs = getComputedStyle(r); for (const k of ['font', 'color', 'background', 'border', 'padding', 'letterSpacing', 'textTransform', 'cursor']) b.style[k] = cs[k];
+    b.style.display = 'block';
+    const lab = () => { b.textContent = document.fullscreenElement ? T('الخروج من ملء الشاشة', 'leave full screen', 'יציאה ממסך מלא') : T('ملء الشاشة', 'full screen', 'מסך מלא') };
+    lab(); document.addEventListener('fullscreenchange', lab);
+    b.onclick = e => { e.stopPropagation(); if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen?.() };
+    r.after(b);
+    document.addEventListener('click', e => { if (e.target.closest('#langMenu [data-lang],#language')) setTimeout(lab, 0) });
   }
+  coverFull(); setTimeout(coverFull, 1500);
+
+  /* ---------- search: a mark, then a thin line ---------- */
+  function findMark() {
+    const box = $('#searchBox'), inp = $('#placeSearch'); if (!box || !inp || box.querySelector('.smFind')) return;
+    const b = document.createElement('button'); b.className = 'smFind'; b.type = 'button';
+    b.innerHTML = '<svg viewBox="0 0 16 16"><circle cx="6.8" cy="6.8" r="4.6"/><path d="m10.3 10.3 4 4"/></svg>';
+    const lab = () => { const s = T('ابحث', 'search', 'חיפוש'); b.title = s; b.setAttribute('aria-label', s); inp.placeholder = T('اكتب', 'type', 'הקלידו') }; lab();
+    box.insertBefore(b, inp);
+    b.onclick = e => { e.stopPropagation(); const o = box.classList.toggle('smOpen'); if (o) inp.focus(); else inp.blur() };
+    inp.addEventListener('blur', () => setTimeout(() => { if (!inp.value && !box.contains(document.activeElement)) box.classList.remove('smOpen') }, 200));
+    document.addEventListener('click', e => { if (e.target.closest('#langMenu [data-lang],#language')) setTimeout(lab, 50) });
+  }
+
+  /* ---------- the District 17 corner: three sizes ---------- */
+  const SIZES = [.75, 1, 1.4];
+  let kz = 1; try { kz = Math.max(0, Math.min(2, +(localStorage.getItem('casa-d17-size') ?? 1))) } catch {}
+  let sz = null;
+  function corner() {
+    if (sz) return;
+    sz = document.createElement('div'); sz.id = 'd17size'; sz.hidden = true;
+    sz.innerHTML = [0, 1, 2].map(i => `<button data-z="${i}"><i style="height:${6 + i * 4}px"></i></button>`).join('');
+    document.body.appendChild(sz);
+    const set = i => { kz = i; document.documentElement.style.setProperty('--d17k', SIZES[i]); sz.querySelectorAll('button').forEach(b => b.classList.toggle('on', +b.dataset.z === i)); try { localStorage.setItem('casa-d17-size', i) } catch {} };
+    sz.querySelectorAll('button').forEach(b => { b.onclick = e => { e.stopPropagation(); set(+b.dataset.z); setTimeout(place, 280) }; b.title = T('حجم الشعار', 'size of the mark', 'גודל הסמל') });
+    set(kz);
+    const place = () => {
+      const c = $('#d17 svg'), on = document.body.classList.contains('d17map') && c && c.getClientRects().length;
+      sz.hidden = !on; if (!on) return;
+      const r = c.getBoundingClientRect(); sz.style.left = (r.left) + 'px'; sz.style.top = (r.bottom + 6) + 'px';
+    };
+    setInterval(place, 500);
+  }
+
+  /* ---------- texts leave when you press elsewhere ---------- */
+  document.addEventListener('click', e => {
+    const tg = e.target;
+    const nc = $('#noticeCard');
+    const opening = tg.closest('#archiveBar .arRuler:not(.smOpen)>button.on');   // the press that only opens the year list
+    if (nc && !nc.hidden && !opening && !tg.closest('#noticeCard,.arWhy,.arNotice,#secMenu')) { const on = $('#archiveBar .arWhy.on,#archiveBar .arNotice.on'); if (on) on.click(); else nc.hidden = true }
+    const ms = $('#mapStrip');
+    if (ms && ms.classList.contains('open') && !tg.closest('#mapStrip .panel,#mapStrip .how,#secMenu')) ms.classList.remove('open');
+  }, true);
+  // a press on the map itself (the map takes pointer events, not always clicks)
+  addEventListener('pointerdown', e => { if (e.target.tagName === 'CANVAS') { const ms = $('#mapStrip'); if (ms) ms.classList.remove('open'); const on = $('#archiveBar .arWhy.on,#archiveBar .arNotice.on'); if (on) on.click() } }, true);
+
+  /* ---------- the archive years: one shown, the rest on a press ---------- */
+  document.addEventListener('click', e => {
+    const b = e.target.closest('#archiveBar .arRuler>button'); if (!b) { const o = $('#archiveBar .arRuler.smOpen'); if (o && !e.target.closest('#archiveBar .arRuler')) o.classList.remove('smOpen'); return }
+    const ru = b.parentElement;
+    if (!ru.classList.contains('smOpen')) { e.preventDefault(); e.stopImmediatePropagation(); ru.classList.add('smOpen'); [...ru.children].forEach((x, i) => x.style.animationDelay = (i * 50) + 'ms') }
+  }, true);
+
+  /* ---------- the Morphology submenu says City, not Explore ---------- */
+  setInterval(() => { const s = $('#chapterMenu .menuBack span'); const v = T('المدينة', 'City', 'העיר'); if (s && s.textContent !== v) s.textContent = v }, 700);
+
+  /* ---------- the tour: dark, one thing lit, large words, it takes you there ---------- */
+  const STEPS = () => [
+    { sel: ['#d17sec [data-s=map]', '#secMenu'], go: () => { const b = $('#d17sec [data-s=map]'); if (openK !== 'map') b.click() },
+      h: T('الرصد', 'MAPPING', 'מיפוי'), p: T('174 كاريانًا مُحيت بين 2015 و2026، بالأصفر. من هنا: الهدم، كيف رسمنا، الكتيّب والفيلم.', '174 karyans erased between 2015 and 2026, in yellow. From here: the demolitions, how we mapped, the booklet and the film.', '174 קריאנים נמחקו בין 2015 ל-2026, בצהוב.') },
+    { sel: ['#d17sec [data-s=city]', '#chapterMenu'], go: () => { closeMenu(); const n = $('.headerActions .navigator'); if (!n || !n.classList.contains('open')) $('#d17sec [data-s=city]').click() },
+      h: T('المدينة', 'CITY', 'העיר'), p: T('سبع طبقات تقرأ الدار البيضاء: الكثافة، الشكل، المركز، المناخ، الناس، التاريخ، التجديد.', 'Seven layers that read Casablanca: density, form, centre, climate, people, history, renewal.', 'שבע שכבות שקוראות את קזבלנקה.') },
+    { sel: ['#d17sec [data-s=rh]', '#secMenu'], go: () => { const n = $('.headerActions .navigator.open'); if (n) $('#currentChapter')?.click(); const b = $('#d17sec [data-s=rh]'); if (openK !== 'rh') b.click() }, wait: 2600,
+      h: T('الرحامنة', 'ER-RHAMNA', 'ER-RHAMNA'), p: T('الكاريان الذي بدأ محوه: لماذا هو، صوره الجوية، مخطط الدولة، الإشعار، وتشريحه.', 'The karyan whose erasing has begun: why it, its aerials, the State plan, the notice, its anatomy.', 'הקריאן שמחיקתו החלה.') },
+    { sel: ['#scaleLadder'], go: closeMenu,
+      h: T('المقاييس', 'SCALES', 'קני מידה'), p: T('من المدينة كلها إلى الكاريان، بضغطة.', 'From the whole city down to the karyan, in one press.', 'מהעיר כולה עד הקריאן, בלחיצה.') },
+    { sel: ['#navBack'], go: closeMenu,
+      h: T('رجوع', 'BACK', 'חזרה'), p: T('يغلق أي نافذة. وعلى الخريطة كلها، يرجع للغلاف.', 'It closes any window. On the whole map, it takes you back to the cover.', 'סוגר כל חלון. על המפה כולה, חוזר לשער.') }
+  ];
+  let lit = null, txt = null, step = 0, tT = null;
+  function tourEnd() { if (lit) lit.hidden = true; if (txt) txt.hidden = true; clearTimeout(tT); closeMenu() }
+  function rectOf(sels) {
+    let r = null; for (const s of sels) { const e = $(s); if (!e || !shown(e)) continue; const q = e.getBoundingClientRect(); if (!q.width) continue;
+      r = r ? { l: Math.min(r.l, q.left), t: Math.min(r.t, q.top), r: Math.max(r.r, q.right), b: Math.max(r.b, q.bottom) } : { l: q.left, t: q.top, r: q.right, b: q.bottom } }
+    return r;
+  }
+  function tourShow(i) {
+    const S = STEPS(); step = Math.max(0, Math.min(S.length - 1, i)); const st = S[step];
+    if (!lit) { lit = document.createElement('div'); lit.id = 'tourLit'; document.body.appendChild(lit); txt = document.createElement('div'); txt.id = 'tourText'; txt.setAttribute('role', 'dialog'); document.body.appendChild(txt) }
+    t(st.go);
+    clearTimeout(tT);
+    tT = setTimeout(() => {
+      const r = rectOf(st.sel) || { l: innerWidth / 2, t: innerHeight / 2, r: innerWidth / 2, b: innerHeight / 2 };
+      Object.assign(lit.style, { left: (r.l - 6) + 'px', top: (r.t - 6) + 'px', width: (r.r - r.l + 12) + 'px', height: (r.b - r.t + 12) + 'px' }); lit.hidden = false;
+      const last = step === S.length - 1;
+      txt.innerHTML = `<small>${st.h} · <span dir="ltr">${step + 1}/${S.length}</span></small>${st.p}<div class="tg">` +
+        (last ? `<button class="nx" data-g="x">${T('ابدأ', 'begin', 'התחילו')}</button>` : `<button class="nx" data-g="1">${T('التالي ←', 'next →', 'הבא ←')}</button>`) +
+        (step > 0 ? `<button data-g="-1">${T('السابق', 'back', 'הקודם')}</button>` : '') + `<button class="sk" data-g="x">${T('× إنهاء الجولة', '× end the tour', '× סיום')}</button></div>`;
+      txt.hidden = false;
+      txt.querySelectorAll('[data-g]').forEach(b => b.onclick = e => { e.stopPropagation(); b.dataset.g === 'x' ? tourEnd() : tourShow(step + +b.dataset.g) });
+      // the words in the dark half: under the lit thing if there is room, else to its side
+      const tw = txt.offsetWidth, th = txt.offsetHeight;
+      let top = r.b + 40, left = Math.min(innerWidth - tw - 40, Math.max(40, (r.l + r.r) / 2 - tw / 2));
+      if (top + th > innerHeight - 30) { top = Math.max(30, r.t - th - 40); }
+      if (top < r.b && top + th > r.t) { top = Math.max(30, innerHeight / 2 - th / 2); left = r.l > innerWidth / 2 ? Math.max(40, r.l - tw - 50) : Math.min(innerWidth - tw - 40, r.r + 50) }
+      txt.style.top = top + 'px'; txt.style.left = left + 'px';
+    }, st.wait || 450);
+  }
+  let tb = null;
   function tourBtn() {
     if (!document.body.classList.contains('d17sections')) { setTimeout(tourBtn, 800); return }
     tb = document.createElement('button'); tb.id = 'tourBtn'; tb.textContent = '?';
     const tt = () => { const s = T('جولة قصيرة في الموقع', 'A short tour of the site', 'סיור קצר באתר'); tb.title = s; tb.setAttribute('aria-label', s) }; tt();
-    tb.onclick = () => { closeMenu(); tourShow(0) };
-    // in the header, before the back arrow (a fixed corner button sat on the film at the foot)
+    tb.onclick = e => { e.stopPropagation(); closeMenu(); tourShow(0) };
     const back = $('#navBack'); if (back) { tb.className = 'navBtn'; back.before(tb) } else document.body.appendChild(tb);
-    document.addEventListener('click', e => { if (e.target.closest('#langMenu [data-lang],#language')) setTimeout(() => { tt(); if (box && !box.hidden) tourShow(step) }, 0) });
+    document.addEventListener('click', e => { if (e.target.closest('#langMenu [data-lang],#language')) setTimeout(() => { tt(); if (txt && !txt.hidden) tourShow(step) }, 60) });
   }
   tourBtn();
+  addEventListener('keydown', e => { if (!txt || txt.hidden) return; if (e.key === 'Escape') tourEnd(); else if (e.key === 'ArrowRight' || e.key === 'Enter') tourShow(step + (document.documentElement.dir === 'rtl' && e.key === 'ArrowRight' ? -1 : 1)); else if (e.key === 'ArrowLeft') tourShow(step + (document.documentElement.dir === 'rtl' ? 1 : -1)) }, true);
 
-  /* an easy close on every page (her note 02.12): the windows that had none get one × in their corner.
-     How we mapped (mapping.js .panel) · the film (film.js #gate, only a small «back» at its foot) */
+  /* ---------- an easy close: × where there was none ---------- */
   function closers() {
     const add = (host, f, cls) => { if (host && !host.querySelector(':scope>.smX')) { const x = document.createElement('button'); x.className = 'smX ' + (cls || ''); x.textContent = '×';
       x.setAttribute('aria-label', T('إغلاق', 'close', 'סגירה')); x.onclick = e => { e.stopPropagation(); t(f) }; host.appendChild(x) } };
-    const how = $('#mapStrip .panel'); add(how, () => $('#mapStrip').classList.remove('open'));
-    const g = $('#gate'); add(g, () => Film.close(), 'smXfilm');
+    add($('#mapStrip .panel'), () => $('#mapStrip').classList.remove('open'));
+    add($('#gate'), () => Film.close(), 'smXfilm');
   }
   setInterval(closers, 800);
 
-  /* nothing over anything (her note 02.12): How we mapped stays under the District 17 corner (it grew up over it) */
+  /* ---------- nothing over anything: How we mapped stays under the corner ---------- */
   function clear() {
     const s = $('#mapStrip'), p = $('#mapStrip .panel'), c = $('#d17 svg');
     if (!s || !p || !s.classList.contains('open')) return;
     p.style.maxHeight = '';
     const cr = c && c.getClientRects().length ? c.getBoundingClientRect() : null, pr = p.getBoundingClientRect();
-    if (cr && cr.bottom > pr.top && cr.left < pr.right && cr.right > pr.left) p.style.maxHeight = Math.max(160, pr.bottom - cr.bottom - 18) + 'px';
+    const zb = $('#d17size'); const lim = zb && !zb.hidden ? zb.getBoundingClientRect().bottom : cr ? cr.bottom : 0;
+    if (cr && lim > pr.top && cr.left < pr.right && cr.right > pr.left) p.style.maxHeight = Math.max(160, pr.bottom - lim - 18) + 'px';
   }
   document.addEventListener('click', e => { if (e.target.closest('#mapStrip .how,#secMenu')) { setTimeout(clear, 80); setTimeout(clear, 700) } });
   addEventListener('resize', clear);
-  addEventListener('keydown', e => { if (e.key === 'Escape') tourEnd() });
+  hook();   // last: it uses the corner and search parts declared above
   return { open: openMenu, close: closeMenu, tour: () => tourShow(0) };
 })();
