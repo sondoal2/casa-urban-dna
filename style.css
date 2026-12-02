@@ -549,3 +549,27 @@ html[dir=rtl] #sq13.sq4{top:262px!important;max-height:calc(100vh - 385px)}
 /* 02.12 fix: timeline photos on the side away from the chapter panel and below the District 17 corner */
 html[dir=rtl] #tlMarks{left:22px;right:auto;top:262px}
 html[dir=ltr] #tlMarks{right:22px;left:auto;top:84px}
+/* 02.12 Rhamna anatomy (rhamna.js): bare text laid on the model, no panel; greys, white, one yellow */
+#rhAna{position:fixed;inset:0;z-index:30;pointer-events:none;direction:ltr;font:400 12px/1.45 'Readex Pro','Noto Kufi Arabic',Arial,sans-serif;color:#8c8c89}
+#rhAna[hidden]{display:none}
+#rhAna>div{position:absolute;pointer-events:auto;max-width:230px}
+#rhAna b{display:block;color:#f4f4f0;font-weight:600;font-size:11px;letter-spacing:.08em;margin-bottom:3px}
+#rhAna span[data-s]{display:block;cursor:pointer;color:#8c8c89}
+#rhAna span[data-s]:hover{color:#f4f4f0}
+#rhAna span[data-s].on{color:#FFC20E;font-weight:600}
+#rhAna em{display:block;font-style:normal;color:#f4f4f0;margin-top:6px}
+#rhAna small{display:block;font-size:10px;color:#7a7a77;margin-top:2px}
+#rhAna .rhX{display:block;margin-top:10px;cursor:pointer;color:#8c8c89}
+#rhAna .rhX:hover{color:#f4f4f0}
+#rhAna .rhHr{max-width:none;transform-origin:0 0;height:34px}
+#rhAna .rhHr input{width:100%;margin:0;-webkit-appearance:none;appearance:none;background:transparent;height:14px;cursor:pointer}
+#rhAna .rhHr input::-webkit-slider-runnable-track{height:1px;background:#6a6a68}
+#rhAna .rhHr input::-moz-range-track{height:1px;background:#6a6a68}
+#rhAna .rhHr input::-webkit-slider-thumb{-webkit-appearance:none;width:2px;height:14px;margin-top:-7px;background:#FFC20E;border:0}
+#rhAna .rhHr input::-moz-range-thumb{width:2px;height:14px;background:#FFC20E;border:0;border-radius:0}
+#rhAna .rhTk{position:relative;height:16px}
+#rhAna .rhTk i{position:absolute;top:0;font-style:normal;font-size:10px;color:#7a7a77;transform:translateX(-50%);border-left:1px solid #5a5a58;padding-top:5px;height:4px;line-height:22px}
+#rhAna .rhNow{position:absolute;top:-16px;transform:translateX(-50%);color:#FFC20E;font-weight:600;margin:0}
+#rhAna .rhWind svg{display:block;margin-bottom:4px}
+#rhAna .rhWind svg text{fill:#8c8c89;font-size:10px}
+#rhAna .rhLay{max-width:260px}

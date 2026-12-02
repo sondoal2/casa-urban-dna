@@ -41,7 +41,8 @@ body.d17 #welcome.more:after{content:'';position:absolute;inset:0;z-index:2;poin
 html[dir=rtl] body.d17 #welcome.more:after{background:linear-gradient(to left,rgba(22,22,22,.94) 0%,rgba(22,22,22,.8) 30%,rgba(22,22,22,0) 50%)}
 #welcome.more~#d17 svg{opacity:.22}
 #d17{position:fixed;inset:0;z-index:155;pointer-events:none}
-body.d17corner #d17{z-index:101}
+body.d17corner #d17{z-index:101;transition:opacity .3s,visibility 0s linear 0s}
+body.d17away #d17,body.d17away #d17hint2{opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s linear .3s}
 #d17 svg{position:absolute;overflow:visible;pointer-events:none;transition:left .9s cubic-bezier(.6,0,.2,1),top .9s cubic-bezier(.6,0,.2,1),width .9s cubic-bezier(.6,0,.2,1),height .9s cubic-bezier(.6,0,.2,1),opacity .35s}
 #d17 .nss{vector-effect:non-scaling-stroke}
 #d17 .ol{fill:#161616;fill-opacity:.45;stroke:rgba(255,255,255,.92);stroke-width:1.4;transition:fill-opacity .9s}
@@ -182,7 +183,7 @@ body.d17guide2 header .headerActions,body.d17guide2 #mapReadout{opacity:.2;trans
     const busy = window.Ex13World || (window.Ex13 && Ex13.active);
     const fly = () => {
       const g = window.Threats && Threats.demolitions && Threats.demolitions.g ? Threats.demolitions.g.find(z => z.id === p.id) : null;
-      const it = { b: p.bb, kind: 'site', geo: g && g.rings ? { rings: g.rings } : { pt: p.pt } };
+      const it = { ar: p.id, en: p.id, b: p.bb, kind: 'site', geo: g && g.rings ? { rings: g.rings } : { pt: p.pt } };   // Search paints L(ar, en) over the site: the survey id, as change-scan's own flight
       if (!window.Search || !Search.fly) return;
       Search.fly(it, { T: 1500, fit: .45, done: () => setTimeout(() => card(p), 120) });
     };

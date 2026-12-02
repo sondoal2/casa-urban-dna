@@ -18,6 +18,7 @@ window.Mapping = (() => {
   css.textContent = `
 #mapStrip{position:fixed;left:0;right:0;bottom:0;height:0;z-index:24;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .35s,visibility 0s linear .35s}
 body.d17map #mapStrip{opacity:1;visibility:visible;transition:opacity .35s}
+body.d17map.d17cmp #mapStrip{opacity:0;visibility:hidden}
 #mapStrip .veil{position:absolute;left:0;right:0;bottom:0;height:250px;background:linear-gradient(to top,rgba(22,22,22,.95) 0%,rgba(22,22,22,.82) 42%,rgba(22,22,22,0) 100%);pointer-events:none}
 #mapStrip .num{position:absolute;left:0;right:0;bottom:132px;text-align:center;font:500 26px 'Readex Pro','Noto Kufi Arabic',Arial,sans-serif;color:#F3F3ED;letter-spacing:.02em}
 #mapStrip .num b{font-weight:500;color:#FFC20E}
@@ -84,7 +85,8 @@ body.d17sections .navigator>#currentChapter{position:absolute!important;width:1p
       nav.parentNode.insertBefore(seg, nav);
       seg.querySelector('[data-s=map]').onclick = () => { const b = $('#navBack'); if (b) b.click(); setUp(2026) };
       seg.querySelector('[data-s=city]').onclick = () => { const b = $('#currentChapter'); if (b) b.click() };
-      seg.querySelector('[data-s=rh]').onclick = () => { if (window.Search && Search.rhamna) Search.rhamna() };
+      // through the original (hidden) button: change-scan.js closes the demolition window on #rhamnaGo clicks
+      seg.querySelector('[data-s=rh]').onclick = () => { const b = $('#rhamnaGo'); if (b) b.click(); else if (window.Search && Search.rhamna) Search.rhamna() };
       document.body.classList.add('d17sections');
     }
     built = true; texts(); setUp(2026);
@@ -118,6 +120,10 @@ body.d17sections .navigator>#currentChapter{position:absolute!important;width:1p
     const v3 = $('#view3d'); const three = !!(v3 && getComputedStyle(v3).display !== 'none' && v3.offsetParent !== null);
     const map = corner && !city && !rh && !three;
     document.body.classList.toggle('d17map', map);
+    // her review of the live site (02.12): the corner District 17 belongs to Mapping only; in a chapter, Er-Rhamna or 3D it steps away
+    document.body.classList.toggle('d17away', corner && !map);
+    // while a karyan is compared, YearCompare's own bar (.ycBar) sits at the foot: the strip steps aside
+    document.body.classList.toggle('d17cmp', !!(window.YearCompare && YearCompare.active));
     if (seg) { seg.querySelector('[data-s=map]').classList.toggle('on', map); seg.querySelector('[data-s=city]').classList.toggle('on', city); seg.querySelector('[data-s=rh]').classList.toggle('on', rh && !city) }
   }
   function init() {
@@ -126,5 +132,5 @@ body.d17sections .navigator>#currentChapter{position:absolute!important;width:1p
     new MutationObserver(texts).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
   }
   if (document.getElementById('welcome')) init(); else document.addEventListener('DOMContentLoaded', init);
-  return { setUp, get up() { return up } };
+  return { setUp, tick, get up() { return up } };
 })();
