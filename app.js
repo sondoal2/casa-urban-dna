@@ -176,6 +176,6 @@ window.Sea=(()=>{let sea=null,coast=null,lay=null,A=null,B=null,fe=null,fk=null;
       stays in front while its texture px is .62-1.75 css px; past that the other layer takes the new octave and the two crossfade (CSS .6 s). */
    fe??=A;if(fk===null){fk=want;fe.style.opacity=1}else{const u=2**fk*Math.SQRT2*s;if(u<.62||u>1.75){const be=fe===A?B:A;be.dataset.k=want;be.style.opacity=1;fe.style.opacity=0;fe=be;fk=want}}
    fe.dataset.k=fk;put(fe,fk);const ot=fe===A?B:A;if(ot.dataset.k)put(ot,+ot.dataset.k);L.style.transform='';L.hidden=false;
-   const land=window.Morocco?.landPath;if(land){ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,ctx.canvas.width,ctx.canvas.height);ctx.restore();ctx.fillStyle='#161616';ctx.fill(land,'evenodd')}
+   const land=window.Morocco?.landPath;if(land&&window.GLBase){/* 04.12: in the chapters the GL base (buildings, 3D, shadow) lies under this canvas; an opaque land fill hid it */ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,ctx.canvas.width,ctx.canvas.height);ctx.restore()}else if(land){ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,ctx.canvas.width,ctx.canvas.height);ctx.restore();ctx.fillStyle='#161616';ctx.fill(land,'evenodd')}
    else{ctx.globalCompositeOperation='destination-out';ctx.fill(sea);ctx.globalCompositeOperation='source-over'}}
   ctx.strokeStyle=light?'#111':'#FFFFFF';ctx.lineWidth=1.1/s;ctx.lineJoin='round';ctx.stroke(coast)}}})();

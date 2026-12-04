@@ -14,7 +14,7 @@ window.Ex13=(()=>{
   ndvi:ramp(['#151514','#1b211a','#223322','#2c4a2c','#3d6b3a','#5f9a52']),
   pop:ramp(['#171614','#2a2a28','#4a4a46','#7c7c76','#b4b3ad','#e2e1db','#ffffff']),
   built:ramp(['#202020','#4a4a46','#7c7c76','#adada6','#dcdcd4','#ffffff']),
-  bus:ramp(['#5a5a57','#8c8b86','#c4c3bc','#ffffff']),
+  bus:ramp(['#c97b6e','#d9452f','#f0281a','#ff1f10']),
   rwi:ramp(['#1a1a19','#2e2e2b','#4a4a46','#73726c','#a3a29b','#d9d7cf']),
   bustime:ramp(['#3a3a38','#6e6d69','#a3a29b','#d9d7cf','#ffffff']),
   height:ramp(['#1c1c1b','#2f2f2d','#4a4a47','#6e6d69','#9a9993','#cfcdc6']),
@@ -276,7 +276,7 @@ const C_AMB='#e0a400',C_RED='#FFC20E',C_BLUE='#5f8dff',C_LG='#c9c7c0';
 
  // 04.12: every karyan of the reviewed survey (gone, standing, threatened; data/demolition_v4.json), thin light yellow, in every chapter
  let kyLine=null;fetch('data/demolition_v4.json?v='+Date.now().toString().slice(0,7)).then(r=>r.ok?r.json():null).then(d=>{if(!d?.sites)return;const p=new Path2D();for(const x of d.sites)if(x.ring?.length>2)p.addPath(pathOf([x.ring]));kyLine=p;render()}).catch(()=>null);
- function karyanLine(ctx,s){if(!kyLine)return;ctx.save();ctx.strokeStyle='rgba(255,214,102,.7)';ctx.lineWidth=1/s;ctx.lineJoin='round';ctx.stroke(kyLine);ctx.restore()}
+ function karyanLine(ctx,s){if(!kyLine)return;ctx.save();ctx.strokeStyle='rgba(255,214,102,.32)';ctx.lineWidth=.8/s;ctx.lineJoin='round';ctx.stroke(kyLine);ctx.restore()}
  function paint(ctx,bounds){
   stepFades();if(!data)return;const s=view.s,vis=window.Ex13World&&worldMap?['emigration']:order.filter(k=>state[k].on||state[k].fade>.01);if(!vis.length)return;
   if(iso){paintIso(ctx,[...vis].reverse(),s);return}
@@ -288,7 +288,7 @@ const C_AMB='#e0a400',C_RED='#FFC20E',C_BLUE='#5f8dff',C_LG='#c9c7c0';
   if(maskOut&&!state.emigration.on&&state.boundary.on!==undefined&&topic){ctx.save();const big=new Path2D();big.rect(-60000,-60000,120000,120000);for(const f of data.layers.boundary.features)big.addPath(f.p||(f.p=pathOf(f.r)));ctx.fillStyle=light?'rgba(244,244,240,.8)':'rgba(22,22,22,.78)';ctx.fill(big,'evenodd');ctx.restore()}
   if(base.dimFrame&&!state.emigration.on&&topic){ctx.save();const big=new Path2D();big.rect(-60000,-60000,120000,120000);big.rect(FRAME[0],-FRAME[3],FRAME[2]-FRAME[0],FRAME[3]-FRAME[1]);ctx.fillStyle=light?'rgba(244,244,240,.7)':'rgba(22,22,22,.7)';ctx.fill(big,'evenodd');ctx.restore()}
   if(state.boundary.on){ctx.save();draw.outline(ctx,'boundary',LAYERS.boundary,bounds,s);ctx.restore()}
-  if(topic&&!state.emigration.on)karyanLine(ctx,s);   // 04.12 her note: the karyans always as a thin light-yellow line
+  if(topic&&topic.id!=='history'&&!state.emigration.on&&!state.contours?.on)karyanLine(ctx,s);   /* 04.12 (2nd): lighter; not in history, not over the topography */   // 04.12 her note: the karyans always as a thin light-yellow line
   if(vis.includes('rhframe')){ctx.save();ctx.globalAlpha=state.rhframe.op*(state.rhframe.fade??1);draw.rhframe(ctx,'rhframe',LAYERS.rhframe,bounds,s);ctx.restore()}   // above the dim masks: it marks where the Rhino file was cut
   if(section.pts.length){ctx.save();ctx.strokeStyle='#ff4d40';ctx.fillStyle='#ff4d40';ctx.lineWidth=2/s;ctx.setLineDash([8/s,5/s]);const [A,B]=section.pts;ctx.beginPath();ctx.moveTo(A[0],-A[1]);if(B)ctx.lineTo(B[0],-B[1]);ctx.stroke();ctx.setLineDash([]);
    for(const [p,t] of [[A,'A'],[B,'B']]){if(!p)continue;ctx.beginPath();ctx.arc(p[0],-p[1],5/s,0,7);ctx.fill();ctx.save();ctx.setTransform(1,0,0,1,0,0);const d=Math.min(devicePixelRatio||1,1.5),q=screen(p[0],p[1]);ctx.setTransform(d,0,0,d,0,0);ctx.font='600 13px sans-serif';ctx.fillText(t,q[0]+8,q[1]-8);ctx.restore()}ctx.restore()}
@@ -337,8 +337,7 @@ const C_AMB='#e0a400',C_RED='#FFC20E',C_BLUE='#5f8dff',C_LG='#c9c7c0';
    ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='rgba(22,22,22,.84)';ctx.fillRect(0,0,ctx.canvas.width,ctx.canvas.height);ctx.restore();
    const H=TOPO.hs;if(H.img.complete&&H.img.naturalWidth){/* 04.12 her note: hillshade exaggerated (contrast on the soft shade), Casa light, outside dark */const di=()=>ctx.drawImage(H.img,H.b[0],-H.b[3],H.b[2]-H.b[0],H.b[3]-H.b[1]);
     /* the shade lives in the PNG's alpha (0-34), so it is exaggerated by stacking: x2 outside, x5 inside Casa + a light veil */
-    ctx.save();ctx.imageSmoothingQuality='high';di();di();ctx.restore();
-    if(data.layers.boundary){ctx.save();clipCasa(ctx);ctx.fillStyle='rgba(255,255,255,.06)';ctx.fillRect(H.b[0],-H.b[3],H.b[2]-H.b[0],H.b[3]-H.b[1]);ctx.imageSmoothingQuality='high';di();di();di();ctx.restore()}}
+    /* 04.12 (2nd): she did not like the stacked version, back to the soft shade of 02.12 */ctx.save();ctx.imageSmoothingQuality='high';di();ctx.restore()}
    if(TOPO.c5&&s>=.05)for(const f of TOPO.c5){if(!vis(f,b))continue;ctx.strokeStyle='#4c4c49';ctx.lineWidth=.45/s;ctx.stroke(f.p)}
    const step=10,lab=[];
    for(const f of data.layers.contours.features){if(f.v%step||!vis(f,b))continue;const major=f.v%50===0;ctx.strokeStyle=major?'#b3b3ae':'#74746f';ctx.lineWidth=(major?1:.55)/s;ctx.stroke(f.p||(f.p=pathOf(f.r)));if(f.v>0&&(s>=.05||major))lab.push(f)}
@@ -413,11 +412,11 @@ const C_AMB='#e0a400',C_RED='#FFC20E',C_BLUE='#5f8dff',C_LG='#c9c7c0';
   glow(ctx,k,def,b,s){const g=nightGlow();if(!g)return;ctx.imageSmoothingEnabled=true;ctx.drawImage(g.canvas,g.box[0],-g.box[3],g.box[2]-g.box[0],g.box[3]-g.box[1])},
   busflow(ctx,k,def,b,s){const L_=data.layers;if(!L_.bus_routes)return;ctx.lineCap=ctx.lineJoin='round';
    // Quiet base: routes in dark red-grey, a little thicker where lines overlap; the moving comets carry the colour.
-   ctx.strokeStyle='#333331';ctx.lineWidth=.9/s;for(const f of L_.bus_routes.features)if(vis(f,b))ctx.stroke(f.p||(f.p=pathOf(f.r)));
+   ctx.strokeStyle='#3a2522';ctx.lineWidth=.9/s;for(const f of L_.bus_routes.features)if(vis(f,b))ctx.stroke(f.p||(f.p=pathOf(f.r)));
    const ov=[...L_.bus_overlap.features].sort((a,c)=>(a.n||1)-(c.n||1));
-   // 04.12: white inside the Casa boundary, grey outside
+   // 04.12 (2nd): red inside the Casa boundary exactly as before, outside dim
    const pass=c=>{for(const f of ov){if(!vis(f,b))continue;const t=((f.n||1)-1)/Math.max(1,data.busMax-1);ctx.strokeStyle=`rgba(${c},${(.35+t*.5).toFixed(2)})`;ctx.lineWidth=(1+t*3)/s;ctx.stroke(f.p||(f.p=pathOf(f.r)))}};
-   pass('120,120,116');if(data.layers.boundary){ctx.save();clipCasa(ctx);pass('255,255,255');ctx.restore()}},
+   if(data.layers.boundary){ctx.save();clipCasa(ctx);pass('120,40,32');ctx.restore()}else pass('120,40,32')},
   parking(ctx,k,def,b,s){if(!park)return;for(const l of park.lots){if(!overlap(l.b,b))continue;ctx.fillStyle=hatch(ctx,PARK_COL[l.kind]||C_LG,3,45);ctx.fill(l.p);ctx.strokeStyle=PARK_COL[l.kind]||C_LG;ctx.lineWidth=1/s;ctx.stroke(l.p)}},
   // A soft halo, not a pin: the position of a market is known to tens of metres, not to the metre.
   markets(ctx,k,def,b,s){if(!mkts)return;for(const m of mkts.markets){if(m.x<b[0]-400||m.x>b[2]+400||m.y<b[1]-400||m.y>b[3]+400)continue;const big=m.kind==='joutia';ring_(ctx,m.x,m.y,big?380:160,big?C_RED:C_AMB,s,big?1.6:1);ring_(ctx,m.x,m.y,big?200:80,big?C_RED:C_AMB,s,.7);if(big)vtag(ctx,m.x,m.y,L('درب غلف','Derb Ghallef'),C_RED,60)}},
@@ -484,17 +483,18 @@ const C_AMB='#e0a400',C_RED='#FFC20E',C_BLUE='#5f8dff',C_LG='#c9c7c0';
   return wLines}
  let tick=0,windCleared=false;   // speed: the idle wind / bus loops used to clear a full-screen canvas every frame forever; now they clear once
  function windLoop(){windRaf=requestAnimationFrame(windLoop);if(!windOn||!state.wind.on){if(!windCleared){octx.clearRect(0,0,overlay.width,overlay.height);windCleared=true}return}windCleared=false;
-  // 04.12 her note: curved lines + a dot with a tail. Each seed (every 64 px) traces a short streamline through the
-  // wind field (Global Wind Atlas speed, station direction), drawn faint; a white dot runs along it, trailing a tail.
-  octx.clearRect(0,0,overlay.width,overlay.height);if(!wind)return;tick+=1;const M=mean(),G=64,K=window.TiltK||1,N=10;octx.lineCap=octx.lineJoin='round';
-  const lines=[];for(let sx=G/2;sx<overlay.width;sx+=G)for(let sy=G/2;sy<overlay.height;sy+=G){const j0=((sx*7919+sy*104729)%G)/G*.6*G;let x=sx+j0-G*.3,y=sy-j0+G*.3;const [wx,wy]=world(x,y);if(!inE([wx,wy]))continue;
-   const f=Math.max(0,Math.min(1,(gwaAt(wx,wy)-1)/3.3)),st=3+4*f,P=[[x,y]];for(let n=0;n<N;n++){const [qx,qy]=world(x,y),a=windAng(qx,qy,M,0);x+=Math.sin(a)*st;y+=-Math.cos(a)*K*st;P.push([x,y])}lines.push({P,f,ph:((sx*13+sy*7)%97)/97})}
-  octx.lineWidth=1;octx.strokeStyle='rgba(244,242,236,.16)';octx.beginPath();for(const l of lines){l.P.forEach((p,i)=>i?octx.lineTo(p[0],p[1]):octx.moveTo(p[0],p[1]))}octx.stroke();
-  for(const l of lines){const t=((tick/(140-60*l.f))+l.ph)%1,h=t*N,hi=Math.floor(h),tl=Math.max(0,h-3.5);
+  // 04.12 (2nd) her note: like the buses but lighter, over the whole map (not cut to Casa), threads that wind passes along,
+  // no burning comet head. Long faint streamlines through the field; a soft light runs along each one and fades at both ends.
+  octx.clearRect(0,0,overlay.width,overlay.height);if(!wind)return;tick+=1;const M=mean(),G=46,K=window.TiltK||1,N=34,st=9;octx.lineCap=octx.lineJoin='round';
+  const lines=[];for(let sx=-G*3;sx<overlay.width+G;sx+=G)for(let sy=-G*3;sy<overlay.height+G*3;sy+=G){const j0=((sx*7919+sy*104729)%(G*10))/10;let x=sx+j0,y=sy-j0*.6;const [wx,wy]=world(x,y);
+   const f=Math.max(0,Math.min(1,(gwaAt(wx,wy)-1)/3.3)),P=[[x,y]];for(let n=0;n<N;n++){const [qx,qy]=world(x,y),a=windAng(qx,qy,M,0);x+=Math.sin(a)*st;y+=-Math.cos(a)*K*st;P.push([x,y])}lines.push({P,f,ph:((sx*13+sy*7)%97+97)%97/97})}
+  octx.lineWidth=.7;octx.strokeStyle='rgba(244,242,236,.07)';octx.beginPath();for(const l of lines){l.P.forEach((p,i)=>i?octx.lineTo(p[0],p[1]):octx.moveTo(p[0],p[1]))}octx.stroke();
+  octx.globalCompositeOperation='lighter';octx.lineWidth=1;
+  for(const l of lines){const t=((tick/(420-160*l.f))+l.ph)%1,h=t*(N+10)-5,a0=Math.max(0,h-8),a1=Math.min(N,h);if(a1<=a0)continue;
    const at=u=>{const i=Math.min(N-1,Math.floor(u)),r=u-i,a=l.P[i],b=l.P[i+1];return[a[0]+(b[0]-a[0])*r,a[1]+(b[1]-a[1])*r]};
-   const head=at(h),tail=at(tl),g=octx.createLinearGradient(tail[0],tail[1],head[0],head[1]);g.addColorStop(0,'rgba(244,242,236,0)');g.addColorStop(1,'rgba(244,242,236,.75)');
-   octx.strokeStyle=g;octx.lineWidth=1.3;octx.beginPath();octx.moveTo(tail[0],tail[1]);for(let i=Math.ceil(tl);i<=hi;i++)octx.lineTo(l.P[i][0],l.P[i][1]);octx.lineTo(head[0],head[1]);octx.stroke();
-   octx.fillStyle='#f4f2ec';octx.beginPath();octx.arc(head[0],head[1],1.8,0,7);octx.fill()}}
+   const A=at(a0),B=at(a1),g=octx.createLinearGradient(A[0],A[1],B[0],B[1]),al=(.16+.18*l.f).toFixed(2);g.addColorStop(0,'rgba(244,242,236,0)');g.addColorStop(.7,`rgba(244,242,236,${al})`);g.addColorStop(1,'rgba(244,242,236,0)');
+   octx.strokeStyle=g;octx.beginPath();octx.moveTo(A[0],A[1]);for(let i=Math.ceil(a0);i<a1;i++)octx.lineTo(l.P[i][0],l.P[i][1]);octx.lineTo(B[0],B[1]);octx.stroke()}
+  octx.globalCompositeOperation='source-over'}
  function setWind(on){windOn=on;if(on){ensureOverlay();if(!windRaf)windLoop()}else if(octx)octx.clearRect(0,0,overlay.width,overlay.height)}
 
  /* ---------- buses: illustrative pulse along the studio's bus routes (no timetable) ----------
@@ -525,12 +525,12 @@ const C_AMB='#e0a400',C_RED='#FFC20E',C_BLUE='#5f8dff',C_LG='#c9c7c0';
    const at=x=>dir===1?r.len-x:x,dh=Math.min(s,r.len),d0=Math.max(0,s-tail);// head stops at the terminus while the tail drains into it
    const a=at(d0),b=at(dh),lo_=Math.min(a,b),hi_=Math.max(a,b),i0=seek(r,lo_),i1=seek(r,hi_);
    const pa=screen(...pointAt(r,i0,lo_)),pb=screen(...pointAt(r,i1,hi_)),hp=dir===1?pa:pb,tp=dir===1?pb:pa,g=bctx.createLinearGradient(tp[0],tp[1],hp[0],hp[1]);
-   g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(.85,'rgba(255,255,255,.10)');g.addColorStop(1,'rgba(255,255,255,.30)');bctx.strokeStyle=g;
+   g.addColorStop(0,'rgba(255,30,20,0)');g.addColorStop(.85,'rgba(255,40,24,.12)');g.addColorStop(1,'rgba(255,60,36,.32)');bctx.strokeStyle=g;
    bctx.beginPath();bctx.moveTo(pa[0],pa[1]);for(let i=i0+1;i<=i1;i++){const p=screen(...r.pts[i]);bctx.lineTo(p[0],p[1])}bctx.lineTo(pb[0],pb[1]);bctx.stroke();if(s<=r.len)heads.push(hp)}
   // head: a soft red glow, not a hard dot
-  for(const [x,y] of heads){const h=bctx.createRadialGradient(x,y,0,x,y,7);h.addColorStop(0,'rgba(255,255,255,.6)');h.addColorStop(1,'rgba(255,255,255,0)');bctx.fillStyle=h;bctx.fillRect(x-7,y-7,14,14)}bctx.globalCompositeOperation='source-over';busDimOut();bctx.restore()}
+  for(const [x,y] of heads){const h=bctx.createRadialGradient(x,y,0,x,y,7);h.addColorStop(0,'rgba(255,70,40,.55)');h.addColorStop(1,'rgba(255,40,20,0)');bctx.fillStyle=h;bctx.fillRect(x-7,y-7,14,14)}bctx.globalCompositeOperation='source-over';busDimOut();bctx.restore()}
  // 04.12: buses outside the Casa boundary go grey: darken everything outside the boundary path
- function busDimOut(){const B=data.layers.boundary;if(!B)return;const o=screen(0,0),x=screen(1,0),y=screen(0,-1);bctx.save();bctx.setTransform(x[0]-o[0],x[1]-o[1],y[0]-o[0],y[1]-o[1],o[0],o[1]);const p=new Path2D();p.rect(-1e6,-1e6,2e6,2e6);for(const f of B.features)p.addPath(f.p||(f.p=pathOf(f.r)));bctx.fillStyle='rgba(0,0,0,.6)';bctx.fill(p,'evenodd');bctx.restore()}
+ function busDimOut(){const B=data.layers.boundary;if(!B)return;const o=screen(0,0),x=screen(1,0),y=screen(0,-1);bctx.save();bctx.setTransform(x[0]-o[0],x[1]-o[1],y[0]-o[0],y[1]-o[1],o[0],o[1]);const p=new Path2D();p.rect(-1e6,-1e6,2e6,2e6);for(const f of B.features)p.addPath(f.p||(f.p=pathOf(f.r)));bctx.fillStyle='rgba(0,0,0,.85)';bctx.fill(p,'evenodd');bctx.restore()}
  function setBus(on){busOn=on;if(on){if(!bcan){bcan=document.createElement('canvas');bcan.id='busLayer';document.body.appendChild(bcan);bctx=bcan.getContext('2d');const fit=()=>{bcan.width=innerWidth;bcan.height=innerHeight};fit();addEventListener('resize',fit)}if(!buses)prepBuses();busClock=busHour*3600;busLast=0;if(!busRaf)busLoop()}else if(bctx)bctx.clearRect(0,0,bcan.width,bcan.height)}
 
  /* ---------- legend ---------- */
@@ -605,7 +605,6 @@ const C_AMB='#e0a400',C_RED='#FFC20E',C_BLUE='#5f8dff',C_LG='#c9c7c0';
   density:[{l:['pop'],t:['السكان: أين يسكن الناس فعلًا، خلية 100 م','Population: where people actually live, 100 m cells']},
    {l:['built'],t:['البناء: كم من الأرض مبني، وليس دائمًا حيث الناس','Built-up: how much ground is built, not always where people are']},
    {l:[],tilt:true,t:['الارتفاع بالـ3D: معظم المدينة منخفضة، نحو 3 طوابق في المتوسط','Height in 3D: most of the city is low, about 3 storeys on average']},
-   {l:['shadow'],t:['الظل: من يحجب الشمس عن من؟ قرّبي على حي','Shadow: who blocks whose sun? Zoom into a district']},
    {l:['distdens'],t:['لكل مقاطعة: من أنفا ≈3.9 ألف/كم² إلى مولاي رشيد ≈34.6 ألف/كم²','Per arrondissement: from Anfa ≈3.9k/km² to Moulay Rachid ≈34.6k/km²']},
    {l:['rwi'],t:['الثروة النسبية: صورة عامة بمربعات 2.4 كم','Relative wealth: a broad picture in 2.4 km tiles']},{concl:true}],
   morphology:[{l:['fabric'],t:['أنواع الأنسجة: كل بلوك مصنّف بثلاثة معايير، الشكل والحبّة والارتفاع','Fabric types: every block classed by three criteria, shape, grain and height']},
@@ -620,6 +619,7 @@ const C_AMB='#e0a400',C_RED='#FFC20E',C_BLUE='#5f8dff',C_LG='#c9c7c0';
    {l:['parking','zones'],t:['المواقف: أقل من 0.5% من مساحة كل مركز في OSM','Car parks: under 0.5% of each centre in OSM']},{concl:true}],
   climate:[{l:['heat'],t:['حرارة سطح الأرض في يوم صيفي (17.07.2025)','Surface heat on a summer day (17.07.2025)']},
    {l:['ndvi'],t:['الأخضر: أين ما زال يبرّد','Green: where it still cools']},
+   {l:['shadow'],t:['الظل: من يحجب الشمس عن من؟ قرّبي على حي','Shadow: who blocks whose sun? Zoom into a district']},
    {l:['flood','water','buried'],t:['الماء: أرض قابلة للغمر، ووادي بوسكورة المدفون تحت المركز','Water: flood-prone ground and the Bouskoura buried under the centre']},
    {l:['wind','heat'],t:['الريح السائدة: من البحر نحو المدينة','Prevailing wind: from the sea into the city']},
    {l:['contours'],t:['الطبوغرافيا: كل 5 م','Topography: every 5 m']},{concl:true}],
@@ -686,7 +686,7 @@ const C_AMB='#e0a400',C_RED='#FFC20E',C_BLUE='#5f8dff',C_LG='#c9c7c0';
  // boundary, aerial photo, two dimming options, and the Microsoft footprints that fill OSM's gaps in another colour.
  const base={streets:true,buildings:true,districts:false,boundary:true,aerial:false,dimCasa:true,dimFrame:false,msHi:false,squares:true};
  try{Object.assign(base,JSON.parse(localStorage.getItem('casa13-base')||'{}'))}catch{}
- /* 02.12: no veil outside Casa. 04.12 her new note supersedes it: every chapter = the map DIM outside Casa + a white Casa line */
+ /* 02.12: no veil here; the Morocco map (morocco.js M.after) already dims outside Casa. 04.12: a second veil here covered the GL base inside Casa, so it stays off */base.dimCasa=false;
  const BASE_UI=[['streets','الشوارع والسكك الحديدية','Streets + railways'],['buildings','المباني','Buildings'],['squares','المربعات الأربعة','The four squares'],['districts','المقاطعات وأسماؤها','Arrondissements + names'],['boundary','حدود الدار البيضاء','Casablanca boundary'],['aerial','التصوير الجوي','Aerial photo'],
   ['dimFrame','تعتيم ما خارج المربع 15×15 كم','Dim outside the 15×15 km square'],['msHi','إبراز المباني المستكملة (Microsoft) بلون آخر','Highlight completed footprints (Microsoft)']];
  function applyBase(){state.rail.on=base.streets;state.districts.on=base.districts;state.boundary.on=base.boundary;maskOut=base.dimCasa;window.Ex13MSHi=base.msHi;
