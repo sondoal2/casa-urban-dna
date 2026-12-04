@@ -53,10 +53,8 @@ window.SecMenu = (() => {
     ],
     // her order (02.12): why, the karyan today, the aerials, the State plan, the notice, its anatomy; then (her call, same day)
     // the interests live inside the karyan, and the 3D model too, since the scale strip at the foot is gone
-    city: CITY().flatMap(([k, n]) => k !== 'morph' ? [[n, '', () => cityGo(k)]] : [[n, '', () => cityGo(k)],
-      /* 04.12.2026 her note: the four fabrics show in the list, under Morphology */
-      ...[['S3', T('أنفا العليا', 'Anfa Supérieur', 'אנפה העליונה')], ['S4', T('المدينة القديمة', 'Old Medina', 'העיר העתיקה')], ['S1', T('الأحباس', 'Habous', 'חבוס')], ['S2', T('عين الشق', 'Aïn Chock', 'עין שוק')]]
-        .map(([id, nm]) => [nm, '', () => { const go = () => { const b = document.querySelector(`#sq13 [data-sq=${id}]`); if (b) { const el = $('#sq13'); if (el) el.hidden = false; b.click() } else setTimeout(go, 300) }; const q = $('#sq13'); if (!q || q.hidden) Ex13.open('morphology'); setTimeout(go, 600) }, false, true])]),
+    /* 04.12 (2nd) her note: the four fabrics are not titles in this list; they come with the fabric layer in Morphology */
+    city: CITY().map(([k, n]) => [n, '', () => cityGo(k)]),
     rh: RH().map((st, i) => [st[0], st[1], () => rhGo(i)]).concat([
       [T('المصالح · 1:1000', 'Interests · 1:1 000', 'אינטרסים · 1:1000'), '', () => { rhStep = null; stopYears(); drawNext(); lv = 'rh'; sub = 's1000'; paint(); press('#scaleLadder [data-k=s1000]') }, 'gap'],
       [window.View3D && View3D.active ? T('ثنائي الأبعاد', '2D', 'דו־ממד') : T('المجسّم 3D', '3D model', 'מודל 3D'), '', () => { stopYears(); press('#go3d') }]
