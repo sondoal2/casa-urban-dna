@@ -608,3 +608,13 @@ body #d17sec>button{color:#8C8D91!important;background:transparent!important;tex
 body #d17sec>button.smOn,body #d17sec>button.open,body #d17sec>button:hover{color:#F3F3ED!important}
 body #d17sec>button.smOn::after{background:#F3F3ED!important}
 `;document.head.appendChild(c)})();
+
+/* 04.12.2026 her call: a second full-screen button, icon only, in the map's lower right corner, after the cover (the cover keeps its own) */
+(()=>{const T=(a,e,h)=>Locale.language==='ar'?a:Locale.language==='he'?h:e;
+ const b=document.createElement('button');b.id='mapFull';b.type='button';
+ const ic=on=>on?'<svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M6 1v5H1M10 1v5h5M6 15v-5H1M10 15v-5h5"/></svg>':'<svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M1 6V1h5M15 6V1h-5M1 10v5h5M15 10v5h-5"/></svg>';
+ const set=()=>{const on=!!document.fullscreenElement;b.innerHTML=ic(on);b.title=b.ariaLabel=on?T('الخروج من ملء الشاشة','leave full screen','יציאה ממסך מלא'):T('ملء الشاشة','full screen','מסך מלא')};
+ b.onclick=e=>{e.stopPropagation();if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen?.()};
+ document.addEventListener('fullscreenchange',set);addEventListener('casa:lang',set);set();document.body.appendChild(b);
+ const c=document.createElement('style');c.textContent=`#mapFull{position:fixed;right:14px;bottom:96px;z-index:6;width:30px;height:30px;display:none;place-items:center;padding:0;background:transparent;border:0;color:#B0B0AD;cursor:pointer;filter:drop-shadow(0 0 3px #000)}
+#mapFull:hover{color:#F3F3ED}body.d17away #mapFull,body.d17map #mapFull{display:grid}`;document.head.appendChild(c)})();
