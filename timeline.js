@@ -114,10 +114,11 @@ window.Timeline13=(()=>{
   [2004,'2004','مدن بدون صفيح','Villes sans bidonvilles','ערים ללא שכונות פחונים','TZ'],
   [2012,'12.12.2012','افتتاح الترامواي','The tram opens','החשמלית נפתחת','Tram']];
  const perOf=y=>PER.find(p=>y>=p.y0&&y<p.y1)||PER.at(-1);
- // grey flags: Alaouite plain red = flat grey; the 1915 star = the one light line; the tricolour = dark | white | mid grey
- const FLAG={ma0:'<rect width="54" height="36" fill="#5a5a57"/>',
-  ma1:'<rect width="54" height="36" fill="#5a5a57"/><polygon points="27,10 31.7,24.47 19.39,15.53 34.61,15.53 22.3,24.47" fill="none" stroke="#b9b9b5" stroke-width="1.4" stroke-linejoin="round"/>',
-  fr:'<rect width="18" height="36" fill="#3a3a38"/><rect x="18" width="18" height="36" fill="#F3F3ED"/><rect x="36" width="18" height="36" fill="#7c7c78"/>'};
+ // 04.12.2026 her call «نقدر نحطهن ملونات لانها اعلام»: the card's flags in their own colours (small, the one place colour is allowed besides
+ // the yellow); the rail ribbon stays grey. Morocco: red field, green interlaced pentagram from 17.11.1915; France: blue, white, red.
+ const FLAG={ma0:'<rect width="54" height="36" fill="#C1272D"/>',
+  ma1:'<rect width="54" height="36" fill="#C1272D"/><polygon points="27,10 31.7,24.47 19.39,15.53 34.61,15.53 22.3,24.47" fill="none" stroke="#006233" stroke-width="1.8" stroke-linejoin="round"/>',
+  fr:'<rect width="18" height="36" fill="#0055A4"/><rect x="18" width="18" height="36" fill="#FFFFFF"/><rect x="36" width="18" height="36" fill="#EF4135"/>'};
  // Morocco, Natural Earth 1:110m (today's outline); x=(lon+17.5)*11, y=(36.5-lat)*13.2
  const MOR='<path class="ws" d="M97.2,116.7L97.2,117.6L97.0,120.2L96.9,140.2L60.8,139.5L61.2,173.3L50.9,174.4L48.2,181.2L50.3,200.3L7.2,200.2L4.8,204.6L5.3,199.0L5.5,199.1L30.2,198.0L31.5,193.2L36.1,187.3L39.7,169.1L55.0,154.8L60.2,138.2L63.6,137.2L67.2,126.9L76.5,125.5L80.4,127.2L85.4,127.2L89.0,124.2L95.8,123.8L95.5,116.7L97.2,116.7Z"/><path d="M168.6,17.6L172.8,26.0L173.4,34.1L177.2,48.0L180.1,50.8L178.1,55.9L163.7,58.1L158.7,63.0L152.4,64.2L151.9,74.0L139.1,79.2L134.8,85.8L125.8,89.3L114.9,91.3L97.1,101.1L97.2,116.7L95.5,116.7L95.8,123.8L89.0,124.2L85.4,127.2L80.4,127.2L76.5,125.5L67.2,126.9L63.6,137.2L60.2,138.2L55.0,154.8L39.7,169.1L36.1,187.3L31.5,193.2L30.2,198.0L5.5,199.1L5.3,199.0L5.8,192.9L10.0,189.3L13.6,182.4L12.9,178.0L16.7,168.7L22.8,160.2L26.5,158.1L29.4,150.4L29.7,143.4L33.6,135.2L41.0,130.4L48.0,117.0L48.2,116.8L53.7,111.7L63.9,110.2L72.6,101.2L78.1,97.7L87.3,86.7L84.5,70.3L88.7,58.9L90.2,51.9L97.3,43.0L108.3,37.0L116.4,31.5L123.8,17.9L127.3,9.8L135.4,9.8L142.0,15.4L152.4,14.5L163.8,17.4L168.6,17.6Z"/>';
  // the zones as places: shown (hollow ring) while the zone exists, white in the year it returns to Morocco
