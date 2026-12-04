@@ -26,6 +26,12 @@ window.Timeline13=(()=>{
   [1984,['SDAU 1984','SDAU 1984'],null,['لا حدود لهذا المخطط في بياناتنا','no outline of this plan in our data']],
   [2010,['SDAU 2010','SDAU 2010'],null,['لا حدود لهذا المخطط في بياناتنا','no outline of this plan in our data']]];
  // Events without a place: they only stop the documentary for a moment (dates already in the atlas, see the 02.12 note in v25).
+ // 04.12.2026 her note 36: who ruled, as bands on the axis (a viewer with no background sees it at once). French troops landed in Casablanca in
+ // August 1907; the Treaty of Fez made the Protectorate on 30.03.1912; independence came on 02.03.1956.
+ const RULE=[[1880,1907,['سلطنة المغرب (العلويون)','Sultanate of Morocco (Alaouite)'],'#2c2c2a'],[1907,1912,['احتلال فرنسي للدار البيضاء','French occupation of Casablanca'],'#5a5a57'],
+  [1912,1956,['الحماية الفرنسية','French Protectorate'],'#7c7c78'],[1956,2026,['المغرب المستقل','Independent Morocco'],'#b9b9b5']];
+ Locale.extendHe?.({'Sultanate of Morocco (Alaouite)':'הסולטנות המרוקאית (העלאווים)','French occupation of Casablanca':'כיבוש צרפתי של קזבלנקה','Independent Morocco':'מרוקו העצמאית','ruled by':'שלטון','built city':'העיר הבנויה','STOP':'עצירה','All the rings together: the growth map':'כל הטבעות יחד: מפת הצמיחה','Documentary':'תיעודי','How the city spread':'איך העיר התפשטה','scroll to move the years':'גללו כדי לנוע בין השנים','Rings: 1918 + 1942 plans, studio GIS, GHSL · photos: Wikimedia Commons':'טבעות: מפות 1918 ו-1942, GIS של הסטודיו, GHSL · תצלומים: ויקישיתוף',"1918 map (not the plan's outline)":'מפת 1918 (לא גבולות התוכנית)','Écochard plan':'תוכנית אקושאר',"1955 growth map (not the plan's outline)":'מפת הצמיחה של 1955 (לא גבולות התוכנית)','no outline of this plan in our data':'אין בנתונים שלנו גבולות לתוכנית הזו','Villes Sans Bidonvilles':'ערים ללא פחונים (VSB)','km²':'קמ"ר'});
+ const ruleOf=y=>RULE.find(r=>y>=r[0]&&y<r[1])||RULE.at(-1);
  const EVENTS=[[1912,['الحماية الفرنسية','French Protectorate']],[1956,['الاستقلال','Independence']],[2004,['مدن بدون صفيح','Villes Sans Bidonvilles']]];
  const EXTENTS=[['history_1900',1900,'#e8b04a','T1900'],['history_1925',1935,'#ff6a3d','T1935'],['history_1952',1986,'#c58cff','T1986']];
  const TRACED={1918:['#f4d35e',['1918 · نواة كثيفة','1918 · dense core']],1942:['#e85d75',['1942','1942']],
@@ -116,12 +122,14 @@ body.tlOpen #moment13,body.tlOpen #drawer13,body.tlOpen #timeline13,body.tlOpen 
   for(const e of extents()){const yy=yOf(e.y,h),on=e.y<=year;g+=`<rect x="${X-3.5}" y="${yy-3.5}" width="7" height="7" fill="${on?'#F3F3ED':'#161616'}" stroke="${on?'#F3F3ED':'#6e6e6a'}"/>`}
   // the plans on the other side, a press shows them
   PLANS.forEach((p,i)=>{const yy=yOf(p[0],h),on=plan===p;g+=`<g class="pm${on?' on':''}" data-pl="${i}"><line x1="${X}" x2="${X+14}" y1="${yy}" y2="${yy}" stroke="${on?'#F3F3ED':'#6e6e6a'}"/><rect x="${X+12}" y="${yy-9}" width="150" height="18" fill="transparent"/><text x="${X+18}" y="${yy+4}">${p[0]} · ${L(...p[1])}</text></g>`});
+  // the rulers: a thin band at the far edge, one grey per regime, its name at the start of each band
+  for(const r of RULE){const y0=yOf(r[0],h),y1=yOf(Math.min(r[1],Y1),h),on=year>=r[0]&&year<r[1]||(r[1]===2026&&year>=2026);g+=`<rect x="1" y="${y0}" width="3" height="${Math.max(1,y1-y0-1)}" fill="${on?'#F3F3ED':r[3]}"/>`}
   const cy=yOf(year,h);g+=`<line x1="${X-10}" x2="${X+10}" y1="${cy}" y2="${cy}" stroke="#F3F3ED" stroke-width="2"/>`;
   ax.innerHTML=`<svg direction="ltr" style="direction:ltr">${g}</svg>`}
  let line='';
  function head(){if(!rail)return;const E=extents().filter(x=>x.y<=year),cur=E.at(-1);
-  const l=line||(plan?`${L(...plan[1])} · ${L(...plan[3])}`:cur?L(`المدينة المبنية ≈${fmt(cur.km2,cur.km2<10?1:0)} كم² · ${L(...eraOf(year)[3])}`,`built city ≈${fmt(cur.km2,cur.km2<10?1:0)} km² · ${L(...eraOf(year)[3])}`):L(...eraOf(year)[3]));
-  const h=`<span class="y">${year}</span><span class="ln">${esc(l)}</span>`,ry=rail.querySelector('.ry');if(ry.innerHTML!==h)ry.innerHTML=h}
+  const l=line||(plan?`${L(...plan[1])} · ${L(...plan[3])}`:cur?`${L('المدينة المبنية','built city')} ≈${fmt(cur.km2,cur.km2<10?1:0)} ${L('كم²','km²')} · ${L(...eraOf(year)[3])}`:L(...eraOf(year)[3]));
+  const ru=ruleOf(year),h=`<span class="ru">${esc(L('الحكم','ruled by')+': '+L(...ru[2]))} · ${ru[0]}–${ru[1]===2026?'':ru[1]}</span><span class="y">${year}</span><span class="ln">${esc(l)}</span>`,ry=rail.querySelector('.ry');if(ry.innerHTML!==h)ry.innerHTML=h}
  function render(){if(!rail)return;head();axis()}
  function setYear(y){const ny=Math.max(Y0,Math.min(Y1,Math.round(y)));if(ny===year&&rail)return;year=ny;render();onChange()}
 
@@ -188,3 +196,5 @@ body.tlOpen #moment13,body.tlOpen #drawer13,body.tlOpen #timeline13,body.tlOpen 
  addEventListener("casa:lang",()=>{if(!rail)return;const y=year,run=doc.run;close();open();setYear(y);if(run)play()});/* 04.12.2026: the rail is rebuilt in the new language at the same year */
  return{attach,open,close,render,setYear,paintPlan,paintExtents,paintBuildings,paintHover,extents,play,stop:stopDoc,get year(){return year},get family(){return null},get playing(){return doc.run},FAM,ERAS};
 })();
+
+(()=>{const c=document.createElement('style');c.textContent='#tlRail .ry .ru{display:block;font:500 10.5px/1.3 "Readex Pro","Noto Kufi Arabic",Arial,sans-serif;color:#A6A7AB;letter-spacing:.02em;margin-bottom:2px}';document.head.appendChild(c)})();
