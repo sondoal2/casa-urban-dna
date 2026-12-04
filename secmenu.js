@@ -147,7 +147,7 @@ window.SecMenu = (() => {
     // 04.12 her order «اللوحات بدون المقاطعة»: at the karyan levels the step's drawn sheet hangs behind «اللوحة» (sheets.js)
     const STEP_LEVEL = { 2: 'karyan', 3: 'karyan', 4: 'karyan', 5: 'karyan', 8: 's1000', 9: 's250' }, sk = window.Sheets && STEP_LEVEL[rhStep];
     nx.innerHTML = `<span class="rn" dir="ltr">${num} / 7</span><b>${S[rhStep][0]}</b><span class="rs">${S[rhStep][1]}</span>` +
-      (sk ? `<button class="rsheet" data-sheet="${sk}" type="button">${T('اللوحة', 'the sheet', 'הגיליון')}</button>` : '') +
+      (sk ? `<button class="rsheet" data-sheet="${sk}" type="button">${sk === 'karyan' ? T('اللوحات', 'the sheets', 'הגיליונות') : T('اللوحة', 'the sheet', 'הגיליון')}</button>` : '') +
       (rhStep > 0 ? `<button data-g="-1" aria-label="${T('السابق', 'back', 'הקודם')}">${rtl ? '→' : '←'}</button>` : '') +
       (last ? '' : `<button data-g="1" class="nn" aria-label="${T('التالي', 'next', 'הבא')}">${rtl ? '←' : '→'}</button>`) +
       `<button data-g="x" aria-label="${T('إغلاق', 'close', 'סגירה')}">×</button>`;
