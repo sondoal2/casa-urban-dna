@@ -241,6 +241,8 @@ const C_AMB='#e0a400',C_RED='#FFC20E',C_BLUE='#5f8dff',C_LG='#c9c7c0';
   const pt=mlyNear[mlyI];
   el.innerHTML=`<div class="mlyHead"><b>${L('صورة الشارع هنا','Street photo here')}</b>${pt?`<span dir="ltr">${mlyI+1} / ${mlyNear.length}</span>`:''}<button data-mlyx title="${L('إغلاق','Close')}">×</button></div>`+(pt?`<iframe src="https://www.mapillary.com/embed?image_key=${pt[2]}&style=photo" allowfullscreen title="Mapillary"></iframe><div class="mlyFoot"><button data-mlyn="-1">‹</button><span dir="ltr">${pt[3]}${pt[4]?' · 360°':''} · ${fmt(Math.hypot(pt[0]-mlyAt[0],pt[1]-mlyAt[1]),0)} m ${L('من ضغطتك','from your click')}</span><button data-mlyn="1">›</button></div><p class="tiny" dir="ltr">Mapillary contributors, CC BY-SA 4.0 · <a href="https://www.mapillary.com/app/?pKey=${pt[2]}" target="_blank" rel="noopener">${L('افتح في Mapillary','Open in Mapillary')} ↗</a></p>`
    :`<p class="mlyNone">${L(`لا صورة شارع على Mapillary ضمن ${MLY_R} م من هنا.`,`No Mapillary street photo within ${MLY_R} m of here.`)}</p>`);
+  /* 04.12 her note: + a Street View link at the clicked point (Google decides if a panorama exists there) */
+  if(mlyAt&&window.CasaGeo){const [lo,la]=CasaGeo.inverse(mlyAt[0],mlyAt[1]);el.insertAdjacentHTML('beforeend',`<p class="tiny mlySv"><a href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${la.toFixed(6)},${lo.toFixed(6)}" target="_blank" rel="noopener">${L('افتح Street View هنا','Open Street View here')} ↗</a></p>`)}
   requestAnimationFrame(()=>el.classList.add('in'));render()}
  canvas.addEventListener('pointerup',e=>{if(!topic||!state.photos?.on||!mly||!downAt||Math.hypot(e.clientX-downAt[0],e.clientY-downAt[1])>4)return;
   const p=world(e.clientX,e.clientY),R2=MLY_R*MLY_R,near=[];for(const pt of mly.pts){const d=(pt[0]-p[0])**2+(pt[1]-p[1])**2;if(d<R2)near.push([d,pt])}
@@ -1034,3 +1036,5 @@ const C_AMB='#e0a400',C_RED='#FFC20E',C_BLUE='#5f8dff',C_LG='#c9c7c0';
 
 /* 04.12.2026 conclusion = what we learn */
 if(window.Locale&&Locale.extendHe)Locale.extendHe({"What we learn":"מה אנחנו לומדים","Restore text":"שחזור הטקסט"});
+
+if(window.Locale&&Locale.extendHe)Locale.extendHe({"Open Street View here":"פתיחת Street View כאן"});
