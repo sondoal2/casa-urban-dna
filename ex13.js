@@ -286,14 +286,14 @@ const C_AMB='#e0a400',C_RED='#FFC20E',C_BLUE='#5f8dff',C_LG='#c9c7c0';
    ctx.save();ctx.globalAlpha=state[k].op*(state[k].fade??1);
    if(def.frame&&clipFrame){ctx.beginPath();ctx.rect(FRAME[0],-FRAME[3],FRAME[2]-FRAME[0],FRAME[3]-FRAME[1]);ctx.clip()}
    draw[def.type](ctx,k,def,bounds,s);ctx.restore()}
-  if(maskOut&&!state.emigration.on&&state.boundary.on!==undefined&&topic){ctx.save();const big=new Path2D();big.rect(-60000,-60000,120000,120000);for(const f of data.layers.boundary.features)big.addPath(f.p||(f.p=pathOf(f.r)));ctx.fillStyle=light?'rgba(244,244,240,.8)':'rgba(22,22,22,.78)';ctx.fill(big,'evenodd');ctx.restore()}
+  if(maskOut&&!state.emigration.on&&state.boundary.on!==undefined&&topic){ctx.save();const big=new Path2D();big.rect(-60000,-60000,120000,120000);for(const f of data.layers.boundary.features)big.addPath(f.p||(f.p=pathOf(f.r)));ctx.fillStyle=light?'rgba(244,244,240,.8)':'rgba(18,18,18,.86)';ctx.fill(big,'evenodd');ctx.restore()}
   if(base.dimFrame&&!state.emigration.on&&topic){ctx.save();const big=new Path2D();big.rect(-60000,-60000,120000,120000);big.rect(FRAME[0],-FRAME[3],FRAME[2]-FRAME[0],FRAME[3]-FRAME[1]);ctx.fillStyle=light?'rgba(244,244,240,.7)':'rgba(22,22,22,.7)';ctx.fill(big,'evenodd');ctx.restore()}
   if(state.boundary.on){ctx.save();draw.outline(ctx,'boundary',LAYERS.boundary,bounds,s);ctx.restore()}
   if(topic&&topic.id!=='history'&&!state.emigration.on&&!state.contours?.on)karyanLine(ctx,s);   /* 04.12 (2nd): lighter; not in history, not over the topography */   // 04.12 her note: the karyans always as a thin light-yellow line
   if(vis.includes('rhframe')){ctx.save();ctx.globalAlpha=state.rhframe.op*(state.rhframe.fade??1);draw.rhframe(ctx,'rhframe',LAYERS.rhframe,bounds,s);ctx.restore()}   // above the dim masks: it marks where the Rhino file was cut
   if(section.pts.length){ctx.save();ctx.strokeStyle='#ff4d40';ctx.fillStyle='#ff4d40';ctx.lineWidth=2/s;ctx.setLineDash([8/s,5/s]);const [A,B]=section.pts;ctx.beginPath();ctx.moveTo(A[0],-A[1]);if(B)ctx.lineTo(B[0],-B[1]);ctx.stroke();ctx.setLineDash([]);
    for(const [p,t] of [[A,'A'],[B,'B']]){if(!p)continue;ctx.beginPath();ctx.arc(p[0],-p[1],5/s,0,7);ctx.fill();ctx.save();ctx.setTransform(1,0,0,1,0,0);const d=Math.min(devicePixelRatio||1,1.5),q=screen(p[0],p[1]);ctx.setTransform(d,0,0,d,0,0);ctx.font='600 13px sans-serif';ctx.fillText(t,q[0]+8,q[1]-8);ctx.restore()}ctx.restore()}
-  if(window.City3D){const o=City3D.opt,g=!!window.GLBase;o.shadow=!!(topic&&state.shadow?.on&&City3D.ready);o.base=g&&base.buildings;o.roads=g&&showRoads;o.groups=roadGroups;o.msHi=base.msHi;o.fg=!!window.Ex13FG}
+  if(window.City3D){const o=City3D.opt,g=!!window.GLBase;o.shadow=!!(topic&&state.shadow?.on&&City3D.ready);o.base=g&&base.buildings;o.roads=g&&showRoads;o.groups=roadGroups;o.msHi=base.msHi;o.fg=!!window.Ex13FG;o.nolli=!!(topic&&topic.id==='morphology'&&!tilt)}
   if(base.squares){paintSquares(ctx);sqCards()}
   // frame outline on top
   // (02.12 her decision: the 15x15 frame is for print only; exportSVG still draws it)
@@ -693,7 +693,8 @@ const C_AMB='#e0a400',C_RED='#FFC20E',C_BLUE='#5f8dff',C_LG='#c9c7c0';
  // boundary, aerial photo, two dimming options, and the Microsoft footprints that fill OSM's gaps in another colour.
  const base={streets:true,buildings:true,districts:false,boundary:true,aerial:false,dimCasa:true,dimFrame:false,msHi:false,squares:true};
  try{Object.assign(base,JSON.parse(localStorage.getItem('casa13-base')||'{}'))}catch{}
- /* 02.12: no veil here; the Morocco map (morocco.js M.after) already dims outside Casa. 04.12: a second veil here covered the GL base inside Casa, so it stays off */base.dimCasa=false;
+ base.dimCasa=true;   // her rule: outside Casa is always DIM (an old saved 'false' must not win)
+ /* 04.12 (3rd) her note «خارج كازا DIM دايمًا»: Morocco.after dims the 2D map only; the GL base (buildings, streets) lies under this canvas, so this veil dims it outside Casa. (The earlier 'covered inside' was the sea layer's land fill, fixed in app.js v127.) */
  const BASE_UI=[['streets','الشوارع والسكك الحديدية','Streets + railways'],['buildings','المباني','Buildings'],['squares','المربعات الأربعة','The four squares'],['districts','المقاطعات وأسماؤها','Arrondissements + names'],['boundary','حدود الدار البيضاء','Casablanca boundary'],['aerial','التصوير الجوي','Aerial photo'],
   ['dimFrame','تعتيم ما خارج المربع 15×15 كم','Dim outside the 15×15 km square'],['msHi','إبراز المباني المستكملة (Microsoft) بلون آخر','Highlight completed footprints (Microsoft)']];
  function applyBase(){state.rail.on=base.streets;state.districts.on=base.districts;state.boundary.on=base.boundary;maskOut=base.dimCasa;window.Ex13MSHi=base.msHi;
