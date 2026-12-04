@@ -53,7 +53,10 @@ window.SecMenu = (() => {
     ],
     // her order (02.12): why, the karyan today, the aerials, the State plan, the notice, its anatomy; then (her call, same day)
     // the interests live inside the karyan, and the 3D model too, since the scale strip at the foot is gone
-    city: CITY().map(([k, n]) => [n, '', () => cityGo(k)]),
+    city: CITY().flatMap(([k, n]) => k !== 'morph' ? [[n, '', () => cityGo(k)]] : [[n, '', () => cityGo(k)],
+      /* 04.12.2026 her note: the four fabrics show in the list, under Morphology */
+      ...[['S3', T('أنفا العليا', 'Anfa Supérieur', 'אנפה העליונה')], ['S4', T('المدينة القديمة', 'Old Medina', 'העיר העתיקה')], ['S1', T('الأحباس', 'Habous', 'חבוס')], ['S2', T('عين الشق', 'Aïn Chock', 'עין שוק')]]
+        .map(([id, nm]) => [nm, '', () => { const go = () => { const b = document.querySelector(`#sq13 [data-sq=${id}]`); if (b) { const el = $('#sq13'); if (el) el.hidden = false; b.click() } else setTimeout(go, 300) }; const q = $('#sq13'); if (!q || q.hidden) Ex13.open('morphology'); setTimeout(go, 600) }, false, true])]),
     rh: RH().map((st, i) => [st[0], st[1], () => rhGo(i)]).concat([
       [T('المصالح · 1:1000', 'Interests · 1:1 000', 'אינטרסים · 1:1000'), '', () => { rhStep = null; stopYears(); drawNext(); lv = 'rh'; sub = 's1000'; paint(); press('#scaleLadder [data-k=s1000]') }, 'gap'],
       [window.View3D && View3D.active ? T('ثنائي الأبعاد', '2D', 'דו־ממד') : T('المجسّم 3D', '3D model', 'מודל 3D'), '', () => { stopYears(); press('#go3d') }]
@@ -262,7 +265,7 @@ html[lang=ar] #tourText,html[lang=he] #tourText{font:300 25px/1.7 'Noto Kufi Ara
   function openMenu(k, btn) {
     if (!menu) { menu = document.createElement('nav'); menu.id = 'secMenu'; document.body.appendChild(menu) }
     const items = lists()[k];
-    menu.innerHTML = items.map((it, i) => `<button data-i="${i}" class="${it[3] ? 'smGap' : ''}" style="--d:${i * 85}ms"><b><small>${String(i + 1).padStart(2, "0")}</small>${it[0]}<em>↗</em></b><span>${it[1]}</span></button>`).join('');
+    menu.innerHTML = items.map((it, i) => `<button data-i="${i}" class="${it[3] ? 'smGap' : ''}${it[4] ? ' smSub' : ''}" style="--d:${i * 85}ms"><b><small>${it[4] ? '' : String(items.slice(0, i + 1).filter(x => !x[4]).length).padStart(2, "0")}</small>${it[0]}<em>↗</em></b><span>${it[1]}</span></button>`).join('');
     menu.querySelectorAll('button').forEach(b => b.onclick = e => { e.stopPropagation(); const f = items[+b.dataset.i][2]; closeMenu(); t(f) });
     if (menu.parentNode !== document.body) document.body.appendChild(menu);
     document.querySelectorAll('#d17sec .open').forEach(b => b.classList.remove('open'));
@@ -634,3 +637,16 @@ body #langMenu button{background:transparent!important;color:#8C8D91!important;f
 body #langMenu button:hover,body #langMenu button[aria-current=true]{color:#F3F3ED!important}
 body #langMenu{background:#0b0b0bcc;padding:4px 2px;border-inline-start:1px solid #2E2E2E}
 `;document.head.appendChild(c)})();
+
+/* 04.12.2026 her answer: she likes the black ground. One black strip behind the whole header row (not a box per word), and the drop-down and the
+   language menu as one black panel hanging from it; words grey, the current one white with a white line, no yellow */
+(()=>{const c=document.createElement('style');c.textContent=`
+body .headerActions{background:#0A0A0A;padding:4px 8px 2px;border-bottom:1px solid #1f1f1e}
+body #d17sec>button{text-shadow:none!important}
+body #secMenu,body #langMenu{background:#0A0A0A!important;border:0!important;border-top:1px solid #1f1f1e!important;padding:6px 8px 8px!important}
+body #secMenu button b,body #langMenu button{text-shadow:none!important}
+`;document.head.appendChild(c)})();
+
+(()=>{const c=document.createElement('style');c.textContent='body #secMenu button.smSub{padding-inline-start:26px!important}body #secMenu button.smSub b{font-size:11.5px!important;color:#8C8D91!important}body #secMenu button.smSub b small{display:none}body #secMenu button.smSub:hover b{color:#F3F3ED!important}';document.head.appendChild(c)})();
+/* 04.12.2026 her note: the full-screen button was hard to find: the same round button as the map's other round buttons */
+(()=>{const c=document.createElement('style');c.textContent='#mapFull{width:34px!important;height:34px!important;border-radius:50%!important;background:#161616!important;border:1px solid #6A6B6F!important;color:#F3F3ED!important;filter:none!important;bottom:112px!important;right:14px!important}#mapFull:hover{border-color:#F3F3ED!important}';document.head.appendChild(c)})();

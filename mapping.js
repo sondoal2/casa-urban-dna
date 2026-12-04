@@ -199,3 +199,12 @@ body.d17sections .navigator>#currentChapter{position:absolute!important;width:1p
 @keyframes spineNudge{0%,100%{transform:none}40%{transform:translateX(-10px)}}
 @media (max-width:900px){#mapStrip .docs{display:flex!important}#mapStrip .doc{height:110px;width:26px}}
 `;document.head.appendChild(c)})();
+/* 04.12.2026 her note: the spines were not clear; now two bookmark ribbons (her idea, "the ribbon that keeps your page"): light paper, black words,
+   a notched tail, sticking out of the right edge */
+(()=>{const c=document.createElement('style');c.textContent=`
+#mapStrip .doc{background:#F3F3ED!important;border:0!important;width:32px!important;height:168px!important;clip-path:polygon(0 0,100% 0,100% 100%,50% calc(100% - 12px),0 100%);box-shadow:none}
+#mapStrip .doc::before{color:#0A0A0A!important;font-weight:700!important;padding-bottom:12px}
+#mapStrip .doc:hover::before{color:#0A0A0A!important}
+#mapStrip .doc img{display:none!important}
+#mapStrip .docs{gap:10px!important}
+`;document.head.appendChild(c)})();
