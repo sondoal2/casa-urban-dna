@@ -141,7 +141,7 @@ nav.addEventListener('focusout',e=>{if(nav.contains(e.relatedTarget))return;cons
 document.addEventListener('pointerdown',e=>{if(!nav.contains(e.target))setMenu(false)});
 $('#chapterMenu').addEventListener('click',e=>{if(e.target.closest('button')&&!e.target.closest('[data-submenu],[data-menu-back]'))setMenu(false)});
 $$('[data-open-panel]').forEach(b=>b.onclick=()=>{if(!ready){toast('Datasets are still loading.');return}openWindow(b.dataset.openPanel);setMenu(false)});
-function applyLanguage(){document.title=Locale.language==='ar'?'الدار البيضاء — البصمة العمرانية':'CASABLANCA — Urban DNA';for(let id of windows.keys())refresh(id);Locale.localize();if(window.Atlas)Atlas.localize();$('#language').textContent=Locale.label();render()}
+function applyLanguage(){setTimeout(()=>dispatchEvent(new Event("casa:lang")));document.title=Locale.language==='ar'?'الدار البيضاء — البصمة العمرانية':'CASABLANCA — Urban DNA';for(let id of windows.keys())refresh(id);Locale.localize();if(window.Atlas)Atlas.localize();$('#language').textContent=Locale.label();render()}
 $('#language').dataset.noTranslate='';
 // One language button: it opens a short list (العربية · English · עברית); pick one.
 const langMenu=document.createElement('div');langMenu.id='langMenu';langMenu.hidden=true;langMenu.dataset.noTranslate='';

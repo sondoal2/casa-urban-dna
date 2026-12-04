@@ -252,6 +252,7 @@ html[lang=ar] #tourText,html[lang=he] #tourText{font:300 25px/1.7 'Noto Kufi Ara
   /* ---------- the section menus ---------- */
   let menu = null, openK = null;
   function closeMenu() { if (menu) menu.hidden = true; openK = null; document.querySelectorAll('#d17sec .open').forEach(b => b.classList.remove('open')) }
+  addEventListener("casa:lang", () => { if (openK && menu && !menu.hidden) { const b = document.querySelector("#d17sec .open"); if (b) { const k = openK; openMenu(k, b) } } }); /* 04.12.2026: the open list follows a language switch */
   function openMenu(k, btn) {
     if (!menu) { menu = document.createElement('nav'); menu.id = 'secMenu'; document.body.appendChild(menu) }
     const items = lists()[k];

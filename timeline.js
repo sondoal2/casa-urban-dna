@@ -185,5 +185,6 @@ body.tlOpen #moment13,body.tlOpen #drawer13,body.tlOpen #timeline13,body.tlOpen 
   year=1900;plan=null;playBtn();render()}
  function close(){stopDoc();rail?.remove();rail=null;plan=null;hoverAt=null;removeEventListener('keydown',onKey,true);removeEventListener('resize',render);
   document.getElementById('tlPhoto')?.remove();document.getElementById('tlLink')?.remove();document.body.classList.remove('tlOpen')}
+ addEventListener("casa:lang",()=>{if(!rail)return;const y=year,run=doc.run;close();open();setYear(y);if(run)play()});/* 04.12.2026: the rail is rebuilt in the new language at the same year */
  return{attach,open,close,render,setYear,paintPlan,paintExtents,paintBuildings,paintHover,extents,play,stop:stopDoc,get year(){return year},get family(){return null},get playing(){return doc.run},FAM,ERAS};
 })();

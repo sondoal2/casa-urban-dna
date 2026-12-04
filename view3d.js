@@ -666,6 +666,7 @@ function mountUI(){if(!ui){ui=document.createElement('section');ui.id='view3d';u
   `<span><i style="background:#b6b6b2"></i>${L('المستثمر (FB5، R+4 و R+5، دكاكين بالأرضي)','The investor (FB5, R+4 and R+5, shops on the ground floor)')}</span>`+
   `<span><i style="background:#8c8c89"></i>${L('مدرسة الدولة E101 (R+2)','The State’s school E101 (R+2)')}</span><span><i style="background:#0b0b0b;outline:1px solid #8a8a8a"></i>${L('طرق الدولة','State roads')}</span>`+
   `<span class="lgNum">${L('مقترح زميلة، مبني من الأكسو تبعها','A classmate’s scheme, rebuilt from her axonometric')}</span></div>`;legend.classList.toggle('sch',schemeOn&&schemeKind==='res');legend.classList.toggle('inv',schemeOn&&schemeKind==='inv');cityK=-1}
+addEventListener("casa:lang",()=>{if(!ui||!ready)return;mountUI();moUI();if(typeof secUI==="function")secUI();door(active);need=true});/* 04.12.2026: the language switch rebuilds the bar, the legend and the slider texts */
 function door(on){const b=document.getElementById('go3d');if(b)b.innerHTML=on?'<b>2D</b><small dir="ltr">'+L('الخريطة','map')+'</small>':'<b>3D</b><small dir="ltr">1:2 000</small>'}
 async function enter(){if(active)return;active=true;door(true);mountUI();ui.hidden=false;if(!ready){ui.classList.add('on','wait');ui.dataset.wait=L('يبني المشهد…','building the scene…')}
  try{await build()}catch(e){console.warn('3D',e);active=false;door(false);ui.hidden=true;return}
