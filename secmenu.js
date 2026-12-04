@@ -147,8 +147,14 @@ body.d17sections .headerActions>:nth-child(8){animation-delay:595ms}body.d17sect
 .headerActions{align-items:flex-start;gap:2px}
 body #d17sec>button+button::before{content:'/';color:#3a3a38;position:absolute;inset-inline-start:-4px;font-weight:400}
 body #d17sec>button.on{color:#F3F3ED;background:#0A0A0A;box-shadow:none}
-body #d17sec>button.on::after{content:'';position:absolute;inset-inline:6px;bottom:0;height:2px;background:#FFC20E}
-body #d17sec>button.open{color:#FFC20E}
+body #d17sec>button.on::after{content:'';position:absolute;inset-inline:6px;bottom:0;height:2px;background:#F3F3ED}
+body #d17sec>button.open{color:#F3F3ED}
+/* 04.12.2026 her yes (note 5): no black box per word, no yellow in the header (yellow = the argument only); the active word white, the rest grey;
+   the back arrow stands before the levels; ? and the language small and grey */
+body #d17sec>button,body #d17sec>button.on{background:transparent;text-shadow:0 0 6px #000,0 0 2px #000}
+body .headerActions>.navBtn,body .headerActions>#language{background:transparent;color:#8C8D91;font-size:12px}
+body .headerActions>#language{color:#8C8D91}
+.headerActions>#searchBox{order:0}.headerActions>#navBack{order:1}.headerActions>#d17sec{order:2}.headerActions>*{order:3}
 /* full screen lives on the cover (her call), not in the header */
 #navFull{display:none!important}
 #coverFull{margin-top:10px}
@@ -506,9 +512,9 @@ html[lang=ar] #tourText,html[lang=he] #tourText{font:300 25px/1.7 'Noto Kufi Ara
 body #d17sec>button.on::after{display:none}
 body #d17sec>button.on{color:#8C8D91}
 body #d17sec>button.smOn{color:#F3F3ED}
-body #d17sec>button.smOn::after{content:'';display:block;position:absolute;inset-inline:6px;bottom:0;height:2px;background:#FFC20E}
+body #d17sec>button.smOn::after{content:'';display:block;position:absolute;inset-inline:6px;bottom:0;height:2px;background:#F3F3ED}
 body #d17sec>button small{display:none;font:400 9px/1 'Readex Pro',Arial,sans-serif;color:#FFC20E;margin-inline-start:6px;letter-spacing:0}
-body #d17sec>button.smOn small{display:inline}
+body #d17sec>button.smOn small{display:none}/* 04.12.2026 her yes (note 5): the scale lives in the map ruler, not in the header */
 #secMenu button.smGap{margin-top:12px}
 #scaleLadder{display:none!important}
 #mapStrip .num small,#coord{display:none!important}
@@ -595,3 +601,10 @@ html[lang=ar] ${W} button.action,html[lang=ar] ${W} .evidencePair figcaption,htm
 `;document.head.appendChild(c)})();
 /* 02.12 the «اشرح» text: the same black ground as the karyan card (no grey box), so the words don't fight the map */
 (()=>{const c=document.createElement('style');c.textContent=`#mapStrip .panel{background:#0A0A0A!important;padding:20px 22px!important;box-shadow:0 20px 48px rgba(0,0,0,.6)!important;text-shadow:none!important}`;document.head.appendChild(c)})();
+
+/* 04.12.2026 her yes to the header critique (note 5), overrides the 02.12 white-on-black: no box per word, the active word white, the rest grey, no yellow */
+(()=>{const c=document.createElement('style');c.textContent=`
+body #d17sec>button{color:#8C8D91!important;background:transparent!important;text-shadow:0 0 6px #000,0 0 2px #000}
+body #d17sec>button.smOn,body #d17sec>button.open,body #d17sec>button:hover{color:#F3F3ED!important}
+body #d17sec>button.smOn::after{background:#F3F3ED!important}
+`;document.head.appendChild(c)})();
