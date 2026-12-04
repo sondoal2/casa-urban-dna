@@ -112,8 +112,8 @@ body.d17sections .navigator>#currentChapter{position:absolute!important;width:1p
     const mx = Math.max(...YEARS.map(y => S[y][0]));
     wrap.innerHTML = '<div class="veil"></div><div class="num"></div><div class="yrs"><span class="st">2015</span>' +
       YEARS.map(y => `<button class="yr" data-y="${y}"><div class="bar ${y >= 2023 ? 'so' : 'ou'}" style="height:${Math.max(3, 44 * S[y][0] / mx).toFixed(0)}px"></div><div class="ha">${S[y][0].toFixed(1)}</div><div class="lb">${y}</div></button>`).join('') +
-      '</div><button class="how"></button><div class="docs"><button class="doc" data-doc="book"><img src="assets/booklet/p01.jpg" alt=""><div><div class="k"></div><div class="v"></div></div></button>' +
-      '<button class="doc" data-doc="film"><div class="film">TWO<br>CLOCKS ▸</div><div><div class="k"></div><div class="v"></div></div></button></div><div class="panel"></div>';
+      '</div><button class="how"></button><div class="docs"><button class="doc" data-doc="book" data-t="ERASED"><img src="assets/booklet/p01.jpg" alt=""><div><div class="k"></div><div class="v"></div></div></button>' +
+      '<button class="doc" data-doc="film" data-t="TWO CLOCKS"><div class="film">TWO<br>CLOCKS ▸</div><div><div class="k"></div><div class="v"></div></div></button></div><div class="panel"></div>';
     document.body.appendChild(wrap);
     num = wrap.querySelector('.num'); how = wrap.querySelector('.how'); panel = wrap.querySelector('.panel');
     wrap.querySelectorAll('.yr').forEach(b => b.onclick = () => setUp(+b.dataset.y));
@@ -183,3 +183,19 @@ body.d17sections .navigator>#currentChapter{position:absolute!important;width:1p
   if (document.getElementById('welcome')) init(); else document.addEventListener('DOMContentLoaded', init);
   return { setUp, tick, get up() { return up } };
 })();
+
+/* 04.12.2026 her yes (note 6): the booklet and the film are two vertical spines on the right edge, like books on a shelf; hover pulls one out
+   (the booklet shows its cover); one nudge when they first appear instead of a constant pulse */
+(()=>{const c=document.createElement('style');c.textContent=`
+#mapStrip .docs{position:fixed!important;right:0!important;left:auto!important;bottom:auto!important;top:50%;transform:translateY(-50%);display:flex!important;flex-direction:column;gap:8px;align-items:flex-end;z-index:5}
+#mapStrip .doc{position:relative;width:30px;height:150px;background:#0A0A0A;border:1px solid #2E2E2E;border-right:0;display:block!important;padding:0;transition:transform .2s,width .2s;animation:spineNudge .9s .6s 1 both}
+#mapStrip .doc+.doc{animation-delay:.75s}
+#mapStrip .doc::before{content:attr(data-t);position:absolute;inset:0;display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;transform:rotate(180deg);font:700 11px/1 Arial,sans-serif;letter-spacing:.22em;color:#8C8D91}
+#mapStrip .doc:hover,#mapStrip .doc:focus-visible{transform:translateX(-12px)}
+#mapStrip .doc:hover::before{color:#F3F3ED}
+#mapStrip .doc>div{display:none!important}
+#mapStrip .doc img{display:block!important;position:absolute;right:calc(100% + 8px);top:50%;height:120px!important;transform:translateY(-50%) translateX(8px);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;border:1px solid #2E2E2E}
+#mapStrip .doc:hover img{opacity:1;transform:translateY(-50%)}
+@keyframes spineNudge{0%,100%{transform:none}40%{transform:translateX(-10px)}}
+@media (max-width:900px){#mapStrip .docs{display:flex!important}#mapStrip .doc{height:110px;width:26px}}
+`;document.head.appendChild(c)})();
