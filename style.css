@@ -663,3 +663,12 @@ html[dir=rtl] #tlMarks{top:84px}
 #k3dBar .k3dLeg i.k3d-service{width:6px;height:6px;transform:rotate(45deg)}
 #k3dBar .k3dLeg i.k3d-mosque{width:6px;height:6px;border-radius:50%;background:none;border:1.6px solid #f3f3ed}
 #k3dBar .k3dLeg i.k3d-commerce{width:5px;height:5px;border-radius:50%}
+/* 04.12 her note: in the 3D model the Er-Rhamna archive bar sat on the 3D bar (both at the bottom); the archive only draws on the flat map */
+body:has(#view3d.on) #archiveBar{display:none!important}
+#k3dWhy{--x:0px;position:fixed;left:0;top:50%;z-index:27;display:flex;align-items:stretch;transform:translate(calc(-100% + 34px + var(--x)),-50%);transition:transform .28s;direction:ltr;font:400 12px/1.5 'Readex Pro','Noto Kufi Arabic',Arial,sans-serif;color:#F3F3ED;touch-action:none}
+#k3dWhy.drag{transition:none}#k3dWhy[hidden]{display:none}
+#k3dWhy .k3dWhyBody{width:min(330px,70vw);box-sizing:border-box;padding:14px 16px;background:rgba(22,22,22,.96);border-top:2px solid #FFC20E}
+html[lang=ar] #k3dWhy .k3dWhyBody{direction:rtl}
+#k3dWhy h4{margin:0 0 8px;font-size:14px;font-weight:500}
+#k3dWhy ol{margin:0;padding-inline-start:18px}#k3dWhy li{margin:0 0 8px}#k3dWhy li small{display:block;font-size:10px;color:#8f8f8b}
+#k3dWhy .k3dWhyTab{all:unset;cursor:grab;width:34px;writing-mode:vertical-rl;transform:rotate(180deg);display:flex;align-items:center;justify-content:center;padding:12px 0;background:#161616;color:#F3F3ED;border-right:2px solid #FFC20E;font:500 11.5px 'Readex Pro','Noto Kufi Arabic',Arial,sans-serif;white-space:nowrap}

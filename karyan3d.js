@@ -52,8 +52,11 @@ window.Karyan3D=(()=>{
   sync();render()}
  function fit(box,f){const s=S[pick];if(!s)return;const b=box||s.g.b,K=window.TiltK||1,bw=b[2]-b[0],bh=b[3]-b[1];
   // the card sits on the right: the plan takes the free room left of it, so the card never covers the karyan
-  const cr=(typeof windows!=='undefined'&&windows.get('changeScan')?.el)?.getBoundingClientRect(),aw=cr&&cr.width&&cr.left>innerWidth*.35?cr.left-24:innerWidth,ah=innerHeight-170;
-  const s1=box?Math.min((aw-40)/bw,ah/bh)*f:Math.min(aw/bw,innerHeight/(bh*K+60*3*Math.sin(TH)))*.55,x1=(b[0]+b[2])/2+(innerWidth/2-aw/2)/s1,y1=(b[1]+b[3])/2+(box?-40/s1:bh*.06);
+  // and it stays under the logo (top-left) and above the year strip (bottom), so nothing of the site covers it
+  const cr=(typeof windows!=='undefined'&&windows.get('changeScan')?.el)?.getBoundingClientRect(),aw=cr&&cr.width&&cr.left>innerWidth*.35?cr.left-24:innerWidth;
+  let top=70;document.querySelectorAll('#home,#home *,#d17>svg').forEach(e=>{const r=e.getBoundingClientRect();if(r.width&&r.left<aw)top=Math.max(top,r.bottom+12)});
+  let bot=innerHeight-30;document.querySelectorAll('#mapStrip>.num,#mapStrip>.yrs').forEach(e=>{const r=e.getBoundingClientRect();if(r.height&&getComputedStyle(e).visibility!=='hidden')bot=Math.min(bot,r.top-10)});const ah=Math.max(200,bot-top);
+  const s1=box?Math.min((aw-40)/bw,ah/bh)*f:Math.min(aw/bw,innerHeight/(bh*K+60*3*Math.sin(TH)))*.55,x1=(b[0]+b[2])/2+(innerWidth/2-aw/2)/s1,y1=(b[1]+b[3])/2+(box?((top+bot)/2-innerHeight/2)/s1:bh*.06);
   const x0=view.x,y0=view.y,s0=view.s,T0=performance.now(),D=900,ease=u=>u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2;
   (function step(){const u=Math.min(1,(performance.now()-T0)/D),e=ease(u);view.x=x0+(x1-x0)*e;view.y=y0+(y1-y0)*e;view.s=Math.exp(Math.log(s0)+(Math.log(s1)-Math.log(s0))*e);render();if(u<1)requestAnimationFrame(step)})()}
  /* ---- before ↔ after ---- */
@@ -62,7 +65,7 @@ window.Karyan3D=(()=>{
  function sync(){if(!bar){bar=document.createElement('div');bar.id='k3dBar';bar.hidden=true;document.body.appendChild(bar);
    bar.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.k3m!==undefined)setMode(b.dataset.k3m);else if(b.dataset.k3t!==undefined){if(mode!=='3d')setMode('3d');go(+b.dataset.k3t)}});
    bar.addEventListener('input',e=>{if(e.target.type!=='range')return;cancelAnimationFrame(anim);t=e.target.value/100;upd();render()})}
-  const s=pick&&S[pick];bar.hidden=!s;if(!s)return;const g=s.g,nm=g.id==='D0061'?L('كاريان طوماس','Karyan Thomas'):L('كاريان','Karyan');
+  const s=pick&&S[pick];bar.hidden=!s;if(!s){syncWhy();return}const g=s.g,nm=g.id==='D0061'?L('كاريان طوماس','Karyan Thomas'):L('كاريان','Karyan');
   const st=[['district',L('المقاطعة','District')],['karyan',L('الكاريان','Karyan')],['3d','3D']].filter(m=>m[0]!=='district'||s.env);
   let h=`<b>${nm} <small>${g.id}</small></b><span class="k3dSteps">${st.map((m,i)=>`<button data-k3m="${m[0]}" class="${mode===m[0]?'on':''}">${i+1} · ${m[1]}</button>`).join('')}</span>`;
   if(mode==='district'){const n={};for(const p of s.env.poi)n[p[0]]=(n[p[0]]||0)+1;
@@ -71,8 +74,23 @@ window.Karyan3D=(()=>{
   else if(mode==='karyan')h+=`<p>${s.traced?L(`قبل ${g.before}: رسمنا لبيوت الكاريان قبل الهدم`,`Before ${g.before}: our tracing of the karyan houses`):L('حدّ الرصد بس، ما في رسم للبيوت','Survey outline only, no tracing of the houses')} · ${L(`انهدم ${g.gone}`,`erased ${g.gone}`)}</p>`;
   else h+=`<span class="k3dSl"><button data-k3t="0">${L('قبل','Before')} <small>${g.before}</small></button><input type="range" min="0" max="100" step="1" value="${Math.round(t*100)}" aria-label="${L('قبل / بعد','Before / after')}"><button data-k3t="1">${L('بعد','After')} <small>2019</small></button></span>`+
    `<p>${s.traced?L('قبل: رسمنا قبل الهدم، جدران ~3 م (تقريبي)','Before: our tracing, walls ~3 m (approx.)'):L('قبل: حدّ الرصد، كتلة ~3 م (تقريبي)','Before: survey outline, ~3 m mass (approx.)')} · ${L(`بعد: GlobalBuildingAtlas، صور 2019، ${s.nA} مبنى، أعلاه ${s.hMax} م، اللي بعد 2019 ناقص`,`After: GlobalBuildingAtlas, 2019 imagery, ${s.nA} buildings, tallest ${s.hMax} m, later ones missing`)} · ${L('ارتفاع ×','height ×')}${window.City3D?.opt.exag||3}</p>`;
-  bar.innerHTML=h;
+  bar.innerHTML=h;syncWhy();
   upd();place()}
+ /* ---- «why this karyan»: a strip pulled out from the left edge (her ask: not inside a drop-down). Facts only, each with its source. ---- */
+ const WHY={D0061:()=>[
+  [L('19.5 هكتار، انهدم بين 2015 و 2018','19.5 ha, erased between 2015 and 2018'),L('رصدنا، صور Esri Wayback','our survey, Esri Wayback')],
+  [L('الكاريان الوحيد اللي عنا رسم لبيوته قبل الهدم','the only erased karyan whose houses we traced before the demolition'),L('رسمنا، 2026','our tracing, 2026')],
+  [L('على حدود الرحامنة: اللي صار هون ممكن يصير هناك','on Er-Rhamna’s edge: what happened here may happen there'),L('حدّ الرصد','survey outline')],
+  [L(`مكانه اليوم ${S.D0061?.nA||70} عمارة، أعلاها ${S.D0061?.hMax||21.5} م`,`in its place today ${S.D0061?.nA||70} blocks, the tallest ${S.D0061?.hMax||21.5} m`),L('GlobalBuildingAtlas، صور 2019','GlobalBuildingAtlas, 2019 imagery')],
+  [L('حواليه صار من أغنى مناطق كازا (315 من 322 خلية)، خلية 2.4 كم: تقريبي','around it is now among Casa’s richest areas (315 of 322 cells); 2.4 km cell: approximate'),L('Meta Relative Wealth Index','Meta Relative Wealth Index')]]};
+ let why=null,whyX=0,whyOpen=false;
+ function syncWhy(){const f=pick&&S[pick]&&WHY[pick];if(!why){if(!f)return;why=document.createElement('aside');why.id='k3dWhy';document.body.appendChild(why);
+   let d=null;why.addEventListener('pointerdown',e=>{if(!e.target.closest('.k3dWhyTab'))return;d={x:e.clientX,o:whyX,m:false};try{why.setPointerCapture(e.pointerId)}catch(_){}why.classList.add('drag')});
+   why.addEventListener('pointermove',e=>{if(!d)return;const w=why.querySelector('.k3dWhyBody').offsetWidth;if(Math.abs(e.clientX-d.x)>4)d.m=true;whyX=Math.max(0,Math.min(w,d.o+e.clientX-d.x));why.style.setProperty('--x',whyX+'px')});
+   why.addEventListener('pointerup',()=>{if(!d)return;const w=why.querySelector('.k3dWhyBody').offsetWidth;whyOpen=d.m?whyX>w/2:!whyOpen;whyX=whyOpen?w:0;why.style.setProperty('--x',whyX+'px');why.classList.remove('drag');d=null})}
+  why.hidden=!f;if(!f){whyOpen=false;whyX=0;why.style.setProperty('--x','0px');return}
+  why.innerHTML=`<div class="k3dWhyBody"><h4>${L('ليش هالكاريان؟','Why this karyan?')}</h4><ol>${f().map(([t,src])=>`<li>${t}<small>${src}</small></li>`).join('')}</ol></div><button class="k3dWhyTab" aria-label="${L('ليش هالكاريان؟','Why this karyan?')}">${L('ليش هالكاريان؟','why this karyan?')} ⟷</button>`;
+  why.style.setProperty('--x',whyX+'px')}
  const LEG=[['transport','مواقف باص/ترام','Bus / tram stops'],['school','مدارس','Schools'],['mosque','جوامع','Mosques'],['commerce','أسواق ومحلات','Markets & shops'],['service','خدمات','Services']];
  /* ---- 2D plans (district, karyan): flat, on the map's own projection; greys + white, yellow = the erased karyan only ---- */
  function plan(cx,P,s,Wd,Hd){const sc=view.s,E=s.env,dist=mode==='district';
