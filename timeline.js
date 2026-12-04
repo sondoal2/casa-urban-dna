@@ -32,7 +32,115 @@ window.Timeline13=(()=>{
   [1912,1956,['الحماية الفرنسية','French Protectorate'],'#7c7c78'],[1956,2026,['المغرب المستقل','Independent Morocco'],'#b9b9b5']];
  Locale.extendHe?.({'Sultanate of Morocco (Alaouite)':'הסולטנות המרוקאית (העלאווים)','French occupation of Casablanca':'כיבוש צרפתי של קזבלנקה','Independent Morocco':'מרוקו העצמאית','ruled by':'שלטון','built city':'העיר הבנויה','STOP':'עצירה','All the rings together: the growth map':'כל הטבעות יחד: מפת הצמיחה','Documentary':'תיעודי','How the city spread':'איך העיר התפשטה','scroll to move the years':'גללו כדי לנוע בין השנים','Rings: 1918 + 1942 plans, studio GIS, GHSL · photos: Wikimedia Commons':'טבעות: מפות 1918 ו-1942, GIS של הסטודיו, GHSL · תצלומים: ויקישיתוף',"1918 map (not the plan's outline)":'מפת 1918 (לא גבולות התוכנית)','Écochard plan':'תוכנית אקושאר',"1955 growth map (not the plan's outline)":'מפת הצמיחה של 1955 (לא גבולות התוכנית)','no outline of this plan in our data':'אין בנתונים שלנו גבולות לתוכנית הזו','Villes Sans Bidonvilles':'ערים ללא פחונים (VSB)','km²':'קמ"ר'});
  const ruleOf=y=>RULE.find(r=>y>=r[0]&&y<r[1])||RULE.at(-1);
- const EVENTS=[[1912,['الحماية الفرنسية','French Protectorate']],[1956,['الاستقلال','Independence']],[2004,['مدن بدون صفيح','Villes Sans Bidonvilles']]];
+ /* 04.12.2026 her note «التاريخ في فراغ … المستخدم ما يفهم ايش السيرة»: one card per period in the empty part of the map: the flag(s) in grey,
+    who ruled, 2–3 sentences, Morocco with its zones as places, the period's events, the sources. We hold no historical border polygons: the
+    outline is today's (Natural Earth 1:110m, as in prep/world_countries.py) and the zones are points with a name, never drawn outlines.
+    Every sentence and date carries its source. Checked 04.12.2026 against these pages (English Wikipedia, W + title):
+    Cas  Casablanca: about 10,000 people by the late 1880s; 110,000 by 1921; port works granted to the Compagnie Marocaine under the 1906 Treaty of Algeciras
+    Flag Flag of Morocco: the Alaouite flag was solid red at first; green pentagram added by Sultan Yusef's dahir of 17.11.1915
+    Bomb Bombardment of Casablanca: 30.07.1907 nine European workers killed on the port railway; bombardment 5–7.08.1907; 1,500 to 7,000 Moroccan dead; city taken 7.08
+    Fes  Treaty of Fes: signed 30.03.1912 by Sultan Abd al-Hafid and France
+    FP   French protectorate in Morocco: the Treaty of Fez dissolved 02.03.1956 by the Franco-Moroccan Joint Declaration
+    Sp   Spanish protectorate in Morocco: 27.11.1912 (north + around Cape Juby); north returned 07.04.1956; Cape Juby ceded 01.04.1958
+    Tan  Tangier International Zone: in force 01.06.1925; ended 29.10.1956
+    Nav  Naval Battle of Casablanca: Operation Torch landings 08.11.1942
+    Conf Casablanca Conference: 14–24.01.1943 at the Anfa Hotel, Roosevelt and Churchill
+    U52  Casablanca Uprisings of 1952: 7–8.12.1952, Carrières Centrales, after the killing of Farhat Hached (5.12)
+    R65  1965 Moroccan riots: began 22.03.1965 at the Lycée Mohammed-V, Casablanca
+    R81  1981 Moroccan riots: June 1981 over food prices (20.06 on that page, 6.06 on the Casablanca page, so we write only "June")
+    GM   Green March: 6–10.11.1975
+    Mos  Hassan II Mosque: inaugurated 30.08.1993
+    B03  2003 Casablanca bombings: 16.05.2003, 45 dead, 12 of them the attackers
+    Tram Casablanca tramway: opened 12.12.2012
+    TZ   Toutain 2012; Zaki 2007 (the atlas research, TEXTS file): Villes sans bidonvilles launched 2004; the 2003 attackers came from Sidi Moumen */
+ const T=(ar,en,he)=>Locale.language==='he'?he:Locale.language==='ar'?ar:en;
+ const W='https://en.wikipedia.org/wiki/';
+ const SRC={Cas:['الدار البيضاء','Casablanca','קזבלנקה','Casablanca'],Flag:['علم المغرب','Flag of Morocco','דגל מרוקו','Flag_of_Morocco'],
+  Bomb:['قصف الدار البيضاء','Bombardment of Casablanca','הפגזת קזבלנקה','Bombardment_of_Casablanca'],Fes:['معاهدة فاس','Treaty of Fes','הסכם פאס','Treaty_of_Fes'],
+  FP:['الحماية الفرنسية','French protectorate in Morocco','החסות הצרפתית במרוקו','French_protectorate_in_Morocco'],Sp:['الحماية الإسبانية','Spanish protectorate in Morocco','החסות הספרדית במרוקו','Spanish_protectorate_in_Morocco'],
+  Tan:['منطقة طنجة الدولية','Tangier International Zone','האזור הבינלאומי של טנג׳יר','Tangier_International_Zone'],Nav:['معركة الدار البيضاء البحرية','Naval Battle of Casablanca','הקרב הימי על קזבלנקה','Naval_Battle_of_Casablanca'],
+  Conf:['مؤتمر أنفا','Casablanca Conference','ועידת קזבלנקה','Casablanca_Conference'],U52:['انتفاضة الدار البيضاء 1952','Casablanca Uprisings of 1952','ההתקוממות בקזבלנקה 1952','Casablanca_Uprisings_of_1952'],
+  R65:['أحداث 1965','1965 Moroccan riots','המהומות במרוקו 1965','1965_Moroccan_riots'],R81:['أحداث 1981','1981 Moroccan riots','המהומות במרוקו 1981','Casablanca_Bread_Riots'],
+  GM:['المسيرة الخضراء','Green March','הצעדה הירוקה','Green_March'],Mos:['مسجد الحسن الثاني','Hassan II Mosque','מסגד חסן השני','Hassan_II_Mosque'],
+  B03:['تفجيرات الدار البيضاء 2003','2003 Casablanca bombings','הפיגועים בקזבלנקה 2003','2003_Casablanca_bombings'],Tram:['ترامواي الدار البيضاء','Casablanca tramway','החשמלית של קזבלנקה','Casablanca_Tramway'],
+  TZ:['توتان 2012 · زكي 2007','Toutain 2012 · Zaki 2007','טוטן 2012 · זכי 2007',null]};
+ // one card per period; s = sentences [ar,en,he,[sources]]; fc = flag caption; z = the zones line under the mini-map
+ const ORIENT=['الخط = حدود اليوم، للتوجيه فقط','Outline = today\'s borders, for orientation only','הקו = גבולות היום, להתמצאות בלבד'];
+ const PER=[
+  {y0:1880,y1:1907,t:['سلطنة المغرب (العلويون)','Sultanate of Morocco (Alaouite)','הסולטנות המרוקאית (העלאווים)'],fl:()=>[['ma0',1]],
+   fc:['علم الدولة العلوية: أحمر خالص','The Alaouite flag: plain red','דגל העלאווים: אדום חלק','Flag'],z:ORIENT,
+   s:[['الدار البيضاء بلدة ميناء صغيرة: حوالي 10,000 نسمة في أواخر ثمانينيات القرن التاسع عشر.','Casablanca is a small port town: about 10,000 people by the late 1880s.','קזבלנקה היא עיירת נמל קטנה: כ-10,000 תושבים בסוף שנות ה-80 של המאה ה-19.',['Cas']],
+    ['يحكم المغرب السلطان العلوي، وكان علم الدولة العلوية في البداية أحمر خالصًا.','Morocco is ruled by the Alaouite sultan; the dynasty\'s flag was at first plain red.','את מרוקו שולט הסולטן העלאווי; דגל השושלת היה בתחילה אדום חלק.',['Flag']],
+    ['سنة 1906 تمنح معاهدة الجزيرة الخضراء أشغال الميناء لـ«الشركة المغربية».','In 1906 the Treaty of Algeciras grants the port works to the Compagnie Marocaine.','ב-1906 הסכם אלחסירס מעניק את עבודות הנמל ל"חברה המרוקאית".',['Cas']]]},
+  {y0:1907,y1:1912,t:['احتلال فرنسي للدار البيضاء','French occupation of Casablanca','כיבוש צרפתי של קזבלנקה'],fl:()=>[['fr',.45],['ma0',1]],
+   fc:['علم السلطان (أحمر) · فرنسا','The sultan\'s flag (red) · France','דגל הסולטן (אדום) · צרפת','Flag'],z:ORIENT,
+   s:[['في 30 يوليوز 1907 يُقتل تسعة عمال أوروبيين على سكة الميناء.','On 30 July 1907 nine European workers on the port railway are killed.','ב-30 ביולי 1907 נהרגים תשעה פועלים אירופים על מסילת הנמל.',['Bomb']],
+    ['من 5 إلى 7 غشت تقصف السفن الفرنسية المدينة وتنزل القوات؛ يموت ما بين 1,500 و7,000 مغربي.','From 5 to 7 August French ships bombard the city and troops land; between 1,500 and 7,000 Moroccans die.','בין 5 ל-7 באוגוסט ספינות צרפתיות מפגיזות את העיר וחיילים נוחתים; בין 1,500 ל-7,000 מרוקאים נהרגים.',['Bomb']],
+    ['في 7 غشت تسيطر القوات الفرنسية على المدينة.','On 7 August French troops take the city.','ב-7 באוגוסט הכוחות הצרפתיים משתלטים על העיר.',['Bomb']]]},
+  {y0:1912,y1:1956,t:['الحماية الفرنسية','French Protectorate','החסות הצרפתית'],fl:y=>[['fr',1],[y>=1915?'ma1':'ma0',.45]],
+   fc:['فرنسا · المغرب (النجمة الخضراء منذ 17.11.1915، ظهير السلطان مولاي يوسف)','France · Morocco (green star from 17.11.1915, dahir of Sultan Yusef)','צרפת · מרוקו (כוכב ירוק מ-17.11.1915, דאהיר של הסולטן מולאי יוסף)','Flag'],
+   z:['النقاط = مناطق بلا حدود مرسومة · الخط = حدود اليوم','Points = zones, no border drawn · outline = today\'s borders','נקודות = אזורים, בלי גבול משורטט · הקו = גבולות היום'],
+   s:[['في 30 مارس 1912 يوقّع السلطان عبد الحفيظ معاهدة فاس مع فرنسا: يصير المغرب محمية فرنسية.','On 30 March 1912 Sultan Abd al-Hafid signs the Treaty of Fez with France: Morocco becomes a French protectorate.','ב-30 במרץ 1912 חותם הסולטן עבד אל-חפיט׳ על הסכם פאס עם צרפת: מרוקו הופכת לחסות צרפתית.',['Fes','FP']],
+    ['تأخذ إسبانيا منطقة في الشمال وحول رأس جوبي (27 نونبر 1912)، وتصير طنجة منطقة دولية سنة 1925.','Spain gets a zone in the north and around Cape Juby (27 November 1912); from 1925 Tangier is an international zone.','ספרד מקבלת אזור בצפון וסביב כף ג׳ובי (27 בנובמבר 1912); מ-1925 טנג׳יר היא אזור בינלאומי.',['Sp','Tan']],
+    ['تكبر الدار البيضاء إلى 110,000 نسمة سنة 1921؛ وفي يناير 1943 يلتقي روزفلت وتشرشل في أنفا.','Casablanca grows to 110,000 people by 1921; in January 1943 Roosevelt and Churchill meet at Anfa.','קזבלנקה גדלה ל-110,000 תושבים עד 1921; בינואר 1943 נפגשים רוזוולט וצ׳רצ׳יל באנפה.',['Cas','Conf']]]},
+  {y0:1956,y1:2003,t:['المغرب المستقل','Independent Morocco','מרוקו העצמאית'],fl:()=>[['ma1',1]],fc:['علم المغرب','The flag of Morocco','דגל מרוקו','Flag'],
+   z:['يعود الشمال وطنجة سنة 1956، ورأس جوبي سنة 1958','The north and Tangier return in 1956, Cape Juby in 1958','הצפון וטנג׳יר חוזרים ב-1956, כף ג׳ובי ב-1958'],
+   s:[['في 2 مارس 1956 ينهي إعلان فرنسي مغربي معاهدة فاس؛ تعيد إسبانيا الشمال في 7 أبريل، وتعود طنجة في 29 أكتوبر.','On 2 March 1956 a Franco-Moroccan declaration ends the Treaty of Fez; Spain returns the north on 7 April, and Tangier rejoins on 29 October.','ב-2 במרץ 1956 הצהרה צרפתית-מרוקאית מבטלת את הסכם פאס; ספרד מחזירה את הצפון ב-7 באפריל, וטנג׳יר חוזרת ב-29 באוקטובר.',['FP','Sp','Tan']],
+    ['تشهد شوارع المدينة انتفاضة مارس 1965 التي بدأها التلاميذ، وانتفاضة يونيو 1981 على أسعار الغذاء.','The city\'s streets see the riots of March 1965, begun by school students, and of June 1981 over the price of food.','ברחובות העיר פורצות מהומות במרץ 1965, שפתחו תלמידי תיכון, וביוני 1981 על מחירי המזון.',['R65','R81']],
+    ['في 30 غشت 1993 يُدشَّن مسجد الحسن الثاني.','On 30 August 1993 the Hassan II Mosque is inaugurated.','ב-30 באוגוסט 1993 נחנך מסגד חסן השני.',['Mos']]]},
+  {y0:2003,y1:2027,t:['المغرب المستقل','Independent Morocco','מרוקו העצמאית'],fl:()=>[['ma1',1]],fc:['علم المغرب','The flag of Morocco','דגל מרוקו','Flag'],z:ORIENT,
+   s:[['في 16 ماي 2003 تقتل تفجيرات انتحارية 45 شخصًا في الدار البيضاء، بينهم 12 من المهاجمين؛ وكانوا من سيدي مومن.','On 16 May 2003 suicide bombings kill 45 people in Casablanca, 12 of them the attackers; they came from Sidi Moumen.','ב-16 במאי 2003 פיגועי התאבדות הורגים 45 בני אדם בקזבלנקה, 12 מהם המפגעים; הם באו מסידי מומן.',['B03','TZ']],
+    ['سنة 2004 يطلق المغرب البرنامج الوطني «مدن بدون صفيح».','In 2004 Morocco launches the national programme "Villes sans bidonvilles" (cities without shantytowns).','ב-2004 מרוקו משיקה את התוכנית הלאומית "ערים ללא שכונות פחונים".',['TZ']],
+    ['يُفتتح الترامواي في 12 دجنبر 2012.','The tram opens on 12 December 2012.','החשמלית נפתחת ב-12 בדצמבר 2012.',['Tram']]]}];
+ // the events: dots on the rail, a list in the card, a stop in the documentary
+ const EV=[[1907,'30.07.1907','مقتل عمال سكة الميناء','Port-railway workers killed','פועלי מסילת הנמל נהרגים','Bomb'],
+  [1907,'5–7.08.1907','القصف والإنزال الفرنسي','French bombardment and landing','הפגזה ונחיתה צרפתית','Bomb'],
+  [1912,'30.03.1912','معاهدة فاس: الحماية','Treaty of Fez: the Protectorate','הסכם פאס: החסות','Fes'],
+  [1912,'27.11.1912','المنطقة الإسبانية','The Spanish zone','האזור הספרדי','Sp'],
+  [1915,'17.11.1915','النجمة على العلم','The star on the flag','הכוכב על הדגל','Flag'],
+  [1925,'01.06.1925','طنجة منطقة دولية','Tangier, international zone','טנג׳יר, אזור בינלאומי','Tan'],
+  [1942,'08.11.1942','عملية الشعلة: إنزال الحلفاء','Operation Torch: the Allies land','מבצע לפיד: בעלות הברית נוחתות','Nav'],
+  [1943,'14–24.01.1943','مؤتمر أنفا: روزفلت وتشرشل','Anfa Conference: Roosevelt and Churchill','ועידת אנפה: רוזוולט וצ׳רצ׳יל','Conf'],
+  [1952,'7–8.12.1952','انتفاضة كاريان سنطرال بعد اغتيال فرحات حشاد','Carrières Centrales rise after Farhat Hached is killed','התקוממות קרייר סנטרל אחרי רצח פרחאת חשאד','U52'],
+  [1956,'02.03.1956','الاستقلال عن فرنسا','Independence from France','עצמאות מצרפת','FP'],
+  [1956,'07.04.1956','عودة المنطقة الإسبانية','The Spanish zone returns','האזור הספרדי חוזר','Sp'],
+  [1956,'29.10.1956','عودة طنجة','Tangier returns','טנג׳יר חוזרת','Tan'],
+  [1958,'01.04.1958','عودة رأس جوبي (طرفاية)','Cape Juby returns','כף ג׳ובי חוזר','Sp'],
+  [1965,'22.03.1965','انتفاضة التلاميذ','Student riots','מהומות התלמידים','R65'],
+  [1975,'6–10.11.1975','المسيرة الخضراء','The Green March','הצעדה הירוקה','GM'],
+  [1981,'06.1981','انتفاضة الخبز','Bread riots','מהומות הלחם','R81'],
+  [1993,'30.08.1993','تدشين مسجد الحسن الثاني','Hassan II Mosque inaugurated','חנוכת מסגד חסן השני','Mos'],
+  [2003,'16.05.2003','تفجيرات 16 ماي','The 16 May attacks','פיגועי 16 במאי','B03'],
+  [2004,'2004','مدن بدون صفيح','Villes sans bidonvilles','ערים ללא שכונות פחונים','TZ'],
+  [2012,'12.12.2012','افتتاح الترامواي','The tram opens','החשמלית נפתחת','Tram']];
+ const perOf=y=>PER.find(p=>y>=p.y0&&y<p.y1)||PER.at(-1);
+ // grey flags: Alaouite plain red = flat grey; the 1915 star = the one light line; the tricolour = dark | white | mid grey
+ const FLAG={ma0:'<rect width="54" height="36" fill="#5a5a57"/>',
+  ma1:'<rect width="54" height="36" fill="#5a5a57"/><polygon points="27,10 31.7,24.47 19.39,15.53 34.61,15.53 22.3,24.47" fill="none" stroke="#b9b9b5" stroke-width="1.4" stroke-linejoin="round"/>',
+  fr:'<rect width="18" height="36" fill="#3a3a38"/><rect x="18" width="18" height="36" fill="#F3F3ED"/><rect x="36" width="18" height="36" fill="#7c7c78"/>'};
+ // Morocco, Natural Earth 1:110m (today's outline); x=(lon+17.5)*11, y=(36.5-lat)*13.2
+ const MOR='<path class="ws" d="M97.2,116.7L97.2,117.6L97.0,120.2L96.9,140.2L60.8,139.5L61.2,173.3L50.9,174.4L48.2,181.2L50.3,200.3L7.2,200.2L4.8,204.6L5.3,199.0L5.5,199.1L30.2,198.0L31.5,193.2L36.1,187.3L39.7,169.1L55.0,154.8L60.2,138.2L63.6,137.2L67.2,126.9L76.5,125.5L80.4,127.2L85.4,127.2L89.0,124.2L95.8,123.8L95.5,116.7L97.2,116.7Z"/><path d="M168.6,17.6L172.8,26.0L173.4,34.1L177.2,48.0L180.1,50.8L178.1,55.9L163.7,58.1L158.7,63.0L152.4,64.2L151.9,74.0L139.1,79.2L134.8,85.8L125.8,89.3L114.9,91.3L97.1,101.1L97.2,116.7L95.5,116.7L95.8,123.8L89.0,124.2L85.4,127.2L80.4,127.2L76.5,125.5L67.2,126.9L63.6,137.2L60.2,138.2L55.0,154.8L39.7,169.1L36.1,187.3L31.5,193.2L30.2,198.0L5.5,199.1L5.3,199.0L5.8,192.9L10.0,189.3L13.6,182.4L12.9,178.0L16.7,168.7L22.8,160.2L26.5,158.1L29.4,150.4L29.7,143.4L33.6,135.2L41.0,130.4L48.0,117.0L48.2,116.8L53.7,111.7L63.9,110.2L72.6,101.2L78.1,97.7L87.3,86.7L84.5,70.3L88.7,58.9L90.2,51.9L97.3,43.0L108.3,37.0L116.4,31.5L123.8,17.9L127.3,9.8L135.4,9.8L142.0,15.4L152.4,14.5L163.8,17.4L168.6,17.6Z"/>';
+ // the zones as places: shown (hollow ring) while the zone exists, white in the year it returns to Morocco
+ const PL=[[128.7,9.6,124,5,['طنجة · منطقة دولية','Tangier · international zone','טנג׳יר · אזור בינלאומי'],1925,1956],
+  [133.4,12.3,124,21,['تطوان · المنطقة الإسبانية','Tétouan · Spanish zone','תטואן · האזור הספרדי'],1912,1956],
+  [50.4,113,45,117,['رأس جوبي · إسباني','Cape Juby · Spanish','כף ג׳ובי · ספרדי'],1912,1958]];
+ function places(){let g='';for(const [x,y,lx,ly,n,a,b] of PL){if(year<a||year>b)continue;const back=year===b;
+   g+=`<circle cx="${x}" cy="${y}" r="3.4" fill="${back?'#F3F3ED':'none'}" stroke="${back?'#F3F3ED':'#b9b9b5'}" stroke-width="1.2"/><text x="${lx}" y="${ly}" text-anchor="end" fill="${back?'#F3F3ED':'#a6a7ab'}">${esc(T(...n))}</text>`}
+  return g}
+ let cardKey=null;
+ function card(){if(!rail)return;let c=document.getElementById('tlCard');if(!c){c=document.createElement('section');c.id='tlCard';document.body.appendChild(c)}
+  const p=perOf(year),key=p.y0+Locale.language+(year>=1915);
+  if(key!==cardKey){cardKey=key;const ks=[],n=k=>{if(!ks.includes(k))ks.push(k);return ks.indexOf(k)+1};const sup=a=>a.map(k=>`<sup>${n(k)}</sup>`).join('');
+   const txt=p.s.map(s=>esc(T(s[0],s[1],s[2]))+sup(s[3])).join(' '),cap=esc(T(...p.fc.slice(0,3)))+sup([p.fc[3]]);
+   const ev=EV.filter(e=>e[0]>=p.y0&&e[0]<p.y1).map((e,i)=>`<li data-y="${e[0]}"><bdi dir="ltr">${e[1]}</bdi>${esc(T(e[2],e[3],e[4]))}${sup([e[5]])}</li>`).join('');
+   const fl=p.fl(year).map(([k,o])=>`<svg width="54" height="36" viewBox="0 0 54 36" style="opacity:${o}">${FLAG[k]}</svg>`).join('');
+   const src=ks.map((k,i)=>{const s=SRC[k],nm=(s[3]?T('ويكيبيديا: ','Wikipedia: ','ויקיפדיה: '):'')+T(s[0],s[1],s[2]);return `${i+1} ${s[3]?`<a href="${W+s[3]}" target="_blank" rel="noopener">${esc(nm)}</a>`:esc(nm)}`}).join(' · ');
+   c.innerHTML=`<div class="hd"><div class="fl">${fl}</div><div><h3>${esc(T(...p.t))}</h3><small><bdi dir="ltr">${p.y0} – ${p.y1>2026?'':p.y1-(p.y1===2003?1:0)}</bdi> · ${cap}</small></div></div>
+    <p>${txt}</p><div class="row"><figure class="mm"><svg viewBox="0 0 190 215" style="direction:ltr">${MOR}<g class="pl"></g><circle cx="108.9" cy="38.7" r="3.6" fill="#F3F3ED"/><text x="115" y="43" fill="#F3F3ED">${esc(T('الدار البيضاء','Casablanca','קזבלנקה'))}</text></svg>
+    <figcaption>${esc(T(...p.z))}</figcaption></figure>${ev?`<ul class="ev">${ev}</ul>`:''}</div><div class="src">${esc(T('المصادر','Sources','מקורות'))}: ${src}</div>`;
+   c.animate?.([{opacity:0},{opacity:1}],{duration:400})}
+  c.querySelector('.pl').innerHTML=places();
+  for(const li of c.querySelectorAll('.ev li'))li.classList.toggle('on',+li.dataset.y<=year)}
  const EXTENTS=[['history_1900',1900,'#e8b04a','T1900'],['history_1925',1935,'#ff6a3d','T1935'],['history_1952',1986,'#c58cff','T1986']];
  const TRACED={1918:['#f4d35e',['1918 · نواة كثيفة','1918 · dense core']],1942:['#e85d75',['1942','1942']],
   1975:['#9a7bd8',['GHSL 1975','GHSL 1975']],1990:['#6f8fe0',['GHSL 1990','GHSL 1990']],2000:['#4fa8d8',['GHSL 2000','GHSL 2000']],2015:['#3fb5a0',['GHSL 2015','GHSL 2015']],2020:['#7ccf6a',['GHSL 2020','GHSL 2020']]};
@@ -111,6 +219,32 @@ html[lang=ar] #tlRail .play{font:600 13px/1.2 'Noto Kufi Arabic',Tahoma,sans-ser
 #tlPhoto figcaption{margin-top:5px;color:#F3F3ED;font:600 12px/1.35 'Readex Pro','Noto Kufi Arabic',Arial,sans-serif;text-shadow:0 0 6px #000}
 #tlPhoto figcaption small{display:block;font:400 10px Arial,sans-serif;color:#b9b8b2}
 #tlLink{position:fixed;inset:0;z-index:39;pointer-events:none;width:100vw;height:100vh}
+#tlCard{position:fixed;bottom:54px;inset-inline-end:96px;width:min(470px,calc(100vw - 380px));z-index:29;color:#F3F3ED;
+ font:400 14.5px/1.55 'Readex Pro','Noto Kufi Arabic',Arial,sans-serif;text-shadow:0 0 8px #0A0A0A,0 0 2px #0A0A0A}
+#tlCard::before{content:'';position:absolute;inset:-56px;z-index:-1;pointer-events:none;background:radial-gradient(ellipse 72% 78% at 50% 50%,rgba(10,10,10,.93) 45%,rgba(10,10,10,0) 100%)}
+#tlCard .hd{display:flex;gap:14px;align-items:center}
+#tlCard .fl{display:flex;gap:6px;flex:none}
+#tlCard .fl svg{display:block}
+#tlCard h3{margin:0;font-size:21px;font-weight:600;line-height:1.2}
+#tlCard .hd small{display:block;margin-top:3px;font-size:11.5px;line-height:1.35;color:#8a8a86}
+#tlCard p{margin:14px 0 0;color:#dcdcd6}
+#tlCard sup{font-size:9px;color:#8a8a86;margin-inline-start:1px;line-height:0}
+#tlCard .row{display:flex;gap:22px;margin-top:16px;align-items:flex-start}
+#tlCard .mm{margin:0;flex:none;width:132px}
+#tlCard .mm svg{display:block;width:132px;height:150px;overflow:visible}
+#tlCard .mm path{fill:#2c2c2a;stroke:#6e6e6a;stroke-width:.6}
+#tlCard .mm path.ws{fill:none;stroke-dasharray:2 2}
+#tlCard .mm text{font:11px 'Readex Pro','Noto Kufi Arabic',Arial,sans-serif}
+#tlCard .mm figcaption{font-size:10px;line-height:1.4;color:#6e6e6a;margin-top:4px}
+#tlCard .ev{list-style:none;margin:0;padding:0;font-size:12px;line-height:1.45;color:#6e6e6a}
+#tlCard .ev li{margin-bottom:5px;cursor:pointer}
+#tlCard .ev li.on{color:#cfcfca}
+#tlCard .ev bdi{display:inline-block;min-width:86px;font:700 11.5px Arial,sans-serif;margin-inline-end:6px}
+#tlCard .ev li.on bdi{color:#F3F3ED}
+html[dir=rtl] #tlCard .ev bdi{text-align:right}
+#tlCard .src{margin-top:12px;font-size:10px;line-height:1.5;color:#6e6e6a}
+#tlCard .src a{color:inherit}
+#tlRail .ax .evd{cursor:pointer}
 body.tlOpen #moment13,body.tlOpen #drawer13,body.tlOpen #timeline13,body.tlOpen #tlMarks,body.tlOpen #tlYear{display:none!important}
 `;
  const top0=10,yOf=(y,h)=>top0+(y-Y0)/(Y1-Y0)*(h-top0-10);
@@ -123,24 +257,32 @@ body.tlOpen #moment13,body.tlOpen #drawer13,body.tlOpen #timeline13,body.tlOpen 
   // the plans on the other side, a press shows them
   PLANS.forEach((p,i)=>{const yy=yOf(p[0],h),on=plan===p;g+=`<g class="pm${on?' on':''}" data-pl="${i}"><line x1="${X}" x2="${X+14}" y1="${yy}" y2="${yy}" stroke="${on?'#F3F3ED':'#6e6e6a'}"/><rect x="${X+12}" y="${yy-9}" width="150" height="18" fill="transparent"/><text x="${X+18}" y="${yy+4}">${p[0]} · ${L(...p[1])}</text></g>`});
   // the rulers: a thin band at the far edge, one grey per regime, its name at the start of each band
-  for(const r of RULE){const y0=yOf(r[0],h),y1=yOf(Math.min(r[1],Y1),h),on=year>=r[0]&&year<r[1]||(r[1]===2026&&year>=2026);g+=`<rect x="1" y="${y0}" width="3" height="${Math.max(1,y1-y0-1)}" fill="${on?'#F3F3ED':r[3]}"/>`}
+  // 04.12.2026: the rule bands became a flag ribbon (who held power, in the flags' greys): plain grey to 1912, the tricolour's three greys
+  // 1912–1956, grey with the star from 1956; a white line beside the band of the current regime
+  {const RB=-24,a=yOf(1880,h),b=yOf(1912,h),c=yOf(1956,h),d=yOf(Y1,h);
+   g+=`<rect x="${RB}" y="${a}" width="10" height="${b-a-1}" fill="#5a5a57"/><rect x="${RB}" y="${b}" width="3.4" height="${c-b-1}" fill="#3a3a38"/><rect x="${RB+3.3}" y="${b}" width="3.4" height="${c-b-1}" fill="#F3F3ED"/><rect x="${RB+6.6}" y="${b}" width="3.4" height="${c-b-1}" fill="#7c7c78"/><rect x="${RB}" y="${c}" width="10" height="${d-c}" fill="#5a5a57"/>`;
+   g+=`<polygon transform="translate(${RB+5} ${c+9}) scale(.27)" points="0,-8 4.7,6.47 -7.61,-2.47 7.61,-2.47 -4.7,6.47" fill="none" stroke="#b9b9b5" stroke-width="5"/>`;
+   g+=`<line x1="${RB}" x2="${RB+10}" y1="${yOf(1907,h)}" y2="${yOf(1907,h)}" stroke="#161616"/>`;
+   for(const r of RULE)if(year>=r[0]&&year<r[1]||(r[1]===2026&&year>=2026)){const y0=yOf(r[0],h),y1=yOf(Math.min(r[1],Y1),h);g+=`<rect x="${RB+12}" y="${y0}" width="1.5" height="${Math.max(1,y1-y0-1)}" fill="#F3F3ED"/>`}}
+  EV.forEach((e,i)=>{let yy=yOf(e[0],h);if(PLANS.some(p=>p[0]===e[0]))yy-=3;const on=e[0]<=year;
+   g+=`<g class="evd" data-ev="${i}"><circle cx="${X+7}" cy="${yy}" r="6" fill="transparent"/><circle cx="${X+7}" cy="${yy}" r="2.5" fill="${on?'#F3F3ED':'#161616'}" stroke="${on?'#F3F3ED':'#6e6e6a'}"/><title>${e[1]} · ${esc(T(e[2],e[3],e[4]))}</title></g>`});
   const cy=yOf(year,h);g+=`<line x1="${X-10}" x2="${X+10}" y1="${cy}" y2="${cy}" stroke="#F3F3ED" stroke-width="2"/>`;
   ax.innerHTML=`<svg direction="ltr" style="direction:ltr">${g}</svg>`}
  let line='';
  function head(){if(!rail)return;const E=extents().filter(x=>x.y<=year),cur=E.at(-1);
-  const l=line||(plan?`${L(...plan[1])} · ${L(...plan[3])}`:cur?`${L('المدينة المبنية','built city')} ≈${fmt(cur.km2,cur.km2<10?1:0)} ${L('كم²','km²')} · ${L(...eraOf(year)[3])}`:L(...eraOf(year)[3]));
-  const ru=ruleOf(year),h=`<span class="ru">${esc(L('الحكم','ruled by')+': '+L(...ru[2]))} · ${ru[0]}–${ru[1]===2026?'':ru[1]}</span><span class="y">${year}</span><span class="ln">${esc(l)}</span>`,ry=rail.querySelector('.ry');if(ry.innerHTML!==h)ry.innerHTML=h}
- function render(){if(!rail)return;head();axis()}
+  const l=line||(plan?`${L(...plan[1])} · ${L(...plan[3])}`:cur?`${L('المدينة المبنية','built city')} ≈${fmt(cur.km2,cur.km2<10?1:0)} ${L('كم²','km²')}`:'');
+  const h=`<span class="y">${year}</span><span class="ln">${esc(l)}</span>`,ry=rail.querySelector('.ry');if(ry.innerHTML!==h)ry.innerHTML=h}
+ function render(){if(!rail)return;head();axis();card()}
  function setYear(y){const ny=Math.max(Y0,Math.min(Y1,Math.round(y)));if(ny===year&&rail)return;year=ny;render();onChange()}
 
  /* ---------- documentary ---------- */
  const doc={tok:0,b:null,run:false,raf:0};
  const sleep=(ms,t)=>new Promise((res,rej)=>setTimeout(()=>t===doc.tok?res():rej('stop'),ms));
  async function yearTo(y,t){while(year!==y){if(t!==doc.tok)throw 'stop';setYear(year+Math.sign(y-year));await sleep(Math.abs(y-year)>12?28:70,t)}}
- const HOME=[-9725.897,8018.927,5274.103,23018.927];
+ const HOME=[-9725.897,8018.927,5274.103,23018.927],WIDE=[-14225.9,3518.9,9774.1,27518.9];   // WIDE: before 1912, so the empty land reads as 'not yet city'
  async function fly(box,ms,t){if(window.Ex13?.fly)Ex13.fly(box,ms);await sleep(ms+80,t)}
  function steps(){const S=[];for(const e of extents())if(e.y>=1900)S.push({y:e.y,k:0,ring:e});
-  for(const p of PLANS)S.push({y:p[0],k:1,plan:p});for(const e of EVENTS)S.push({y:e[0],k:2,ev:e});
+  for(const p of PLANS)S.push({y:p[0],k:1,plan:p});for(const e of EV)S.push({y:e[0],k:2,ev:e});for(const p of PER)if(p.y0>1900)S.push({y:p.y0,k:-1,per:p});
   for(const b of marks())S.push({y:b.year,k:3,b});return S.sort((a,b)=>a.y-b.y||a.k-b.k)}
  function photo(b){let f=document.getElementById('tlPhoto'),ln=document.getElementById('tlLink');
   if(!b){f?.classList.remove('on');cancelAnimationFrame(doc.raf);if(ln)ln.innerHTML='';return}
@@ -157,11 +299,12 @@ body.tlOpen #moment13,body.tlOpen #drawer13,body.tlOpen #timeline13,body.tlOpen 
   if(!b){b=document.createElement('button');b.id='tlStop';b.onclick=()=>stopDoc();document.body.appendChild(b)}
   b.innerHTML=`■ ${L('إيقاف','STOP')}<small>Esc</small>`}
  async function play(){stopDoc();const t=++doc.tok;doc.run=true;stopBtn(true);plan=null;playBtn();
-  try{if(year>=2020)setYear(1900);await fly(HOME,900,t);
+  try{if(year>=2020)setYear(1900);await fly(year<1912?WIDE:HOME,900,t);await sleep(6500,t);
    for(const st of steps().filter(q=>q.y>=year)){await yearTo(st.y,t);
     if(st.ring){line=L(`المدينة المبنية ≈${fmt(st.ring.km2,st.ring.km2<10?1:0)} كم²`,`built city ≈${fmt(st.ring.km2,st.ring.km2<10?1:0)} km²`);head();await sleep(1500,t)}
     else if(st.plan){plan=st.plan;line='';head();axis();onChange();await sleep(2600,t);plan=null;axis();onChange()}
-    else if(st.ev){line=L(...st.ev[1]);head();await sleep(1800,t)}
+    else if(st.per){line='';head();card();await fly(st.y<1912?WIDE:HOME,900,t);await sleep(6500,t)}
+    else if(st.ev){line=st.ev[1]+' · '+T(st.ev[2],st.ev[3],st.ev[4]);head();await sleep(line.length>60?2400:1800,t)}
     else if(st.b){const b=st.b,d=1100;line=Locale.language==='ar'&&b.ar?b.ar:b.name;head();await sleep(400,t);
      await fly([b.c[0]-d,b.c[1]-d,b.c[0]+d,b.c[1]+d],1500,t);doc.b=b;onChange();photo(b);await sleep(5200,t);
      photo(null);doc.b=null;onChange();await fly(HOME,1300,t);await sleep(500,t)}
@@ -185,14 +328,16 @@ body.tlOpen #moment13,body.tlOpen #drawer13,body.tlOpen #timeline13,body.tlOpen 
   const ax=rail.querySelector('.ax');let acc=0,drag=false;
   const toYear=e=>{const r=ax.getBoundingClientRect();return Y0+(e.clientY-r.top-top0)/(r.height-top0-10)*(Y1-Y0)};
   rail.addEventListener('wheel',e=>{e.preventDefault();if(doc.run)stopDoc();acc+=e.deltaY;const n=Math.trunc(acc/14);if(n){acc-=n*14;plan=null;setYear(year+n)}},{passive:false});
-  ax.addEventListener('pointerdown',e=>{const pm=e.target.closest('.pm');if(doc.run)stopDoc();
+  ax.addEventListener('pointerdown',e=>{const pm=e.target.closest('.pm'),ed=e.target.closest('.evd');if(doc.run)stopDoc();
+   if(ed){plan=null;setYear(EV[+ed.dataset.ev][0]);return}
    if(pm){const p=PLANS[+pm.dataset.pl];plan=plan===p?null:p;if(plan)setYear(p[0]);render();onChange();return}
    plan=null;drag=true;e.preventDefault();ax.setPointerCapture(e.pointerId);setYear(toYear(e))});
   ax.addEventListener('pointermove',e=>{if(drag)setYear(toYear(e))});ax.addEventListener('pointerup',()=>drag=false);
   addEventListener('keydown',onKey,true);addEventListener('resize',render);
+  card();document.getElementById('tlCard').addEventListener('click',e=>{const li=e.target.closest('.ev li');if(!li)return;if(doc.run)stopDoc();plan=null;setYear(+li.dataset.y)});
   year=1900;plan=null;playBtn();render()}
  function close(){stopDoc();rail?.remove();rail=null;plan=null;hoverAt=null;removeEventListener('keydown',onKey,true);removeEventListener('resize',render);
-  document.getElementById('tlPhoto')?.remove();document.getElementById('tlLink')?.remove();document.body.classList.remove('tlOpen')}
+  document.getElementById('tlPhoto')?.remove();document.getElementById('tlLink')?.remove();document.getElementById('tlCard')?.remove();cardKey=null;document.body.classList.remove('tlOpen')}
  addEventListener("casa:lang",()=>{if(!rail)return;const y=year,run=doc.run;close();open();setYear(y);if(run)play()});/* 04.12.2026: the rail is rebuilt in the new language at the same year */
  return{attach,open,close,render,setYear,paintPlan,paintExtents,paintBuildings,paintHover,extents,play,stop:stopDoc,get year(){return year},get family(){return null},get playing(){return doc.run},FAM,ERAS};
 })();
