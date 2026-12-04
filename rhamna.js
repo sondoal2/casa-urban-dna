@@ -19,7 +19,7 @@ const L=(ar,en)=>window.Locale?Locale.L(ar,en):en, DEG=Math.PI/180, TH=33.3*DEG,
 const SEASONS=[{k:'winter',d:355,ar:'٢١ ديسمبر',en:'21 Dec',w:['شتاء','winter']},{k:'spring',d:79,ar:'٢٠ مارس',en:'20 Mar',w:['ربيع','spring']},
  {k:'summer',d:172,ar:'٢١ يونيو',en:'21 Jun',w:['صيف','summer']},{k:'autumn',d:265,ar:'٢٢ سبتمبر',en:'22 Sep',w:['خريف','autumn']}];
 const SECT=['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'];
-let A=null,WD=null,on2d=false,on3d=false,season=0,hour=12,doy=355,sunOn=true,windOn=true,ui=null,grp=null,wind=null,sunMk=null,mkDot=null,ctrL=null,lastY=null,maskTex=null,keep=null,raf=0,edgeA=null;
+let A=null,WD=null,on2d=false,on3d=false,season=0,hour=12,doy=355,sunOn=false,windOn=false,ui=null,grp=null,wind=null,sunMk=null,mkDot=null,ctrL=null,lastY=null,maskTex=null,keep=null,raf=0,edgeA=null;
 /* 04.12 her standard: 12:00 and the four dates; any other day through the date field (the year is 2026) */
 const QD=[{d:80,t:'21.3'},{d:172,t:'21.6'},{d:264,t:'21.9'},{d:355,t:'21.12'}],toISO=n=>new Date(Date.UTC(2026,0,n)).toISOString().slice(0,10),fromISO=v=>{const t=Date.parse(v+'T00:00Z');return Math.round((t-Date.UTC(new Date(t).getUTCFullYear(),0,1))/864e5)+1};
 const U={uRhOn:{value:0},uRhM:{value:null},uRhB:{value:new THREE.Vector4()}};

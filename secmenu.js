@@ -19,6 +19,10 @@ window.SecMenu = (() => {
   const when = (ok, f, n = 50) => { if (ok()) f(); else if (n > 0) setTimeout(() => when(ok, f, n - 1), 100) };
   const bar = () => shown($('#archiveBar'));
   const inBar = s => () => when(bar, () => { const b = $('#archiveBar ' + s); if (b && !b.classList.contains('on')) b.click() });
+  // 04.12: a 2D step leaves the model and the anatomy first; a flight to a sheet goes through Scales itself (the karyan button of the
+  // scale strip is the anatomy's door, rhamna.js), and the search's dashed landing ring leaves once landed (plan2d.js draws the frames)
+  const leave3d = () => { if (window.View3D && View3D.active) press('#go3d'); if (window.Rhamna && (Rhamna.on || Rhamna.on3d)) t(() => Rhamna.close()) };
+  const flyTo = k => { leave3d(); if (window.Scales) Scales.go(k); setTimeout(() => t(() => Search.clear()), (k === 'casa' ? 1400 : 2200) + 250) };
 
   // the seven City layers, now inside CASA (her call 02.12: one line of levels, CITY is the city's own scale)
   const CITY = () => [
@@ -55,33 +59,65 @@ window.SecMenu = (() => {
     // the interests live inside the karyan, and the 3D model too, since the scale strip at the foot is gone
     /* 04.12 (2nd) her note: the four fabrics are not titles in this list; they come with the fabric layer in Morphology */
     city: CITY().map(([k, n]) => [n, '', () => cityGo(k)]),
-    rh: RH().map((st, i) => [st[0], st[1], () => rhGo(i)]).concat([
-      [T('المصالح · 1:1000', 'Interests · 1:1 000', 'אינטרסים · 1:1000'), '', () => { rhStep = null; stopYears(); drawNext(); lv = 'rh'; sub = 's1000'; paint(); press('#scaleLadder [data-k=s1000]') }, 'gap'],
-      [window.View3D && View3D.active ? T('ثنائي الأبعاد', '2D', 'דו־ממד') : T('المجسّم 3D', '3D model', 'מודל 3D'), '', () => { stopYears(); press('#go3d') }]
-    ])
+    rh: RH().map((st, i) => [st[0], st[1], () => rhGo(i)])
   });
 
 
-  /* ---------- Er-Rhamna in her order, one step after the other ---------- */
+  /* ---------- Er-Rhamna: the story in seven screens (her decisions 04.12.2026): one sentence per screen, the number = the screen;
+     a screen can have several records (3 = the karyan: today, what was, what the State wants, what is happening now) ---------- */
   const RH = () => [
-    [T('لماذا الرحامنة', 'Why Er-Rhamna', 'למה ER-RHAMNA'), T('لماذا اخترنا هذا الكاريان من بين الـ 174.', 'Why this karyan, out of the 174.', 'למה הקריאן הזה, מתוך 174.'),
-     () => rhState({ y: null, why: true })],
-    [T('الكاريان اليوم', 'The karyan today', 'הקריאן היום'), T('رسمنا باليد للبيوت القائمة، على الخريطة.', 'Our hand tracing of the houses standing, on the map.', 'שרטוט היד שלנו של הבתים העומדים, על המפה.'),
-     () => rhState({ y: null })],
-    [T('الأرشيف الجوي', 'The aerial archive', 'הארכיון האווירי'), T('من 2015 إلى 2026، صورة بعد صورة: ما مُحي، وتوما أولًا.', 'From 2015 to 2026, picture after picture: what went, Thomas first.', 'מ-2015 עד 2026, תצלום אחר תצלום: מה נמחק, תומא ראשון.'),
-     () => rhState({}, playYears)],
-    [T('مخطط الدولة', 'The State plan', 'תוכנית המדינה'), T('تصميم التهيئة الرسمي فوق الكاريان: ما يريده المخطط مكان البيوت.', 'The official plan d\'aménagement over the karyan: what the plan wants in place of the houses.', 'תוכנית ההסדרה הרשמית מעל הקריאן.'),
-     () => rhState({ y: null, plan: true })],
-    [T('إشعار الإخلاء', 'The eviction notice', 'צו הפינוי'), T('7.11.2026: «بلوك 10» يُخلى خلال 15 يومًا.', '7.11.2026: "block 10" to be cleared within 15 days.', '7.11.2026: "בלוק 10" יפונה תוך 15 יום.'),
-     () => rhState({ y: null, notice: true })],
-    [T('تشريح الكاريان', 'Anatomy of the karyan', 'האנטומיה של הקריאן'), T('الشمس والريح بين البيوت، على المجسّم، بمقياس 1:2000.', 'Sun and wind between the houses, on the model, at 1:2 000.', 'שמש ורוח בין הבתים, על המודל, ב-1:2000.'),
-     () => { stopYears(); press('#scaleLadder [data-k=karyan]') }]
+    [T('لماذا هنا', 'Why here', 'למה כאן'),
+     T('174 كاريانًا مُحيت في كازا منذ 2015. هذا، الرحامنة، يُمحى الآن: «بلوك 10» أخذ إشعارًا في 5.11.2026.', '174 karyans erased in Casablanca since 2015. This one, Er-Rhamna, is being erased now: "block 10" was served notice on 5.11.2026.', '174 קריאנים נמחקו בקזבלנקה מאז 2015. זה, ER-RHAMNA, נמחק עכשיו: "בלוק 10" קיבל צו ב-5.11.2026.'),
+     () => rhState({ y: null, why: true }), 1],
+    [T('المقاطعة · 1:10 000', 'The district · 1:10 000', 'המחוז · 1:10 000'),
+     T('أين هو وما حوله: البولفار، محطات الباص والترام، المدارس، الجوامع، الأسواق. والجار طوما مُحي منذ 2018 وصار عمارات.', 'Where it is and what is around it: the boulevard, bus and tram stops, schools, mosques, markets. The neighbour, Thomas, was erased in 2018 and is blocks of flats now.', 'איפה הוא ומה סביבו: השדרה, תחנות אוטובוס וחשמלית, בתי ספר, מסגדים, שווקים. השכן, תומא, נמחק ב-2018.'),
+     () => rhState({ y: null }, () => { sub = 'district'; paint(); flyTo('district') }), 2],
+    [T('الكاريان اليوم · 1:2 000', 'The karyan today · 1:2 000', 'הקריאן היום · 1:2 000'),
+     T('من الداخل ليس عشوائيًا: سبعة بلوكات، لكل بلوك ممثل. 6 جوامع دفع ثمنها الناس. 4 أسواق. ورشات وأزقة. رسمنا كل بيت باليد.', 'Inside it is not random: seven blocks, each with a representative. 6 mosques the people paid for. 4 markets. Workshops and alleys. We traced every house by hand.', 'מבפנים זה לא אקראי: שבעה בלוקים, לכל בלוק נציג. 6 מסגדים שהאנשים שילמו עליהם. 4 שווקים. סדנאות וסמטאות. שרטטנו כל בית ביד.'),
+     () => rhState({ y: null }, () => { sub = null; paint(); flyTo('karyan') }), 3],
+    [T('ما كان: الأرشيف الجوي', 'What was: the aerial archive', 'מה היה: הארכיון האווירי'),
+     T('من 2013 إلى 2026، صورة بعد صورة: ما مُحي، وطوما أولًا.', 'From 2013 to 2026, picture after picture: what went, Thomas first.', 'מ-2013 עד 2026, תצלום אחר תצלום: מה נמחק, תומא ראשון.'),
+     () => rhState({}, playYears), 3],
+    [T('ما تريده الدولة: مخطط التهيئة', 'What the State wants: the plan', 'מה המדינה רוצה: התוכנית'),
+     T('تصميم التهيئة الرسمي فوق البيوت: ما يريده المخطط مكانها. الضابطة (règlement) لم تُقرأ بعد، فكل «حدّ أقصى بالقانون» عندنا افتراض.', 'The official plan d\'aménagement over the houses: what the plan wants in their place. Its règlement is not read yet, so every "maximum under the law" of ours is an assumption.', 'תוכנית ההסדרה הרשמית מעל הבתים. התקנון עוד לא נקרא, אז כל "מקסימום לפי החוק" שלנו הוא הנחה.'),
+     () => rhState({ y: null, plan: true }), 3],
+    [T('ما يحدث الآن: بلوك 10', 'What is happening now: block 10', 'מה קורה עכשיו: בלוק 10'),
+     T('7.11.2026: «بلوك 10» يُخلى خلال 15 يومًا.', '7.11.2026: "block 10" to be cleared within 15 days.', '7.11.2026: "בלוק 10" יפונה תוך 15 יום.'),
+     () => rhState({ y: null, notice: true }), 3],
+    [T('كيف يعيش: الشمس والريح', 'How it lives: sun and wind', 'איך הוא חי: שמש ורוח'),
+     T('الشمس والريح بين البيوت، على المجسّم، بمقياس 1:2 000.', 'Sun and wind between the houses, on the model, at 1:2 000.', 'שמש ורוח בין הבתים, על המודל, ב-1:2 000.'),
+     () => { stopYears(); press('#scaleLadder [data-k=karyan]') }, 4],
+    [T('ادخل بين البيوت: المجسّم', 'Walk in: the model', 'להיכנס: המודל'),
+     T('المجسّم ثلاثي الأبعاد. فيه السكشن الحر: نقطتان على البلان ويُرسم المقطع.', 'The 3D model. The free section is in it: two points on the plan and the cut is drawn.', 'המודל התלת-ממדי. בתוכו החתך החופשי: שתי נקודות על התוכנית והחתך נרשם.'),
+     () => { stopYears(); press('#go3d') }, 4],
+    [T('من يقرّر؟ · 1:1 000', 'Who decides? · 1:1 000', 'מי מחליט? · 1:1 000'),
+     T('ثلاثة أطراف: السكان، الدولة، المستثمر. ما قابلنا السكان؛ ما نقوله عنهم من مسح بيير 2016–17 (372 مقابلة).', 'Three parties: the residents, the State, the investor. We did not meet the residents; what we say about them is from Beier\'s survey of 2016-17 (372 interviews).', 'שלושה צדדים: התושבים, המדינה, המשקיע. לא פגשנו את התושבים; מה שאנחנו אומרים עליהם הוא מסקר באייר 2016–17 (372 ראיונות).'),
+     () => { stopYears(); lv = 'rh'; sub = 's1000'; paint(); flyTo('s1000') }, 5],
+    [T('عن قرب · 1:250', 'Close up · 1:250', 'מקרוב · 1:250'),
+     T('مكان واحد على البولفار: مدرسة وجامع وبيوت. القاعدة بحجم البيت.', 'One place on the boulevard: a school, a mosque and houses. The rule at the size of a house.', 'מקום אחד על השדרה: בית ספר, מסגד ובתים. הכלל בגודל של בית.'),
+     () => { stopYears(); lv = 'rh'; sub = 's250'; paint(); flyTo('s250') }, 6],
+    [T('السؤال', 'The question', 'השאלה'),
+     T('هل يمكن للكاريان أن يتجدد بمكانه، ضمن القانون، والجيران مع بعض؟', 'Can the karyan renew in place, within the law, with the neighbours together?', 'האם הקריאן יכול להתחדש במקומו, בתוך החוק, עם השכנים יחד?'),
+     () => { stopYears(); rhState({ y: null }, () => { sub = null; paint(); showQ() }) }, 7]
   ];
+  // the last screen: the open question with the number that hurts (critique 04.12, point 10); numbers = interests3d.json (today 2 998 households
+  // in the work square; our residents' scheme, year one: 2 146 housed, 852 without a place: 459 to the plan's road, 214 to the school)
+  let qc = null;
+  function hideQ() { if (qc) qc.hidden = true }
+  function showQ() {
+    if (!qc) { qc = document.createElement('aside'); qc.id = 'rhQ'; document.body.appendChild(qc) }
+    qc.innerHTML = `<b>${T('هل يمكن للكاريان أن يتجدد بمكانه، ضمن القانون، والجيران مع بعض؟', 'Can the karyan renew in place, within the law, with the neighbours together?', 'האם הקריאן יכול להתחדש במקומו, בתוך החוק, עם השכנים יחד?')}</b>` +
+      `<p>${T('حتى في أفضل مقترح عندنا، السكان في السنة الأولى داخل مربع العمل: 2 146 أسرة من 2 998 تجد بيتًا، و<em>852</em> بلا مكان؛ 459 منها بسبب طريق المخطط، و214 بسبب المدرسة.', 'Even in our best scheme, the residents in year one inside the work square: 2,146 of 2,998 households get a home, and <em>852</em> have no place; 459 of them because of the plan\'s road, 214 because of the school.', 'גם בהצעה הטובה ביותר שלנו, התושבים בשנה הראשונה בריבוע העבודה: 2,146 מ-2,998 משקי בית מקבלים בית, ו-<em>852</em> בלי מקום; 459 מהם בגלל הכביש של התוכנית, 214 בגלל בית הספר.')}</p>` +
+      `<p class="qs">${T('حسابنا على رسمنا، بمعطيات مسح بيير 2019 (4.1 فرد للأسرة). لم نقابل السكان.', 'Our count on our own drawing, with the figures of Beier\'s 2019 survey (4.1 persons per household). We did not meet the residents.', 'הספירה שלנו על השרטוט שלנו, עם נתוני סקר באייר 2019 (4.1 נפשות למשק בית). לא פגשנו את התושבים.')}</p>` +
+      `<button class="smX" aria-label="close">×</button>`;
+    qc.querySelector('.smX').onclick = hideQ;
+    qc.hidden = false;
+  }
   let rhStep = null, yT = null;
   function stopYears() { clearTimeout(yT); yT = null }
   // the archive bar to a state: year (null = the map), plan / notice / why on or off, the tracing on. The year first.
   function rhState(o, then) {
-    stopYears();
+    stopYears(); leave3d();
     const go = () => when(bar, () => {
       const B = q => $('#archiveBar ' + q);
       if ('y' in o) { const b = B(`.arRuler [data-y="${o.y === null ? 'map' : o.y}"]`); if (b && !b.classList.contains('on')) b.click() }
@@ -101,14 +137,14 @@ window.SecMenu = (() => {
   }
   function rhGo(i) {
     const S = RH(); if (i < 0 || i >= S.length) return;
-    rhStep = i; sub = null; lv = 'rh'; t(S[i][2]); drawNext();
+    rhStep = i; sub = null; lv = 'rh'; hideQ(); t(S[i][2]); drawNext();
   }
   let nx = null;
   function drawNext() {
     if (!nx) { nx = document.createElement('div'); nx.id = 'rhNext'; document.body.appendChild(nx) }
-    if (rhStep === null) { nx.hidden = true; return }
-    const S = RH(), n = S.length, last = rhStep === n - 1, rtl = document.documentElement.dir === 'rtl';
-    nx.innerHTML = `<span class="rn" dir="ltr">0${rhStep + 1} / 0${n}</span><b>${S[rhStep][0]}</b>` +
+    if (rhStep === null) { nx.hidden = true; hideQ(); return }
+    const S = RH(), n = S.length, last = rhStep === n - 1, rtl = document.documentElement.dir === 'rtl', num = S[rhStep][3] || rhStep + 1;
+    nx.innerHTML = `<span class="rn" dir="ltr">${num} / 7</span><b>${S[rhStep][0]}</b><span class="rs">${S[rhStep][1]}</span>` +
       (rhStep > 0 ? `<button data-g="-1" aria-label="${T('السابق', 'back', 'הקודם')}">${rtl ? '→' : '←'}</button>` : '') +
       (last ? '' : `<button data-g="1" class="nn" aria-label="${T('التالي', 'next', 'הבא')}">${rtl ? '←' : '→'}</button>`) +
       `<button data-g="x" aria-label="${T('إغلاق', 'close', 'סגירה')}">×</button>`;
@@ -227,6 +263,17 @@ html[lang=ar] #rhNext>*,html[lang=he] #rhNext>*{font:500 12.5px/1.6 'Noto Kufi A
 #rhNext button.nn{color:#F3F3ED}
 #rhNext button:hover{color:#FFC20E}
 body:has(#secMenu:not([hidden])) #rhNext{display:none}
+/* 04.12 the story: the sentence of the screen beside its word; the last screen's question, large, on the map */
+#rhNext .rs{color:#C9CACD;font:400 11.5px/1.6 'Readex Pro','Noto Kufi Arabic',Tahoma,sans-serif;max-width:min(560px,58vw);white-space:normal;align-self:center}
+html[lang=ar] #rhNext .rs,html[lang=he] #rhNext .rs{font:400 11px/1.7 'Noto Kufi Arabic',Tahoma,sans-serif}
+#rhQ{position:fixed;z-index:58;left:50%;bottom:18vh;transform:translateX(-50%);width:min(640px,calc(100vw - 48px));color:#F3F3ED;padding:14px 40px 14px 18px;
+ text-shadow:0 0 8px #000,0 0 4px #000,0 0 2px #000;font:400 14px/1.7 'Readex Pro','Noto Kufi Arabic',Tahoma,sans-serif}
+html[dir=rtl] #rhQ{padding:14px 18px 14px 40px}
+#rhQ[hidden]{display:none}
+#rhQ b{display:block;font:300 28px/1.3 'Readex Pro','Noto Kufi Arabic',Tahoma,sans-serif;margin-bottom:12px}
+html[lang=ar] #rhQ b,html[lang=he] #rhQ b{font:400 24px/1.6 'Noto Kufi Arabic',Tahoma,sans-serif}
+#rhQ p{margin:0 0 6px}#rhQ em{font-style:normal;color:#FFC20E;font-weight:700}
+#rhQ .qs{color:#A6A7AB;font-size:12px}
 /* the section menus */
 #secMenu{position:fixed;z-index:60;display:flex;flex-direction:column;align-items:flex-start;max-width:340px}
 html[dir=rtl] #secMenu{align-items:flex-end}
@@ -396,7 +443,7 @@ html[lang=ar] #tourText,html[lang=he] #tourText{font:300 25px/1.7 'Noto Kufi Ara
     const seg = $('#d17sec'); if (!seg) return;
     if (!lv) lv = seg.querySelector('[data-s=rh].on') ? 'rh' : 'map';
     const L = { map: [T('الرصد', 'MAPPING', 'מיפוי'), '1:40 000'], city: [T('كازا', 'CASA', 'קזבלנקה'), '1:40 000'],
-      rh: [T('الكاريان', 'KARYAN', 'הקריאן'), sub === 's1000' ? '1:1 000' : '1:2 000'] };
+      rh: [T('الكاريان', 'KARYAN', 'הקריאן'), sub === 's1000' ? '1:1 000' : sub === 's250' ? '1:250' : sub === 'district' ? '1:10 000' : '1:2 000'] };
     for (const [k, [w, sc]] of Object.entries(L)) {
       const b = seg.querySelector(`[data-s=${k}]`); if (!b) continue;
       const h = `${w}<small dir="ltr">${sc}</small>`; if (b.innerHTML !== h) b.innerHTML = h;
@@ -498,7 +545,10 @@ html[lang=ar] #tourText,html[lang=he] #tourText{font:300 25px/1.7 'Noto Kufi Ara
     }
   }, 700);
   hook();   // last: it uses the corner and search parts declared above
-  return { open: openMenu, close: closeMenu, tour: () => tourShow(0), get openK() { return openK }, paint: () => paint() };
+  // a press on a sheet's yellow square (plan2d.js) is the same as its step in the walk
+  const LEVEL_STEP = { district: 1, karyan: 2, s1000: 8, s250: 9 };
+  function goLevel(k) { const i = LEVEL_STEP[k]; if (i === undefined) return false; lv = 'rh'; rhGo(i); return true }
+  return { open: openMenu, close: closeMenu, tour: () => tourShow(0), get openK() { return openK }, paint: () => paint(), goLevel };
 })();
 
 /* 02.12 her call: no grey caption under the menu items (MAPPING, ER-RHAMNA, CITY) */

@@ -14,6 +14,7 @@ import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {LineSegments2} from 'three/addons/lines/LineSegments2.js';
 import {LineSegmentsGeometry} from 'three/addons/lines/LineSegmentsGeometry.js';
 import {LineMaterial} from 'three/addons/lines/LineMaterial.js';
+window.__THREE=THREE;/* 04.12: freesec.js (the free section) builds its rays with the same THREE */
 const L=(ar,en)=>window.Locale?Locale.L(ar,en):ar;
 const GROUND=(new URLSearchParams(location.search).get('ground')||'R').toUpperCase().replace(/[^A-ER]/g,'')||'R';   // the ground texture (prep/ground_texture.py): R = her reference, crisp white roads
 const FOV=32,DEG=Math.PI/180,C33=Math.cos(33.3*DEG),S33=Math.sin(33.3*DEG),EXH=420;
