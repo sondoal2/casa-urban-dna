@@ -656,3 +656,10 @@ html[dir=rtl] #tlMarks{top:84px}
 #rhAna .off>:not(b):not(.rhX){display:none}
 #rhAna .rhN{position:absolute;transform:translate(-50%,-50%);font-size:10px;color:#8c8c89;pointer-events:none;max-width:none}
 #rhAna .rhN[hidden],#rhAna .rhHr[hidden],#rhAna .rhLay[hidden]{display:none}
+#k3dBar .k3dSteps{display:flex;gap:4px}
+#k3dBar .k3dLeg{flex-basis:100%;display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;font-size:11px;color:#C9CACD}
+#k3dBar .k3dLeg i{display:inline-block;width:7px;height:7px;background:#f3f3ed;margin-inline-end:5px;vertical-align:middle}
+#k3dBar .k3dLeg i.k3d-school{width:0;height:0;background:none;border-left:4.5px solid transparent;border-right:4.5px solid transparent;border-bottom:8px solid #f3f3ed}
+#k3dBar .k3dLeg i.k3d-service{width:6px;height:6px;transform:rotate(45deg)}
+#k3dBar .k3dLeg i.k3d-mosque{width:6px;height:6px;border-radius:50%;background:none;border:1.6px solid #f3f3ed}
+#k3dBar .k3dLeg i.k3d-commerce{width:5px;height:5px;border-radius:50%}
