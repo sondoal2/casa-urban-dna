@@ -272,6 +272,9 @@ const C_AMB='#e0a400',C_RED='#FFC20E',C_BLUE='#5f8dff',C_LG='#c9c7c0';
  // The column view is drawn in its own projection: overlays that cannot follow it (wind, buses) pause while it is on.
  function setIso(on){if(on&&tilt){tilt=false;document.body.classList.remove('tilt13')}setWind(on?false:!!state.wind?.on);setBus(on?false:!!state.busflow?.on);iso=on;if(topic){showBuildings=on?false:topic.id==='morphology'||topic.id==='human';showRoads=on?false:base.streets}render()}
 
+ // 04.12: every karyan of the reviewed survey (gone, standing, threatened; data/demolition_v4.json), thin light yellow, in every chapter
+ let kyLine=null;fetch('data/demolition_v4.json?v='+Date.now().toString().slice(0,7)).then(r=>r.ok?r.json():null).then(d=>{if(!d?.sites)return;const p=new Path2D();for(const x of d.sites)if(x.ring?.length>2)p.addPath(pathOf([x.ring]));kyLine=p;render()}).catch(()=>null);
+ function karyanLine(ctx,s){if(!kyLine)return;ctx.save();ctx.strokeStyle='rgba(255,214,102,.7)';ctx.lineWidth=1/s;ctx.lineJoin='round';ctx.stroke(kyLine);ctx.restore()}
  function paint(ctx,bounds){
   stepFades();if(!data)return;const s=view.s,vis=window.Ex13World&&worldMap?['emigration']:order.filter(k=>state[k].on||state[k].fade>.01);if(!vis.length)return;
   if(iso){paintIso(ctx,[...vis].reverse(),s);return}
@@ -283,6 +286,7 @@ const C_AMB='#e0a400',C_RED='#FFC20E',C_BLUE='#5f8dff',C_LG='#c9c7c0';
   if(maskOut&&!state.emigration.on&&state.boundary.on!==undefined&&topic){ctx.save();const big=new Path2D();big.rect(-60000,-60000,120000,120000);for(const f of data.layers.boundary.features)big.addPath(f.p||(f.p=pathOf(f.r)));ctx.fillStyle=light?'rgba(244,244,240,.8)':'rgba(22,22,22,.78)';ctx.fill(big,'evenodd');ctx.restore()}
   if(base.dimFrame&&!state.emigration.on&&topic){ctx.save();const big=new Path2D();big.rect(-60000,-60000,120000,120000);big.rect(FRAME[0],-FRAME[3],FRAME[2]-FRAME[0],FRAME[3]-FRAME[1]);ctx.fillStyle=light?'rgba(244,244,240,.7)':'rgba(22,22,22,.7)';ctx.fill(big,'evenodd');ctx.restore()}
   if(state.boundary.on){ctx.save();draw.outline(ctx,'boundary',LAYERS.boundary,bounds,s);ctx.restore()}
+  if(topic&&!state.emigration.on)karyanLine(ctx,s);   // 04.12 her note: the karyans always as a thin light-yellow line
   if(vis.includes('rhframe')){ctx.save();ctx.globalAlpha=state.rhframe.op*(state.rhframe.fade??1);draw.rhframe(ctx,'rhframe',LAYERS.rhframe,bounds,s);ctx.restore()}   // above the dim masks: it marks where the Rhino file was cut
   if(section.pts.length){ctx.save();ctx.strokeStyle='#ff4d40';ctx.fillStyle='#ff4d40';ctx.lineWidth=2/s;ctx.setLineDash([8/s,5/s]);const [A,B]=section.pts;ctx.beginPath();ctx.moveTo(A[0],-A[1]);if(B)ctx.lineTo(B[0],-B[1]);ctx.stroke();ctx.setLineDash([]);
    for(const [p,t] of [[A,'A'],[B,'B']]){if(!p)continue;ctx.beginPath();ctx.arc(p[0],-p[1],5/s,0,7);ctx.fill();ctx.save();ctx.setTransform(1,0,0,1,0,0);const d=Math.min(devicePixelRatio||1,1.5),q=screen(p[0],p[1]);ctx.setTransform(d,0,0,d,0,0);ctx.font='600 13px sans-serif';ctx.fillText(t,q[0]+8,q[1]-8);ctx.restore()}ctx.restore()}
