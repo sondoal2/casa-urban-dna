@@ -155,6 +155,41 @@ window.Timeline13=(()=>{
   a.sort((p,q)=>p.y-q.y);if(data)extCache={d:data,a};return a}
  const pathFromRings=rings=>{const p=new Path2D();for(const r of rings)r.forEach((v,i)=>i?p.lineTo(v[0],-v[1]):p.moveTo(v[0],-v[1]));return p};
 
+ /* 04.12.2026 her note: «تورينا تقسيم كازا القديم ايش للمغاربة ايش للفرنسيين على الخريطة مو مجرد كتابة على الجنب … ايقونات توري وين صار
+    … استعمال ذكي للاصفر»; then «زي مغاربة هنا ربما اوربيين هنا … مو بس اقرا». So from 1946 to 1955 the map itself says who lived where:
+    the zones of "Casablanca, développement urbain 1955" (Schéma directeur 1975, in S. Kasmi 1994, fig. 4 p. 31; legend: quartier européen
+    immeubles / villas, quartier musulman médina / habitat économique, habitat précaire), traced by hand on prep/sources/historic/kasmi_1955.png
+    through the atlas's own fit prep/georef_kasmi1955.json (schematic, ±300 m). Not drawn: "immeubles et industrie" (Maarif, Gironde, Palmier),
+    industry, green and reserved land. Europeans white, Moroccans grey, shantytowns yellow (the argument: the karyan is born here).
+    The words sit on the places; the arrows are that map's own "migration européenne / musulmane" (data/kasmi_arrows.json).
+    Event places: Sidi Belyout (1907 landing beach, Bombardment of Casablanca) and the port (1942) and Anfa (1943, the Anfa quarter as the
+    1955 map labels it, not the hotel) read off the same 1955 map; Carrières Centrales from Wikidata Q65118011 (data/history_buildings.json);
+    Hassan II Mosque 33.6085, -7.6327 (Wikipedia). The 2003 attack sites (Casa de España, Positano, Jewish Alliance, Hotel Farah, Jewish
+    cemetery) have no sourced coordinates yet, so 2003 has no place on the map. */
+ const ZONES=[{"t":"eu","n":"Centre","r":[[-2475,16724],[-2264,17319],[-1905,17110],[-1197,17176],[-1078,18130],[-70,18217],[831,17962],[437,17432],[-592,17316],[-878,16908],[-1436,16803],[-2410,16690]]},{"t":"eu","n":"","r":[[-3283,18254],[-3052,18332],[-2475,17709],[-2700,17389],[-2887,17468]]},{"t":"eu","n":"Bourgogne","r":[[-4455,17935],[-3841,18150],[-3804,18548],[-3713,18740],[-3549,18753],[-3227,17926],[-2829,17238],[-2931,16873],[-3191,16910],[-4001,16918],[-4261,17394]]},{"t":"eu","n":"Racine","r":[[-5454,16826],[-5276,17330],[-4946,17455],[-4820,17289],[-4577,17321],[-4512,17068]]},{"t":"eu","n":"Anfa","r":[[-6518,17068],[-6290,17266],[-5828,17422],[-5933,16520],[-6324,16527]]},{"t":"eu","n":"Aïn Diab","r":[[-7969,17513],[-7629,17708],[-7296,17278],[-7599,16720],[-7812,16768]]},{"t":"eu","n":"Beauséjour","r":[[-5955,15735],[-5628,15981],[-5458,15971],[-5289,15742],[-5700,15281],[-5835,15372]]},{"t":"eu","n":"Aviation","r":[[-5047,13921],[-4720,14606],[-4551,14596],[-4509,13557],[-4608,13510]]},{"t":"eu","n":"Hermitage","r":[[-4378,14465],[-3831,14397],[-3025,14949],[-2823,14922],[-3307,13323],[-4084,13095],[-4187,13607],[-3854,13830],[-3886,14067]]},{"t":"eu","n":"Mers Sultan","r":[[-2777,15396],[-1836,15638],[-1895,16527],[-916,16729],[-623,16455],[-1237,16240],[-1570,15578],[-2078,15168],[-2118,14671],[-2565,14567]]},{"t":"eu","n":"Polo","r":[[-2285,14340],[-1791,14478],[-1422,14344],[-1419,14003],[-2220,13867]]},{"t":"eu","n":"Crêtes","r":[[-2386,13097],[-2035,13471],[-1830,13323],[-2169,12903]]},{"t":"eu","n":"Californie","r":[[-2986,11739],[-2788,11834],[-2366,11492],[-2670,11373]]},{"t":"mu","n":"Médina extra-muros","r":[[-3356,18432],[-2982,18714],[-3009,18927],[-2667,19006],[-2529,18575],[-2434,17768],[-2677,17955],[-3058,18355]]},{"t":"mu","n":"Ancienne médina","r":[[-2450,18812],[-2187,18873],[-1675,18285],[-2122,17962],[-2444,18351]]},{"t":"mu","n":"Nouvelle médina","r":[[-1175,16108],[-535,16329],[28,14776],[-110,14550],[-335,14888],[-528,14551],[-1054,14429],[-1166,15086]]},{"t":"mu","n":"Derb El Kébir","r":[[-64,15682],[368,15953],[477,15856],[126,15482],[206,15061],[121,15066]]},{"t":"mu","n":"Aïn Chock","r":[[-310,13699],[46,13830],[388,13689],[477,13125],[41,12975],[-94,13285],[-272,13439]]},{"t":"mu","n":"Sidi Othman","r":[[1919,14677],[2060,14783],[2285,14664],[2542,14748],[2893,14463],[2227,14017],[2101,14183],[2288,14324],[2188,14496]]},{"t":"mu","n":"Sidi Othman","r":[[2527,14915],[2661,15263],[2819,15300],[3320,14538],[3174,14455]]},{"t":"mu","n":"Cité Djemaa","r":[[1365,13354],[1488,13748],[1666,13814],[1976,13471],[2505,13691],[2751,13163],[1813,12799]]},{"t":"mu","n":"Cité Mohammadi","r":[[2369,17610],[2568,17924],[2974,17969],[2942,17767],[2732,17499],[2949,16866],[3136,16568],[3025,16567],[2478,16855],[2624,16937],[2504,17300]]},{"t":"mu","n":"Cité Mohammadi","r":[[3197,16875],[3829,17021],[3888,16790],[3256,16644]]},{"t":"pr","n":"Carrières Centrales","r":[[2866,17627],[3275,17771],[3752,17320],[3569,17058],[2917,16883],[2794,16928],[2984,17167]]},{"t":"pr","n":"Ben M'sik","r":[[1069,14627],[1776,15132],[1939,14926],[1227,14444]]},{"t":"pr","n":"Ben M'sik","r":[[1306,14243],[1706,14530],[1908,14285],[1926,13996],[1622,13877],[1505,13899]]},{"t":"pr","n":"Derb Jdid","r":[[-7663,15223],[-7364,15360],[-7245,15241],[-7544,15104]]},{"t":"pr","n":"","r":[[-7426,13854],[-7241,13916],[-7175,13746],[-7360,13683]]},{"t":"pr","n":"","r":[[-3061,13867],[-2636,13946],[-2586,13841],[-3007,13743]]}];
+ const ZWORD=[['eu',[-4300,16900],20],['eu',[-300,17700],16],['eu',[-3000,14200],16],['mu',[-2300,18700],14],['mu',[-550,15300],18],['mu',[1900,13300],18],['pr',[3350,17950],16],['pr',[1500,15550],16]];
+ const ZW={eu:['أوروبيون','Europeans','אירופים'],mu:['مغاربة','Moroccans','מרוקאים'],pr:['صفيح','shantytown','פחונים']},ZC={eu:'#E9E9E3',mu:'#7c7c78',pr:'#FFC20E'};
+ const splitOn=()=>year>=1946&&year<1956;
+ // icons where it happened: ✕ violence or war, ◆ politics or a building; yellow when it is the karyan's story
+ const EVP=[[1907,-683,18436,'✕',0],[1942,-1052,19228,'✕',0],[1943,-6886,16544,'◆',0],[1952,3261,16845,'✕',1],[1993,-3152,19586,'◆',0]];
+ let karr=null;fetch('data/kasmi_arrows.json?v=1').then(r=>r.ok?r.json():null).then(j=>{karr=j}).catch(()=>{});
+ function paintSplit(ctx,s){if(!splitOn())return;ctx.save();ctx.globalAlpha=.8;ctx.fillStyle='#161616';ctx.fillRect(-60000,-60000,120000,120000);ctx.restore();
+  for(const z of ZONES){const p=z.p||(z.p=pathFromRings([z.r]));ctx.fillStyle=ZC[z.t];ctx.fill(p);ctx.strokeStyle='#161616';ctx.lineWidth=1/s;ctx.stroke(p)}
+  ctx.lineCap='round';for(const m of karr?.['1955']||[]){const [x0,y0]=m.a,[x1,y1]=m.b,a=Math.atan2(y1-y0,x1-x0),h=Math.max(90,12/s),c=m.t==='european'?'#F3F3ED':m.t==='slum'?'#FFC20E':'#a6a7ab';
+   ctx.strokeStyle=ctx.fillStyle=c;ctx.lineWidth=2/s;ctx.setLineDash(m.t==='muslim'?[7/s,5/s]:[]);ctx.beginPath();ctx.moveTo(x0,-y0);ctx.lineTo(x1,-y1);ctx.stroke();ctx.setLineDash([]);
+   ctx.beginPath();ctx.moveTo(x1,-y1);ctx.lineTo(x1-h*Math.cos(a-.45),-(y1-h*Math.sin(a-.45)));ctx.lineTo(x1-h*Math.cos(a+.45),-(y1-h*Math.sin(a+.45)));ctx.closePath();ctx.fill()}
+  ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';
+  for(const [t,[x,y],fs] of ZWORD){ctx.font=`700 ${fs/s}px 'Readex Pro','Noto Kufi Arabic',Arial,sans-serif`;ctx.lineWidth=5/s;ctx.strokeStyle='#0A0A0A';const w=T(...ZW[t]);ctx.strokeText(w,x,-y);ctx.fillStyle=t==='pr'?'#FFC20E':'#F3F3ED';ctx.fillText(w,x,-y)}}
+ function paintEvents(ctx,s){const p0=perOf(year).y0;ctx.textBaseline='middle';
+  for(const [y,x,yy,ic,k] of EVP){if(y>year)continue;const cur=y>=p0,r=(cur?12:6)/s,col=k?'#FFC20E':'#F3F3ED';ctx.save();ctx.translate(x,-yy);ctx.globalAlpha=cur?1:.55;
+   ctx.beginPath();ctx.arc(0,0,r,0,7);ctx.fillStyle='#0A0A0A';ctx.fill();ctx.strokeStyle=col;ctx.lineWidth=1.5/s;ctx.stroke();
+   if(cur){ctx.fillStyle=col;ctx.textAlign='center';ctx.font=`700 ${12/s}px Arial,sans-serif`;ctx.fillText(ic,0,.5/s);ctx.textAlign='left';ctx.font=`700 ${13/s}px Arial,sans-serif`;ctx.lineWidth=4/s;ctx.strokeStyle='#0A0A0A';ctx.strokeText(y,r+5/s,0);ctx.fillText(y,r+5/s,0)}
+   ctx.restore()}}
+ // the one sentence over the map while the split shows
+ function headline(){let h=document.getElementById('tlHead');if(!rail||!splitOn()){h?.remove();return}
+  if(!h){h=document.createElement('div');h.id='tlHead';document.body.appendChild(h)}
+  const t=`<b><bdi dir="ltr">1955</bdi> · ${esc(T('أوروبيون هنا، ومغاربة هناك','Europeans here, Moroccans there','אירופים כאן, מרוקאים שם'))}</b><small>${esc(T('خريطة 1955: المخطط المديري 1975، عند قاسمي 1994 · تقريبي ±300 م · الأسهم: من انتقل إلى أين','1955 map: Schéma directeur 1975, in Kasmi 1994 · approx. ±300 m · arrows: who moved where','מפת 1955: Schéma directeur 1975, אצל קסמי 1994 · בקירוב ±300 מ׳ · חיצים: מי עבר לאן'))}</small>`;
+  if(h.innerHTML!==t)h.innerHTML=t}
  /* ---------- map ---------- */
  // A plan's map of its time, only while its mark is pressed.
  const imgs={};
@@ -170,7 +205,7 @@ window.Timeline13=(()=>{
    if(i===n-1){const v=Math.round(110+(243-110)*g);col=`rgb(${v},${v},${Math.round(v*.98)})`}
    else{const t=n>2?i/(n-2):1,v=Math.round(58+t*(150-58));col=`rgb(${v},${v},${v-3})`}
    ctx.fillStyle=col;ctx.fill(P(e),'evenodd');ctx.strokeStyle='#161616';ctx.lineWidth=1/s;ctx.stroke(P(e))}
-  paintMarks(ctx,s)}
+  paintSplit(ctx,s);paintMarks(ctx,s);paintEvents(ctx,s)}
  // Landmarks with a Commons photo, up to the year: small dark points on the rings; the one the documentary stands on is white.
  const marks=()=>(data?.history?.items||[]).filter(b=>b.year!=null&&b.year>=1900&&b.img).sort((a,b)=>a.year-b.year);
  function paintMarks(ctx,s){const M=marks().filter(b=>b.year<=year),r=Math.max(10,3/s);
@@ -245,6 +280,9 @@ html[dir=rtl] #tlCard .ev bdi{text-align:right}
 #tlCard .src{margin-top:12px;font-size:10px;line-height:1.5;color:#6e6e6a}
 #tlCard .src a{color:inherit}
 #tlRail .ax .evd{cursor:pointer}
+#tlHead{position:fixed;top:78px;left:50%;transform:translateX(-50%);z-index:29;text-align:center;pointer-events:none;color:#F3F3ED;text-shadow:0 0 10px #0A0A0A,0 0 3px #0A0A0A;max-width:min(760px,calc(100vw - 700px))}
+#tlHead b{display:block;font:600 30px/1.15 'Readex Pro','Noto Kufi Arabic',Arial,sans-serif}
+#tlHead small{display:block;margin-top:6px;font:400 11px/1.4 'Readex Pro','Noto Kufi Arabic',Arial,sans-serif;color:#a6a7ab}
 body.tlOpen #moment13,body.tlOpen #drawer13,body.tlOpen #timeline13,body.tlOpen #tlMarks,body.tlOpen #tlYear{display:none!important}
 `;
  const top0=10,yOf=(y,h)=>top0+(y-Y0)/(Y1-Y0)*(h-top0-10);
@@ -272,7 +310,7 @@ body.tlOpen #moment13,body.tlOpen #drawer13,body.tlOpen #timeline13,body.tlOpen 
  function head(){if(!rail)return;const E=extents().filter(x=>x.y<=year),cur=E.at(-1);
   const l=line||(plan?`${L(...plan[1])} · ${L(...plan[3])}`:cur?`${L('المدينة المبنية','built city')} ≈${fmt(cur.km2,cur.km2<10?1:0)} ${L('كم²','km²')}`:'');
   const h=`<span class="y">${year}</span><span class="ln">${esc(l)}</span>`,ry=rail.querySelector('.ry');if(ry.innerHTML!==h)ry.innerHTML=h}
- function render(){if(!rail)return;head();axis();card()}
+ function render(){if(!rail)return;head();axis();card();headline()}
  function setYear(y){const ny=Math.max(Y0,Math.min(Y1,Math.round(y)));if(ny===year&&rail)return;year=ny;render();onChange()}
 
  /* ---------- documentary ---------- */
@@ -337,7 +375,7 @@ body.tlOpen #moment13,body.tlOpen #drawer13,body.tlOpen #timeline13,body.tlOpen 
   card();document.getElementById('tlCard').addEventListener('click',e=>{const li=e.target.closest('.ev li');if(!li)return;if(doc.run)stopDoc();plan=null;setYear(+li.dataset.y)});
   year=1900;plan=null;playBtn();render()}
  function close(){stopDoc();rail?.remove();rail=null;plan=null;hoverAt=null;removeEventListener('keydown',onKey,true);removeEventListener('resize',render);
-  document.getElementById('tlPhoto')?.remove();document.getElementById('tlLink')?.remove();document.getElementById('tlCard')?.remove();cardKey=null;document.body.classList.remove('tlOpen')}
+  document.getElementById('tlPhoto')?.remove();document.getElementById('tlLink')?.remove();document.getElementById('tlCard')?.remove();cardKey=null;document.getElementById('tlHead')?.remove();document.body.classList.remove('tlOpen')}
  addEventListener("casa:lang",()=>{if(!rail)return;const y=year,run=doc.run;close();open();setYear(y);if(run)play()});/* 04.12.2026: the rail is rebuilt in the new language at the same year */
  return{attach,open,close,render,setYear,paintPlan,paintExtents,paintBuildings,paintHover,extents,play,stop:stopDoc,get year(){return year},get family(){return null},get playing(){return doc.run},FAM,ERAS};
 })();
