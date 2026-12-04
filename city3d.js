@@ -32,7 +32,7 @@ window.City3D=(()=>{
  const VS=`attribute vec3 aP;attribute vec2 aS;uniform vec2 uO,uC,uHalf,uSun;uniform float uS,uK,uZ,uL,uShadow,uE,uFlat;varying float vH,vS,vM;
   void main(){vec2 w=aP.xy*.5+uO;float z=aP.z*.1;vH=z;if(uShadow>.5){w-=uSun*z*uL;z=0.;}else if(uFlat>.5)z=0.;else z*=uE;vec2 d=(w-uC)*uS;float sy=d.y*uK+z*uS*uZ;
   gl_Position=vec4(d.x/uHalf.x,sy/uHalf.y,clamp(((w.y-uC.y)*uZ-z*uK)/60000.,-1.,1.),1.);vS=aS.x;vM=aS.y;}`;
- const FS=`precision highp float;varying float vH,vS,vM;uniform float uShadow,uFlat,uMsHi;uniform vec3 uBase;void main(){if(uShadow>.5){gl_FragColor=vec4(.40,.45,1.,.5);return;}
+ const FS=`precision highp float;varying float vH,vS,vM;uniform float uShadow,uFlat,uMsHi;uniform vec3 uBase;void main(){if(uShadow>.5){gl_FragColor=vec4(.52,.52,.50,.5);return;}
   if(uMsHi>.5&&vM>.5){gl_FragColor=vec4(1.,.30,.14,1.);return;}
   if(uFlat>.5){gl_FragColor=vec4(uBase,1.);return;}
   vec3 lo=vec3(.20,.22,.27),hi=vec3(.93,.91,.86);vec3 c=mix(lo,hi,clamp(vH/40.,0.,1.)*.7+.3);gl_FragColor=vec4(c*(.4+.6*vS),1.);}`;

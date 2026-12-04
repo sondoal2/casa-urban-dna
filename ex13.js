@@ -94,10 +94,10 @@ const C_AMB='#e0a400',C_RED='#FFC20E',C_BLUE='#5f8dff',C_LG='#c9c7c0';
   boundary:{t:['حدود الدار البيضاء','Casablanca boundary'],type:'outline',src:'OSM admin boundary',frame:false}
  };
  const TOPICS=[
-  {id:'density',n:'01',t:['الكثافة','Density'],q:['أين المدينة كثيفة — بالناس أم بالبناء؟','Where is the city dense — in people or in buildings?'],layers:['pop','built','shadow','rwi','distdens'],form:['شبكة خلايا 100 م','100 m grid']},
+  {id:'density',n:'01',t:['الكثافة','Density'],q:['أين المدينة كثيفة — بالناس أم بالبناء؟','Where is the city dense — in people or in buildings?'],layers:['pop','built','rwi','distdens'],form:['شبكة خلايا 100 م','100 m grid']},
   {id:'morphology',n:'02',t:['المورفولوجيا','Morphology'],q:['مِمّ صُنعت المدينة، وأين يتبدّل منطقها؟','What is the city made of, and where does its logic change?'],layers:['fabric','landuse'],form:['مليء وفارغ + حدود','Figure-ground + edges'],base:true},
   {id:'centre',n:'03',t:['مركز المدينة','City centre'],q:['أين القلب — وهل هو واحد؟','Where is the heart — and is there only one?'],layers:['zones','centres','overture','markets','inst','parking','busstops','busflow'],form:['دوائر متناسبة','Proportional circles']},
-  {id:'climate',n:'04',t:['المناخ','Climate'],q:['أين الحرّ وأين أقل — وبكم درجة؟','Where is it hot, where less — and by how much?'],layers:['heat','ndvi','flood','water','buried','contours','wind'],form:['حقل متصل + خطوط تساوٍ','Continuous field + isolines'],play:['heat','ndvi','flood','contours']},
+  {id:'climate',n:'04',t:['المناخ','Climate'],q:['أين الحرّ وأين أقل — وبكم درجة؟','Where is it hot, where less — and by how much?'],layers:['heat','ndvi','shadow','flood','water','buried','contours','wind'],form:['حقل متصل + خطوط تساوٍ','Continuous field + isolines'],play:['heat','ndvi','flood','contours']},
   {id:'human',n:'05',t:['البعد الإنساني','Human dimension'],q:['أين الناس فعلًا — أين يشترون ويلتقون؟','Where are people actually — buying, meeting?'],layers:['photos','nightlights','rwi','reloc','emigration'],form:['كثافة نقاط','Dot density']},
   {id:'history',n:'06',t:['التطور التاريخي','Historical development'],q:['كيف نمت المدينة، ومن خطّطها، وبأي لغة معمارية؟','How did the city grow, who planned it, and in which architectural language?'],layers:['histext','histbuild','histplan'],form:['شريط زمن عمودي + حلقات النمو','Vertical time strip + growth rings']},
   {id:'renewal',n:'07',t:['التجديد الحضري','Urban renewal'],q:['أين تُعاد كتابة المدينة اليوم، ومن يقرر، ولمن؟','Where is the city being rewritten today, who decides, and for whom?'],layers:['plans','rhframe','renewal','reloc'],form:['مواقع مخططة + حدود المقاطعات','Hatched sites + arrondissement edges']}
@@ -323,7 +323,7 @@ const C_AMB='#e0a400',C_RED='#FFC20E',C_BLUE='#5f8dff',C_LG='#c9c7c0';
   plans(ctx,k,def,b,s){if(window.Imagery?.drawPlansLayer)Imagery.drawPlansLayer(ctx,b,1)},
   rhframe(ctx,k,def,b,s){const R=RH_FRAME,p=R.p||(R.p=pathOf([R.ring]));ctx.fillStyle='rgba(0,184,217,.14)';ctx.fill(p);ctx.strokeStyle='#0b0b0b';ctx.lineWidth=5/s;ctx.stroke(p);ctx.strokeStyle='#ffffff';ctx.lineWidth=2.4/s;ctx.setLineDash([10/s,5/s]);ctx.stroke(p);ctx.setLineDash([]);
    ctx.fillStyle='#ffffff';for(const v of R.ring.slice(0,4)){ctx.fillRect(v[0]-3/s,-v[1]-3/s,6/s,6/s)}vtag(ctx,R.ring[3][0],R.ring[3][1],L('إطار ملف Rhino · 1700×850 م','Rhino base frame · 1700×850 m'),'#ffffff')},
-  grid(ctx,k,def,b,s){if(k==='built'){const P=[0,1,2,3,4,5,6].map(i=>i?hatch(ctx,C_LG,Math.max(2.2,9-i*1.15),45,1):null);for(const f of data.layers[k].features){if(!vis(f,b))continue;const i=Math.round(classOf(f.v,def.breaks)*6);if(!i)continue;ctx.fillStyle=P[i];ctx.fill(f.p||(f.p=pathOf(f.r)))}return}const fn=R[def.ramp];ctx.lineWidth=.7/s;for(const f of data.layers[k].features){if(!vis(f,b))continue;const c=fn(classOf(f.v,def.breaks)),p=f.p||(f.p=pathOf(f.r));ctx.fillStyle=ctx.strokeStyle=c;ctx.fill(p);ctx.stroke(p)}},
+  grid(ctx,k,def,b,s){/* 04.12: built-up = same filled grey cells as population (hatching retired) */const fn=R[def.ramp];ctx.lineWidth=.7/s;for(const f of data.layers[k].features){if(!vis(f,b))continue;const c=fn(classOf(f.v,def.breaks)),p=f.p||(f.p=pathOf(f.r));ctx.fillStyle=ctx.strokeStyle=c;ctx.fill(p);ctx.stroke(p)}},
   value(ctx,k,def,b,s){const fn=R[def.ramp];ctx.lineWidth=.7/s;for(const f of data.layers[k].features){if(!vis(f,b))continue;const c=fn((f.v-def.min)/(def.max-def.min)),p=f.p||(f.p=pathOf(f.r));ctx.fillStyle=ctx.strokeStyle=c;ctx.fill(p);ctx.stroke(p)}},
   fill(ctx,k,def,b){ctx.fillStyle=k==='flood'?hatch(ctx,C_BLUE,5,45,1.2):def.color;if(k!=='flood')ctx.globalAlpha*=def.alpha;for(const f of data.layers[k].features)if(vis(f,b))ctx.fill(f.p||(f.p=pathOf(f.r)),'evenodd')},
   line(ctx,k,def,b,s){if(k==='rail')return;/* the railway is drawn by the base under the buildings (rail.js) */ctx.strokeStyle=def.color;ctx.lineWidth=def.w/s;for(const f of data.layers[k].features)if(vis(f,b))ctx.stroke(f.p||(f.p=pathOf(f.r)))},
@@ -333,7 +333,10 @@ const C_AMB='#e0a400',C_RED='#FFC20E',C_BLUE='#5f8dff',C_LG='#c9c7c0';
    a soft grey hillshade (prep/topo_soft.py, z x1.5), lines every 5 m when you come closer (the in-between ones traced on the same surface),
    every 10 m line carries its height, small, along the line; 50 m a little brighter. Grey and white only. */
    ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='rgba(22,22,22,.84)';ctx.fillRect(0,0,ctx.canvas.width,ctx.canvas.height);ctx.restore();
-   const H=TOPO.hs;if(H.img.complete&&H.img.naturalWidth){ctx.save();ctx.imageSmoothingQuality='high';ctx.drawImage(H.img,H.b[0],-H.b[3],H.b[2]-H.b[0],H.b[3]-H.b[1]);ctx.restore()}
+   const H=TOPO.hs;if(H.img.complete&&H.img.naturalWidth){/* 04.12 her note: hillshade exaggerated (contrast on the soft shade), Casa light, outside dark */const di=()=>ctx.drawImage(H.img,H.b[0],-H.b[3],H.b[2]-H.b[0],H.b[3]-H.b[1]);
+    /* the shade lives in the PNG's alpha (0-34), so it is exaggerated by stacking: x2 outside, x5 inside Casa + a light veil */
+    ctx.save();ctx.imageSmoothingQuality='high';di();di();ctx.restore();
+    if(data.layers.boundary){ctx.save();clipCasa(ctx);ctx.fillStyle='rgba(255,255,255,.06)';ctx.fillRect(H.b[0],-H.b[3],H.b[2]-H.b[0],H.b[3]-H.b[1]);ctx.imageSmoothingQuality='high';di();di();di();ctx.restore()}}
    if(TOPO.c5&&s>=.05)for(const f of TOPO.c5){if(!vis(f,b))continue;ctx.strokeStyle='#4c4c49';ctx.lineWidth=.45/s;ctx.stroke(f.p)}
    const step=10,lab=[];
    for(const f of data.layers.contours.features){if(f.v%step||!vis(f,b))continue;const major=f.v%50===0;ctx.strokeStyle=major?'#b3b3ae':'#74746f';ctx.lineWidth=(major?1:.55)/s;ctx.stroke(f.p||(f.p=pathOf(f.r)));if(f.v>0&&(s>=.05||major))lab.push(f)}
@@ -479,15 +482,17 @@ const C_AMB='#e0a400',C_RED='#FFC20E',C_BLUE='#5f8dff',C_LG='#c9c7c0';
   return wLines}
  let tick=0,windCleared=false;   // speed: the idle wind / bus loops used to clear a full-screen canvas every frame forever; now they clear once
  function windLoop(){windRaf=requestAnimationFrame(windLoop);if(!windOn||!state.wind.on){if(!windCleared){octx.clearRect(0,0,overlay.width,overlay.height);windCleared=true}return}windCleared=false;
-  // A quiet vector field: one small arrow every 56 px, pointing where the wind goes, longer where it is faster
-  // (Global Wind Atlas); a soft band of light travels through the field downwind, so it reads as moving air.
-  octx.clearRect(0,0,overlay.width,overlay.height);if(!wind)return;tick+=1;const M=mean(),G=56,K=window.TiltK||1;octx.lineCap='round';
-  for(let sx=G/2;sx<overlay.width;sx+=G)for(let sy=G/2;sy<overlay.height;sy+=G){const [wx,wy]=world(sx,sy);if(!inE([wx,wy]))continue;
-   const a=windAng(wx,wy,M,0),f=Math.max(0,Math.min(1,(gwaAt(wx,wy)-1)/3.3)),ux=Math.sin(a),uy=-Math.cos(a)*K,len=9+17*f;
-   const ph=(((wx*Math.sin(a)+wy*Math.cos(a))/2200-tick/240)%1+1)%1,glow=Math.pow(Math.max(0,Math.cos(ph*Math.PI*2)),6);
-   const x0=sx-ux*len/2,y0=sy-uy*len/2,x1=sx+ux*len/2,y1=sy+uy*len/2;
-   octx.strokeStyle=`rgba(244,242,236,${(.22+.6*glow).toFixed(2)})`;octx.lineWidth=.8+.8*glow;octx.beginPath();octx.moveTo(x0,y0);octx.lineTo(x1,y1);
-   const h=4,ca=Math.atan2(uy,ux);octx.moveTo(x1,y1);octx.lineTo(x1-h*Math.cos(ca-.5),y1-h*Math.sin(ca-.5));octx.moveTo(x1,y1);octx.lineTo(x1-h*Math.cos(ca+.5),y1-h*Math.sin(ca+.5));octx.stroke()}}
+  // 04.12 her note: curved lines + a dot with a tail. Each seed (every 64 px) traces a short streamline through the
+  // wind field (Global Wind Atlas speed, station direction), drawn faint; a white dot runs along it, trailing a tail.
+  octx.clearRect(0,0,overlay.width,overlay.height);if(!wind)return;tick+=1;const M=mean(),G=64,K=window.TiltK||1,N=10;octx.lineCap=octx.lineJoin='round';
+  const lines=[];for(let sx=G/2;sx<overlay.width;sx+=G)for(let sy=G/2;sy<overlay.height;sy+=G){const j0=((sx*7919+sy*104729)%G)/G*.6*G;let x=sx+j0-G*.3,y=sy-j0+G*.3;const [wx,wy]=world(x,y);if(!inE([wx,wy]))continue;
+   const f=Math.max(0,Math.min(1,(gwaAt(wx,wy)-1)/3.3)),st=3+4*f,P=[[x,y]];for(let n=0;n<N;n++){const [qx,qy]=world(x,y),a=windAng(qx,qy,M,0);x+=Math.sin(a)*st;y+=-Math.cos(a)*K*st;P.push([x,y])}lines.push({P,f,ph:((sx*13+sy*7)%97)/97})}
+  octx.lineWidth=1;octx.strokeStyle='rgba(244,242,236,.16)';octx.beginPath();for(const l of lines){l.P.forEach((p,i)=>i?octx.lineTo(p[0],p[1]):octx.moveTo(p[0],p[1]))}octx.stroke();
+  for(const l of lines){const t=((tick/(140-60*l.f))+l.ph)%1,h=t*N,hi=Math.floor(h),tl=Math.max(0,h-3.5);
+   const at=u=>{const i=Math.min(N-1,Math.floor(u)),r=u-i,a=l.P[i],b=l.P[i+1];return[a[0]+(b[0]-a[0])*r,a[1]+(b[1]-a[1])*r]};
+   const head=at(h),tail=at(tl),g=octx.createLinearGradient(tail[0],tail[1],head[0],head[1]);g.addColorStop(0,'rgba(244,242,236,0)');g.addColorStop(1,'rgba(244,242,236,.75)');
+   octx.strokeStyle=g;octx.lineWidth=1.3;octx.beginPath();octx.moveTo(tail[0],tail[1]);for(let i=Math.ceil(tl);i<=hi;i++)octx.lineTo(l.P[i][0],l.P[i][1]);octx.lineTo(head[0],head[1]);octx.stroke();
+   octx.fillStyle='#f4f2ec';octx.beginPath();octx.arc(head[0],head[1],1.8,0,7);octx.fill()}}
  function setWind(on){windOn=on;if(on){ensureOverlay();if(!windRaf)windLoop()}else if(octx)octx.clearRect(0,0,overlay.width,overlay.height)}
 
  /* ---------- buses: illustrative pulse along the studio's bus routes (no timetable) ----------
