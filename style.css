@@ -672,3 +672,8 @@ html[lang=ar] #k3dWhy .k3dWhyBody{direction:rtl}
 #k3dWhy h4{margin:0 0 8px;font-size:14px;font-weight:500}
 #k3dWhy ol{margin:0;padding-inline-start:18px}#k3dWhy li{margin:0 0 8px}#k3dWhy li small{display:block;font-size:10px;color:#8f8f8b}
 #k3dWhy .k3dWhyTab{all:unset;cursor:grab;width:34px;writing-mode:vertical-rl;transform:rotate(180deg);display:flex;align-items:center;justify-content:center;padding:12px 0;background:#161616;color:#F3F3ED;border-right:2px solid #FFC20E;font:500 11.5px 'Readex Pro','Noto Kufi Arabic',Arial,sans-serif;white-space:nowrap}
+/* 04.12 Beier layer (beier.js): the blocks of Er-Rhamna, on / off */
+#beierCanvas{position:fixed;inset:0;width:100vw;height:100vh;z-index:3;pointer-events:none}
+#beierChip{position:fixed;left:30px;bottom:44px;z-index:26;display:flex;align-items:center;gap:7px;padding:5px 9px;background:rgba(22,22,22,.94);color:#8f8f8b;border:1px solid #3a3a38;font:500 11px 'Readex Pro','Noto Kufi Arabic',Arial,sans-serif;cursor:pointer}
+#beierChip[hidden]{display:none}#beierChip.on{color:#F3F3ED;border-color:#6A6B6F}
+#beierChip i{width:14px;height:0;border-top:2px dashed currentColor}
