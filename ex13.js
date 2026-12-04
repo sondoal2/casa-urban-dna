@@ -268,7 +268,7 @@ const C_AMB='#e0a400',C_RED='#FFC20E',C_BLUE='#5f8dff',C_LG='#c9c7c0';
  // Sun for the GPU shadow: a day of the year and a solar hour, played through the day on demand.
  let sunDay=355,sunHour=15,sunPlay=null;function setSun(){if(window.City3D)City3D.opt.sun=City3D.sunAt(sunDay,sunHour);document.querySelectorAll('[data-sunhour-label]').forEach(e=>e.textContent=`:${String(Math.round((sunHour%1)*60)).padStart(2,'0')}`);render()}
  // Build the 3D mesh quietly a few seconds after the site opens, so 3D and shadows are ready when asked for.
- setTimeout(function pre(){if(!window.DNA?.ready||typeof msGrid==='undefined'||!msGrid.size||!window.City3D){setTimeout(pre,1500);return}load().then(()=>new Promise(r=>setTimeout(r,80))).then(()=>{const list=[];const add=bd=>{if(!bd.r?.[0]||bd.r[0].length<4)return;const h=heightOf(bd)||6;const r=bd.r[0].slice(0,-1);if(r.length>=3)list.push({r,h,ms:!!bd.ms})};for(const bd of DNA.buildings)add(bd);const seen=new Set();for(const a of msGrid.values())for(const bd of a)if(!seen.has(bd)){seen.add(bd);add(bd)}setTimeout(()=>{City3D.prepare(list,DNA.roads);City3D.opt.sun=City3D.sunAt(sunDay,sunHour)},80)})},4000);
+ setTimeout(function pre(){if(!window.DNA?.ready||typeof msGrid==='undefined'||!msGrid.size||!window.City3D){setTimeout(pre,1500);return}load().then(()=>new Promise(r=>setTimeout(r,80))).then(()=>{const list=[];const BR=(data?.layers.boundary?.features||[]).flatMap(f=>f.r),inCasa=(x,y)=>!BR.length||BR.some(r=>inRing(x,y,r));/* 04.12: 3D stops at the Casa boundary, outside stays a flat footprint */const add=bd=>{if(!bd.r?.[0]||bd.r[0].length<4)return;const p0=bd.r[0][0],h=inCasa(p0[0],p0[1])?(heightOf(bd)||6):.3;const r=bd.r[0].slice(0,-1);if(r.length>=3)list.push({r,h,ms:!!bd.ms})};for(const bd of DNA.buildings)add(bd);const seen=new Set();for(const a of msGrid.values())for(const bd of a)if(!seen.has(bd)){seen.add(bd);add(bd)}setTimeout(()=>{City3D.prepare(list,DNA.roads);City3D.opt.sun=City3D.sunAt(sunDay,sunHour)},80)})},4000);
  // The column view is drawn in its own projection: overlays that cannot follow it (wind, buses) pause while it is on.
  function setIso(on){if(on&&tilt){tilt=false;document.body.classList.remove('tilt13')}setWind(on?false:!!state.wind?.on);setBus(on?false:!!state.busflow?.on);iso=on;if(topic){showBuildings=on?false:topic.id==='morphology'||topic.id==='human';showRoads=on?false:base.streets}render()}
 
@@ -302,7 +302,8 @@ const C_AMB='#e0a400',C_RED='#FFC20E',C_BLUE='#5f8dff',C_LG='#c9c7c0';
  function drawOpaque(ctx,k,def,bounds,s){const c=ctx.canvas;scratch??=document.createElement('canvas');if(scratch.width!==c.width||scratch.height!==c.height){scratch.width=c.width;scratch.height=c.height}
   const o=scratch.getContext('2d');o.setTransform(1,0,0,1,0,0);o.clearRect(0,0,scratch.width,scratch.height);o.setTransform(ctx.getTransform());
   if(def.frame&&clipFrame){o.save();o.beginPath();o.rect(FRAME[0],-FRAME[3],FRAME[2]-FRAME[0],FRAME[3]-FRAME[1]);o.clip()}
-  draw[def.type](o,k,def,bounds,s);if(def.frame&&clipFrame)o.restore();
+  const cc=(k==='pop'||k==='built'||k==='height')&&data.layers.boundary;if(cc){o.save();clipCasa(o)}   // 04.12: cell layers stop at the Casa boundary
+  draw[def.type](o,k,def,bounds,s);if(cc)o.restore();if(def.frame&&clipFrame)o.restore();
   ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=state[k].op*(state[k].fade??1);ctx.drawImage(scratch,0,0);ctx.restore()}
  // Night lights: a Gaussian-weighted average of the ≈460 m VIIRS cells, sampled at 50 m/px and coloured
  // with the night ramp. Every pixel stays within the range of its neighbouring cells; smoothing is for display.
