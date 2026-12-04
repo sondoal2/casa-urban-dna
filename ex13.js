@@ -322,7 +322,7 @@ const C_AMB='#e0a400',C_RED='#FFC20E',C_BLUE='#5f8dff',C_LG='#c9c7c0';
  function clipCasa(ctx){const p=new Path2D();for(const f of data.layers.boundary.features)p.addPath(f.p||(f.p=pathOf(f.r)));ctx.clip(p)}
  const vis=(f,b)=>!f.b||overlap(f.b,b);
  const draw={
-  plans(ctx,k,def,b,s){if(window.Imagery?.drawPlansLayer)Imagery.drawPlansLayer(ctx,b,1)},
+  plans(ctx,k,def,b,s){if(!window.Imagery?.drawPlansLayer)return;/* 04.12 her note: the plans are the background, as a NEGATIVE (white paper → black, colours → greys), so the sites on top never vanish on white */ctx.save();ctx.filter='invert(1) grayscale(1) contrast(1.15)';ctx.globalAlpha*=.8;Imagery.drawPlansLayer(ctx,b,1);ctx.restore()},
   rhframe(ctx,k,def,b,s){const R=RH_FRAME,p=R.p||(R.p=pathOf([R.ring]));ctx.fillStyle='rgba(0,184,217,.14)';ctx.fill(p);ctx.strokeStyle='#0b0b0b';ctx.lineWidth=5/s;ctx.stroke(p);ctx.strokeStyle='#ffffff';ctx.lineWidth=2.4/s;ctx.setLineDash([10/s,5/s]);ctx.stroke(p);ctx.setLineDash([]);
    ctx.fillStyle='#ffffff';for(const v of R.ring.slice(0,4)){ctx.fillRect(v[0]-3/s,-v[1]-3/s,6/s,6/s)}vtag(ctx,R.ring[3][0],R.ring[3][1],L('إطار ملف Rhino · 1700×850 م','Rhino base frame · 1700×850 m'),'#ffffff')},
   grid(ctx,k,def,b,s){/* 04.12: built-up = same filled grey cells as population (hatching retired) */const fn=R[def.ramp];ctx.lineWidth=.7/s;for(const f of data.layers[k].features){if(!vis(f,b))continue;const c=fn(classOf(f.v,def.breaks)),p=f.p||(f.p=pathOf(f.r));ctx.fillStyle=ctx.strokeStyle=c;ctx.fill(p);ctx.stroke(p)}},
@@ -367,9 +367,9 @@ const C_AMB='#e0a400',C_RED='#FFC20E',C_BLUE='#5f8dff',C_LG='#c9c7c0';
   histplan(ctx,k,def,b,s){window.Timeline13?.paintPlan(ctx,state[k].op)},
   renewal(ctx,k,def,b,s){if(!renew)return;
    // arrondissement: thin dashed white edge · site: red hatch + solid edge (Sidi Belyout intervention zones: dashed)
-   for(const a of renew.districts){ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=1.1/s;ctx.setLineDash([6/s,4/s]);ctx.stroke(a.p);ctx.setLineDash([])}
+   for(const a of renew.districts){ctx.strokeStyle='rgba(255,255,255,.8)';ctx.lineWidth=1.3/s;ctx.setLineDash([6/s,4/s]);ctx.stroke(a.p);ctx.setLineDash([])}
    for(const z of renew.sites){ctx.fillStyle='rgba(255,194,14,.14)';ctx.fill(z.p,'evenodd');ctx.fillStyle=hatch(ctx,C_RED,7,45,1);ctx.fill(z.p,'evenodd');
-    ctx.strokeStyle=C_RED;ctx.lineWidth=1.8/s;ctx.setLineDash(z.kind==='zone'?[5/s,3/s]:[]);ctx.stroke(z.p);ctx.setLineDash([])}
+    ctx.setLineDash(z.kind==='zone'?[5/s,3/s]:[]);ctx.strokeStyle='#0b0b0b';ctx.lineWidth=5/s;ctx.stroke(z.p);ctx.strokeStyle=C_RED;ctx.lineWidth=2.2/s;ctx.stroke(z.p);ctx.setLineDash([])}
    for(const z of renew.sites){const bb=z.b;vtag(ctx,(bb[0]+bb[2])/2,bb[3],z.name+' · '+z.ha+' ha')}},
   reloc(ctx,k,def,b,s){if(!reloc)return;const P=reloc.places,A=reloc.areas,Y='#FFC20E',WH='#F3F3ED',dash=[6/s,4/s];ctx.lineCap='round';
    /* 04.12 her language (prep/relocations.py): the erased karyan = yellow fill (the argument); the move = a thin white curve whose
