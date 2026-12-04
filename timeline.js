@@ -115,7 +115,7 @@ window.Timeline13=(()=>{
   [2012,'12.12.2012','افتتاح الترامواي','The tram opens','החשמלית נפתחת','Tram']];
  const perOf=y=>PER.find(p=>y>=p.y0&&y<p.y1)||PER.at(-1);
  // 04.12.2026 her call «نقدر نحطهن ملونات لانها اعلام»: the card's flags in their own colours (small, the one place colour is allowed besides
- // the yellow); the rail ribbon stays grey. Morocco: red field, green interlaced pentagram from 17.11.1915; France: blue, white, red.
+ // the yellow); the rail ribbon too (her «اه، لوّنه»). Morocco: red field, green interlaced pentagram from 17.11.1915; France: blue, white, red.
  const FLAG={ma0:'<rect width="54" height="36" fill="#C1272D"/>',
   ma1:'<rect width="54" height="36" fill="#C1272D"/><polygon points="27,10 31.7,24.47 19.39,15.53 34.61,15.53 22.3,24.47" fill="none" stroke="#006233" stroke-width="1.8" stroke-linejoin="round"/>',
   fr:'<rect width="18" height="36" fill="#0055A4"/><rect x="18" width="18" height="36" fill="#FFFFFF"/><rect x="36" width="18" height="36" fill="#EF4135"/>'};
@@ -296,11 +296,11 @@ body.tlOpen #moment13,body.tlOpen #drawer13,body.tlOpen #timeline13,body.tlOpen 
   // the plans on the other side, a press shows them
   PLANS.forEach((p,i)=>{const yy=yOf(p[0],h),on=plan===p;g+=`<g class="pm${on?' on':''}" data-pl="${i}"><line x1="${X}" x2="${X+14}" y1="${yy}" y2="${yy}" stroke="${on?'#F3F3ED':'#6e6e6a'}"/><rect x="${X+12}" y="${yy-9}" width="150" height="18" fill="transparent"/><text x="${X+18}" y="${yy+4}">${p[0]} · ${L(...p[1])}</text></g>`});
   // the rulers: a thin band at the far edge, one grey per regime, its name at the start of each band
-  // 04.12.2026: the rule bands became a flag ribbon (who held power, in the flags' greys): plain grey to 1912, the tricolour's three greys
+  // 04.12.2026: the rule bands became a flag ribbon (who held power; in the flags' own colours since her «اه، لوّنه»): plain grey to 1912, the tricolour's three greys
   // 1912–1956, grey with the star from 1956; a white line beside the band of the current regime
   {const RB=-24,a=yOf(1880,h),b=yOf(1912,h),c=yOf(1956,h),d=yOf(Y1,h);
-   g+=`<rect x="${RB}" y="${a}" width="10" height="${b-a-1}" fill="#5a5a57"/><rect x="${RB}" y="${b}" width="3.4" height="${c-b-1}" fill="#3a3a38"/><rect x="${RB+3.3}" y="${b}" width="3.4" height="${c-b-1}" fill="#F3F3ED"/><rect x="${RB+6.6}" y="${b}" width="3.4" height="${c-b-1}" fill="#7c7c78"/><rect x="${RB}" y="${c}" width="10" height="${d-c}" fill="#5a5a57"/>`;
-   g+=`<polygon transform="translate(${RB+5} ${c+9}) scale(.27)" points="0,-8 4.7,6.47 -7.61,-2.47 7.61,-2.47 -4.7,6.47" fill="none" stroke="#b9b9b5" stroke-width="5"/>`;
+   g+=`<rect x="${RB}" y="${a}" width="10" height="${b-a-1}" fill="#C1272D"/><rect x="${RB}" y="${b}" width="3.4" height="${c-b-1}" fill="#0055A4"/><rect x="${RB+3.3}" y="${b}" width="3.4" height="${c-b-1}" fill="#FFFFFF"/><rect x="${RB+6.6}" y="${b}" width="3.4" height="${c-b-1}" fill="#EF4135"/><rect x="${RB}" y="${c}" width="10" height="${d-c}" fill="#C1272D"/>`;
+   g+=`<polygon transform="translate(${RB+5} ${c+9}) scale(.27)" points="0,-8 4.7,6.47 -7.61,-2.47 7.61,-2.47 -4.7,6.47" fill="none" stroke="#006233" stroke-width="6"/>`;
    g+=`<line x1="${RB}" x2="${RB+10}" y1="${yOf(1907,h)}" y2="${yOf(1907,h)}" stroke="#161616"/>`;
    for(const r of RULE)if(year>=r[0]&&year<r[1]||(r[1]===2026&&year>=2026)){const y0=yOf(r[0],h),y1=yOf(Math.min(r[1],Y1),h);g+=`<rect x="${RB+12}" y="${y0}" width="1.5" height="${Math.max(1,y1-y0-1)}" fill="#F3F3ED"/>`}}
   EV.forEach((e,i)=>{let yy=yOf(e[0],h);if(PLANS.some(p=>p[0]===e[0]))yy-=3;const on=e[0]<=year;
