@@ -293,7 +293,7 @@ const C_AMB='#e0a400',C_RED='#FFC20E',C_BLUE='#5f8dff',C_LG='#c9c7c0';
   if(vis.includes('rhframe')){ctx.save();ctx.globalAlpha=state.rhframe.op*(state.rhframe.fade??1);draw.rhframe(ctx,'rhframe',LAYERS.rhframe,bounds,s);ctx.restore()}   // above the dim masks: it marks where the Rhino file was cut
   if(section.pts.length){ctx.save();ctx.strokeStyle='#ff4d40';ctx.fillStyle='#ff4d40';ctx.lineWidth=2/s;ctx.setLineDash([8/s,5/s]);const [A,B]=section.pts;ctx.beginPath();ctx.moveTo(A[0],-A[1]);if(B)ctx.lineTo(B[0],-B[1]);ctx.stroke();ctx.setLineDash([]);
    for(const [p,t] of [[A,'A'],[B,'B']]){if(!p)continue;ctx.beginPath();ctx.arc(p[0],-p[1],5/s,0,7);ctx.fill();ctx.save();ctx.setTransform(1,0,0,1,0,0);const d=Math.min(devicePixelRatio||1,1.5),q=screen(p[0],p[1]);ctx.setTransform(d,0,0,d,0,0);ctx.font='600 13px sans-serif';ctx.fillText(t,q[0]+8,q[1]-8);ctx.restore()}ctx.restore()}
-  if(window.City3D){const o=City3D.opt,g=!!window.GLBase;o.shadow=!!(topic&&state.shadow?.on&&City3D.ready);o.base=g&&base.buildings;o.roads=g&&showRoads;o.groups=roadGroups;o.msHi=base.msHi;o.fg=!!window.Ex13FG;o.nolli=!!(topic&&topic.id==='morphology'&&!tilt)}
+  if(window.City3D){const o=City3D.opt,g=!!window.GLBase;o.shadow=!!(topic&&state.shadow?.on&&City3D.ready);const topo3=tilt&&state.contours?.on;/* 04.12: 3D topography shows the ground alone */o.buildings=tilt&&!topo3;o.base=g&&base.buildings&&!topo3;o.roads=g&&showRoads&&!topo3;o.groups=roadGroups;o.msHi=base.msHi;o.fg=!!window.Ex13FG;o.nolli=!!(topic&&topic.id==='morphology'&&!tilt)}
   if(base.squares){paintSquares(ctx);sqCards()}
   // frame outline on top
   // (02.12 her decision: the 15x15 frame is for print only; exportSVG still draws it)
@@ -343,8 +343,11 @@ const C_AMB='#e0a400',C_RED='#FFC20E',C_BLUE='#5f8dff',C_LG='#c9c7c0';
    const H=TOPO.hs;if(H.img.complete&&H.img.naturalWidth){/* 04.12 her note: hillshade exaggerated (contrast on the soft shade), Casa light, outside dark */const di=()=>ctx.drawImage(H.img,H.b[0],-H.b[3],H.b[2]-H.b[0],H.b[3]-H.b[1]);
     /* the shade lives in the PNG's alpha (0-34), so it is exaggerated by stacking: x2 outside, x5 inside Casa + a light veil */
     /* 04.12 (2nd): she did not like the stacked version, back to the soft shade of 02.12 */ctx.save();ctx.imageSmoothingQuality='high';di();ctx.restore()}
-   if(TOPO.c5&&s>=.05)for(const f of TOPO.c5){if(!vis(f,b))continue;ctx.strokeStyle='#4c4c49';ctx.lineWidth=.45/s;ctx.stroke(f.p)}
+   if(TOPO.c5&&s>=.05&&!tilt)for(const f of TOPO.c5){if(!vis(f,b))continue;ctx.strokeStyle='#4c4c49';ctx.lineWidth=.45/s;ctx.stroke(f.p)}
    const step=10,lab=[];
+   /* 04.12 her note: topography in 3D when the 3D view is on: each contour lifted by its height (x exaggeration), low to high, so the
+      tilted map shows the ground as stacked lines; no labels there */
+   if(tilt){const E=4*(window.City3D?.opt.exag||3),F=[...data.layers.contours.features].filter(f=>f.v%5===0&&f.v>0).sort((p,q)=>p.v-q.v);for(const f of F){const major=f.v%50===0;ctx.save();ctx.translate(0,-f.v*E);ctx.strokeStyle=major?'#dcdcd7':f.v%10?'#5a5a57':'#8c8b86';ctx.lineWidth=(major?1.1:.6)/s;ctx.stroke(f.p||(f.p=pathOf(f.r)));ctx.restore()}return}
    for(const f of data.layers.contours.features){if(f.v%step||!vis(f,b))continue;const major=f.v%50===0;ctx.strokeStyle=major?'#b3b3ae':'#74746f';ctx.lineWidth=(major?1:.55)/s;ctx.stroke(f.p||(f.p=pathOf(f.r)));if(f.v>0&&(s>=.05||major))lab.push(f)}
    // the heights: one every ~320 px along each line, upright, with a dark halo so the line reads as broken under the number
    ctx.save();ctx.font='400 9.5px "Readex Pro",Arial,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';
