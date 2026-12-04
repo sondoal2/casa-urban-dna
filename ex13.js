@@ -326,7 +326,7 @@ const C_AMB='#e0a400',C_RED='#FFC20E',C_BLUE='#5f8dff',C_LG='#c9c7c0';
   value(ctx,k,def,b,s){const fn=R[def.ramp];ctx.lineWidth=.7/s;for(const f of data.layers[k].features){if(!vis(f,b))continue;const c=fn((f.v-def.min)/(def.max-def.min)),p=f.p||(f.p=pathOf(f.r));ctx.fillStyle=ctx.strokeStyle=c;ctx.fill(p);ctx.stroke(p)}},
   fill(ctx,k,def,b){ctx.fillStyle=k==='flood'?hatch(ctx,C_BLUE,5,45,1.2):def.color;if(k!=='flood')ctx.globalAlpha*=def.alpha;for(const f of data.layers[k].features)if(vis(f,b))ctx.fill(f.p||(f.p=pathOf(f.r)),'evenodd')},
   line(ctx,k,def,b,s){if(k==='rail')return;/* the railway is drawn by the base under the buildings (rail.js) */ctx.strokeStyle=def.color;ctx.lineWidth=def.w/s;for(const f of data.layers[k].features)if(vis(f,b))ctx.stroke(f.p||(f.p=pathOf(f.r)))},
-  outline(ctx,k,def,b,s){ctx.strokeStyle='#8a8983';ctx.lineWidth=1.2/s;for(const f of data.layers[k].features)ctx.stroke(f.p||(f.p=pathOf(f.r)))},
+  outline(ctx,k,def,b,s){ctx.strokeStyle='#f4f2ec';ctx.lineWidth=1.4/s;for(const f of data.layers[k].features)ctx.stroke(f.p||(f.p=pathOf(f.r)))},
   water(ctx,k,def,b,s){ctx.strokeStyle=C_BLUE;ctx.lineWidth=.8/s;for(const f of data.layers.streams.features)if(vis(f,b))ctx.stroke(f.p||(f.p=pathOf(f.r)));ctx.strokeStyle=C_BLUE;ctx.lineWidth=2/s;for(const f of data.layers.bouskoura.features)ctx.stroke(f.p||(f.p=pathOf(f.r)))},
   contours(ctx,k,def,b,s){/* her A8 (01.12): the streets step back under the topography. 02.12 her note «أكثر خطوط مع الأرقام، والـ shade نفس الكاريان بس أهدى»:
    a soft grey hillshade (prep/topo_soft.py, z x1.5), lines every 5 m when you come closer (the in-between ones traced on the same surface),
@@ -678,7 +678,7 @@ const C_AMB='#e0a400',C_RED='#FFC20E',C_BLUE='#5f8dff',C_LG='#c9c7c0';
  // boundary, aerial photo, two dimming options, and the Microsoft footprints that fill OSM's gaps in another colour.
  const base={streets:true,buildings:true,districts:false,boundary:true,aerial:false,dimCasa:true,dimFrame:false,msHi:false,squares:true};
  try{Object.assign(base,JSON.parse(localStorage.getItem('casa13-base')||'{}'))}catch{}
- /* 02.12 her note: the main map (all Morocco, dimmed by Morocco.after) stays in every chapter, so no veil outside Casa here */base.dimCasa=false;
+ /* 02.12: no veil outside Casa. 04.12 her new note supersedes it: every chapter = the map DIM outside Casa + a white Casa line */
  const BASE_UI=[['streets','الشوارع والسكك الحديدية','Streets + railways'],['buildings','المباني','Buildings'],['squares','المربعات الأربعة','The four squares'],['districts','المقاطعات وأسماؤها','Arrondissements + names'],['boundary','حدود الدار البيضاء','Casablanca boundary'],['aerial','التصوير الجوي','Aerial photo'],
   ['dimFrame','تعتيم ما خارج المربع 15×15 كم','Dim outside the 15×15 km square'],['msHi','إبراز المباني المستكملة (Microsoft) بلون آخر','Highlight completed footprints (Microsoft)']];
  function applyBase(){state.rail.on=base.streets;state.districts.on=base.districts;state.boundary.on=base.boundary;maskOut=base.dimCasa;window.Ex13MSHi=base.msHi;
