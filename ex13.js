@@ -98,7 +98,7 @@ window.Ex13=(()=>{
   {id:'centre',n:'03',t:['مركز المدينة','City centre'],q:['أين القلب — وهل هو واحد؟','Where is the heart — and is there only one?'],layers:['zones','centres','overture','markets','inst','parking','busstops','busflow'],form:['دوائر متناسبة','Proportional circles']},
   {id:'climate',n:'04',t:['المناخ','Climate'],q:['أين الحرّ وأين أقل — وبكم درجة؟','Where is it hot, where less — and by how much?'],layers:['heat','ndvi','flood','water','buried','contours','wind'],form:['حقل متصل + خطوط تساوٍ','Continuous field + isolines'],play:['heat','ndvi','flood','contours']},
   {id:'human',n:'05',t:['البعد الإنساني','Human dimension'],q:['أين الناس فعلًا — أين يشترون ويلتقون؟','Where are people actually — buying, meeting?'],layers:['photos','nightlights','rwi','reloc','emigration'],form:['كثافة نقاط','Dot density']},
-  {id:'history',n:'06',t:['التطور التاريخي','Historical development'],q:['كيف نمت المدينة، ومن خطّطها، وبأي لغة معمارية؟','How did the city grow, who planned it, and in which architectural language?'],layers:['histext','histmig','histbuild','histplan'],form:['مخطط زمني بمسارات متوازية + امتدادات','Chart of time in parallel streams + extents']},
+  {id:'history',n:'06',t:['التطور التاريخي','Historical development'],q:['كيف نمت المدينة، ومن خطّطها، وبأي لغة معمارية؟','How did the city grow, who planned it, and in which architectural language?'],layers:['histext','histbuild','histplan'],form:['شريط زمن عمودي + حلقات النمو','Vertical time strip + growth rings']},
   {id:'renewal',n:'07',t:['التجديد الحضري','Urban renewal'],q:['أين تُعاد كتابة المدينة اليوم، ومن يقرر، ولمن؟','Where is the city being rewritten today, who decides, and for whom?'],layers:['plans','rhframe','renewal','reloc'],form:['مواقع مخططة + حدود المقاطعات','Hatched sites + arrondissement edges']}
  ];
  const RH_FRAME={ring:[[7325.6,16855.4],[8746.4,17788.7],[8279.8,18499.2],[6858.9,17565.8],[7325.6,16855.4]]};
@@ -606,9 +606,8 @@ window.Ex13=(()=>{
    {l:['nightlights'],t:['الضوء ليلًا لا يساوي الناس','Light at night is not people']},
    {l:['reloc'],t:['بعد هدم الصفيح: من أين وإلى أين رُحّل الناس','After the shacks: where people were moved from and to']},
    {l:['emigration'],t:['إلى أين يهاجر المولودون في المغرب','Where people born in Morocco live abroad']},{concl:true}],
-  history:[{l:['histext'],t:['كيف امتدت المدينة: من النواة إلى الحلقات','How the city spread: from the core to rings']},
-   {l:['histplan','histbuild'],t:['الخرائط الأصلية والمباني المؤرخة','The original plans and the dated buildings']},
-   {l:['histmig'],t:['حركة السكن داخل المدينة','Moves within the city']},{concl:true}],
+  // 04.12 her brief: one step; the strip (timeline.js) carries the story, the arrows are gone (the rings show the growth)
+  history:[{l:['histext','histbuild','histplan'],t:['كيف امتدت المدينة: من النواة إلى الحلقات','How the city spread: from the core to rings']},{concl:true}],
   renewal:[{l:['plans','renewal'],t:['تصاميم التهيئة الرسمية فوق الخريطة: 30 تصميمًا من الوكالة الحضرية، والمواقع فوقها','The official plans on the map: 30 plans from the Agence urbaine, with the sites on top']},
    {l:['renewal'],t:['11 موقعًا في 6 مقاطعات: ترميم، إخلاء، وتنمية كبيرة','11 sites in 6 arrondissements: restoration, clearance, large development']},
    {l:['renewal','reloc'],t:['حين يعني التجديد هدمًا: إلى أين رُحّل الناس','When renewal means demolition: where people were moved']},{concl:true}]};
@@ -999,5 +998,5 @@ window.Ex13=(()=>{
     for(const a of renew.districts){const b=a.b;if(x<b[0]||x>b[2]||y<b[1]||y>b[3])continue;if(inRings(x,y,a.r))return `${L(a.ar,a.en)} · ${a.ha} ${L('هكتار','ha')}`}}
    if(k==='parking'&&park)for(const l of park.lots){const b=l.b;if(x<b[0]||x>b[2]||y<b[1]||y>b[3])continue;if(inRings(x,y,l.r))return `${L('موقف','Car park')} · ${l.kind||L('غير مصنّف','unclassified')}${l.name?' · '+l.name:''}`}}
   return null}
- return{paint,probe,setTilt,get tilt(){return tilt},heightOf:bd=>heightOf(bd),get friction(){return frictionEdges()},open,close:closeAll,exportSVG,get active(){return !!topic},get state(){return state},get data(){return data}};
+ return{fly:(box,ms)=>flyTo(box,ms),paint,probe,setTilt,get tilt(){return tilt},heightOf:bd=>heightOf(bd),get friction(){return frictionEdges()},open,close:closeAll,exportSVG,get active(){return !!topic},get state(){return state},get data(){return data}};
 })();
