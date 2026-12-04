@@ -939,7 +939,7 @@ window.Ex13=(()=>{
    const fold=c=>{el.classList.toggle('closed',c);const x=el.querySelector('[data-sqx]');if(x)x.textContent=c?L('إظهار الأربعة','show the four'):L('إخفاء','hide')};
    el.addEventListener('click',e=>{if(e.target.closest('[data-sqx]')){fold(!el.classList.contains('closed'));return}const b=e.target.closest('[data-sq]');if(b){const sq=S_.find(x=>x.q[0]===b.dataset.sq);if(sq){sqSel=sq.q[0];fold(true);el.querySelectorAll('[data-sq]').forEach(x=>x.classList.toggle('on',x===b));const f=sq.f.b;flyTo([f[0]-120,f[1]-120,f[2]+120,f[3]+120],900)}}})}
   el.hidden=!base.squares;const ok=(window.DNA?.buildings||[]).length>0,lang=L('a','e');if(el.dataset.ready===lang+ok)return;el.dataset.ready=lang+ok;
-  el.innerHTML=`<div class="sqHead"><span class="sqLbl">${L('أربعة أنسجة · ماذا يتعلّم الكاريان','Four fabrics · what the karyan learns')}</span><button class="sqX" data-sqx>${L('إخفاء','hide')}</button></div><div class="sqRow">`+S_.map(sq=>`<button class="sqK${sq.q[0]===sqSel?' on':''}" data-sq="${sq.q[0]}">${ok?`<img src="${planCanvas(sq,240).toDataURL()}" alt="">`:'<i class="sqImg"></i>'}<span><b>${sq.q[1]} · ${L(sq.q[2],sq.q[3])}</b>${SQ_LEARN[sq.q[0]]?L(...SQ_LEARN[sq.q[0]]):''}</span></button>`).join('')+'</div>'}
+  el.innerHTML=`<div class="sqHead"><span class="sqLbl">${L('أربعة أنسجة · ماذا يتعلّم الكاريان','Four fabrics · what the karyan learns')}</span><button class="sqX" data-sqx>${L('إخفاء','hide')}</button></div><div class="sqRow">`+S_.map(sq=>{/* 04.12.2026 her yes (note 31): four vertical strips side by side, each a figure-ground cut at the same scale, a vertical name, three numbers; a press flies to the square */const st=ok?sqStats(sq):null,strip=ok?(()=>{const P=planCanvas(sq,420),c=document.createElement('canvas');c.width=120;c.height=420;c.getContext('2d').drawImage(P,150,0,120,420,0,0,120,420);return c.toDataURL()})():'';return `<button class="sqK sqStrip${sq.q[0]===sqSel?' on':''}" data-sq="${sq.q[0]}" title="${SQ_LEARN[sq.q[0]]?L(...SQ_LEARN[sq.q[0]]).replace(/"/g,'&quot;'):''}">${ok?`<img src="${strip}" alt="">`:'<i class="sqImg"></i>'}<b class="sqV">${sq.q[1]} · ${L(sq.q[2],sq.q[3])}</b><span class="sqN">${st?`<i>${fmt(st.cover,0)}%<small>${L('بناء','built')}</small></i><i>${st.h?Math.max(1,Math.round(st.h/3)):'—'}<small>${L('طوابق','storeys')}</small></i><i>${fmt(st.n,0)}<small>${L('مبنى','buildings')}</small></i>`:''}</span></button>`}).join('')+'</div>'}
  function sqStats(sq){const b=sq.f.b,A=(b[2]-b[0])*(b[3]-b[1]),B=sqBuildings(b);let fp=0,hs=0,hn=0;const st=[0,0,0];
   for(const bd of B){let a=0;for(const r of bd.r){let s=0;for(let i=0;i<r.length-1;i++)s+=r[i][0]*r[i+1][1]-r[i+1][0]*r[i][1];a+=s/2}a=Math.abs(a);fp+=a;const h=heightOf(bd);if(h){hs+=h*a;hn+=a;st[STOREY.findIndex(s=>h<s[0])]++}}
   const cx=(b[0]+b[2])/2,cy=(b[1]+b[3])/2,cell=window.Morph13?.cells?.find(c=>cx>=c.box[0]&&cx<c.box[2]&&cy>=c.box[1]&&cy<c.box[3]),R_=cell&&Morph13.RULES.find(r=>r[0]===cell.type);
@@ -1000,3 +1000,15 @@ window.Ex13=(()=>{
   return null}
  return{fly:(box,ms)=>flyTo(box,ms),paint,probe,setTilt,get tilt(){return tilt},heightOf:bd=>heightOf(bd),get friction(){return frictionEdges()},open,close:closeAll,exportSVG,get active(){return !!topic},get state(){return state},get data(){return data}};
 })();
+
+/* 04.12.2026 note 31: the four fabrics as vertical strips */
+(()=>{const c=document.createElement('style');c.textContent=`
+#sq13.sq4 .sqRow{grid-template-columns:repeat(4,64px)!important;gap:10px!important}
+#sq13.sq4 .sqStrip{position:relative;display:block!important;width:64px;height:300px;padding:0!important;background:#0e0e0e;border:1px solid #2E2E2E;overflow:hidden}
+#sq13.sq4 .sqStrip img{position:absolute;inset:0;width:100%!important;height:100%!important;max-height:none!important;object-fit:cover;display:block}
+#sq13.sq4 .sqStrip .sqV{position:absolute;top:0;inset-inline-start:0;padding:6px 3px;background:#0b0b0bd9;writing-mode:vertical-rl;font:600 10.5px/1 'Readex Pro','Noto Kufi Arabic',Arial,sans-serif;color:#F3F3ED;text-shadow:0 0 4px #000,0 0 2px #000;letter-spacing:.04em}
+#sq13.sq4 .sqStrip .sqN{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column;gap:2px;padding:6px 4px 5px;background:linear-gradient(transparent,#0b0b0bf0 30%)}
+#sq13.sq4 .sqStrip .sqN i{font:600 12px/1.1 'Readex Pro',Arial,sans-serif;color:#F3F3ED;font-style:normal}
+#sq13.sq4 .sqStrip .sqN small{display:block;font:400 8.5px/1.2 'Readex Pro','Noto Kufi Arabic',Arial,sans-serif;color:#8C8D91}
+#sq13.sq4 .sqStrip.on{border-color:#F3F3ED!important}
+`;document.head.appendChild(c)})();
