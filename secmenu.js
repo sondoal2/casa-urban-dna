@@ -618,3 +618,19 @@ body #d17sec>button.smOn::after{background:#F3F3ED!important}
  document.addEventListener('fullscreenchange',set);addEventListener('casa:lang',set);set();document.body.appendChild(b);
  const c=document.createElement('style');c.textContent=`#mapFull{position:fixed;right:14px;bottom:96px;z-index:6;width:30px;height:30px;display:none;place-items:center;padding:0;background:transparent;border:0;color:#B0B0AD;cursor:pointer;filter:drop-shadow(0 0 3px #000)}
 #mapFull:hover{color:#F3F3ED}body.d17away #mapFull,body.d17map #mapFull{display:grid}`;document.head.appendChild(c)})();
+
+/* 04.12.2026 her note: the drop-down lists and the language menu in the same language as the new header: no box per line, no stagger, grey words
+   with a soft shadow, white on hover / current, no yellow */
+(()=>{const c=document.createElement('style');c.textContent=`
+body #secMenu button,body #secMenu button b{background:transparent!important;box-shadow:none!important}
+body #secMenu button{margin-inline-start:0!important;padding:2px 6px!important}
+body #secMenu button b{color:#B0B0AD!important;font-weight:500!important;text-shadow:0 0 6px #000,0 0 2px #000}
+body #secMenu button b small{color:#6E6E6A!important}
+body #secMenu button b em{display:none}
+body #secMenu button:is(:hover,:focus-visible) b{color:#F3F3ED!important}
+body #secMenu{background:#0b0b0bcc;padding:6px 4px;border-inline-start:1px solid #2E2E2E}
+body #secMenu button{animation:none!important}
+body #langMenu button{background:transparent!important;color:#8C8D91!important;font:500 12px/1.6 Arial,sans-serif!important;text-shadow:0 0 6px #000,0 0 2px #000!important;text-align:end}
+body #langMenu button:hover,body #langMenu button[aria-current=true]{color:#F3F3ED!important}
+body #langMenu{background:#0b0b0bcc;padding:4px 2px;border-inline-start:1px solid #2E2E2E}
+`;document.head.appendChild(c)})();
