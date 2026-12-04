@@ -645,3 +645,14 @@ html[dir=rtl] #tlMarks{top:84px}
 #k3dBar .k3dSl{display:flex;align-items:center;gap:8px;direction:ltr}
 #k3dBar input[type=range]{width:110px;accent-color:#C9CACD}
 #k3dBar p{flex-basis:100%;margin:0;font-size:10.5px;color:#8f8f8b}
+/* 04.12 Rhamna anatomy, her notes: date + hour, sun / wind switches, the sun marker's N (rhamna.js v10) */
+#rhAna .rhT{display:inline;margin-inline-start:10px;font-weight:400;letter-spacing:0;color:#8c8c89;cursor:pointer}
+#rhAna .rhT:hover{color:#f4f4f0}
+#rhAna .rhQ span{display:inline-block;margin-right:12px;cursor:pointer;color:#8c8c89}
+#rhAna .rhQ span:hover{color:#f4f4f0}
+#rhAna .rhQ span.on{color:#FFC20E;font-weight:600}
+#rhAna .rhD{display:block;margin-top:4px;color:#7a7a77;font-size:11px}
+#rhAna .rhD input{font:inherit;font-size:11px;color:#f4f4f0;background:transparent;border:0;border-bottom:1px solid #5a5a58;padding:1px 0;color-scheme:dark;cursor:pointer}
+#rhAna .off>:not(b):not(.rhX){display:none}
+#rhAna .rhN{position:absolute;transform:translate(-50%,-50%);font-size:10px;color:#8c8c89;pointer-events:none;max-width:none}
+#rhAna .rhN[hidden],#rhAna .rhHr[hidden],#rhAna .rhLay[hidden]{display:none}
