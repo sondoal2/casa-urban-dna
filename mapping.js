@@ -208,3 +208,16 @@ body.d17sections .navigator>#currentChapter{position:absolute!important;width:1p
 #mapStrip .doc img{display:none!important}
 #mapStrip .docs{gap:10px!important}
 `;document.head.appendChild(c)})();
+/* 04.12.2026 her note (3rd): the ribbons on the right edge looked upside down. Now the same language as the city-centre labels
+   (ex13 vtag): a box with the name read upward, on a thin stem ending in a dot; on the LEFT, away from the edge, at two heights.
+   Box grey, stem yellow; hover lights the box yellow. */
+(()=>{const c=document.createElement('style');c.textContent=`
+#mapStrip .docs{right:auto!important;left:34px!important;top:210px!important;transform:none!important;flex-direction:row!important;align-items:flex-start!important;gap:22px!important}
+#mapStrip .doc{clip-path:none!important;background:none!important;width:22px!important;height:230px!important;animation:none!important;transform:none!important;cursor:pointer}
+#mapStrip .doc+.doc{height:300px!important;margin-top:40px}
+#mapStrip .doc::before{top:0!important;left:0!important;right:auto!important;bottom:auto!important;width:22px;height:124px;background:#8C8D91;color:#0e0e0e!important;font:600 10.5px/1 'Readex Pro',Arial,sans-serif!important;letter-spacing:.14em!important;padding:0!important;transition:background .2s}
+#mapStrip .doc::after{content:'';position:absolute;left:7.5px;top:124px;width:7px;bottom:0;background:linear-gradient(#FFC20E,#FFC20E) 50% 0/1px calc(100% - 5px) no-repeat,radial-gradient(circle,#FFC20E 0 2.6px,transparent 3px) 50% 100%/7px 7px no-repeat}
+#mapStrip .doc:hover::before,#mapStrip .doc:focus-visible::before{background:#FFC20E}
+#mapStrip .doc:hover{transform:none!important}
+@media (max-width:900px){#mapStrip .doc{height:170px!important}#mapStrip .doc+.doc{height:210px!important}}
+`;document.head.appendChild(c)})();
