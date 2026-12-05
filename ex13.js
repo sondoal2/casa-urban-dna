@@ -90,6 +90,7 @@ const C_AMB='#e0a400',C_RED='#FFC20E',C_BLUE='#5f8dff',C_LG='#c9c7c0';
   ndvi:{t:['الغطاء النباتي NDVI','Vegetation NDVI'],type:'value',unit:['NDVI','NDVI'],min:-0.2,max:0.5,ramp:'ndvi',src:'Sentinel/Landsat NDVI (user export)',frame:true},
   flood:{t:['أرض قابلة للغمر','Flood-prone ground'],type:'fill',color:'#3d8bff',alpha:.55,src:'GIS: HAND < 5 m above drainage lines · SRTM 1″ (2000)',frame:true},
   water:{t:['المجاري ووادي بوسكورة','Streams + Oued Bouskoura'],type:'water',src:'Hydrology (user) + OSM',frame:true},
+  relief:{t:['التضاريس · ظل','Relief · hillshade'],type:'relief',src:'Shaded relief from the DEM contours (prep/topo_relief.py)',frame:false},
   contours:{t:['خطوط الكنتور · 5 م','Contours · 5 m'],type:'contours',unit:['م فوق سطح البحر','m a.s.l.'],src:'DEM contours (user)',frame:false},
   wind:{t:['الريح السائدة · محطة أنفا','Prevailing wind · Anfa station'],type:'wind',src:'Direction by season: EPW TMYx Casablanca-Anfa 601550 · local speed: Global Wind Atlas 3, 10 m, 250 m (CC BY 4.0) — 0.4–4.3 m/s, weaker inside the dense city',frame:true},
   dots:{t:['أين الناس: تجارة ومقاهٍ (نقطة = محل)','Where people are: shops + cafés (1 dot = 1 place)'],type:'dots',src:'OpenStreetMap POIs',frame:true},
@@ -99,7 +100,7 @@ const C_AMB='#e0a400',C_RED='#FFC20E',C_BLUE='#5f8dff',C_LG='#c9c7c0';
   {id:'density',n:'01',t:['الكثافة','Density'],q:['أين المدينة كثيفة — بالناس أم بالبناء؟','Where is the city dense — in people or in buildings?'],layers:['pop','built','rwi','distdens'],form:['شبكة خلايا 100 م','100 m grid']},
   {id:'morphology',n:'02',t:['المورفولوجيا','Morphology'],q:['مِمّ صُنعت المدينة، وأين يتبدّل منطقها؟','What is the city made of, and where does its logic change?'],layers:['fabric','streets','landuse'],form:['مليء وفارغ + حدود','Figure-ground + edges'],base:true},
   {id:'centre',n:'03',t:['مركز المدينة','City centre'],q:['أين القلب — وهل هو واحد؟','Where is the heart — and is there only one?'],layers:['zones','centres','overture','markets','inst','parking','busstops','busflow'],form:['دوائر متناسبة','Proportional circles']},
-  {id:'climate',n:'04',t:['المناخ','Climate'],q:['أين الحرّ وأين أقل — وبكم درجة؟','Where is it hot, where less — and by how much?'],layers:['heat','ndvi','shadow','flood','water','buried','contours','wind'],form:['حقل متصل + خطوط تساوٍ','Continuous field + isolines'],play:['heat','ndvi','flood','contours']},
+  {id:'climate',n:'04',t:['المناخ','Climate'],q:['أين الحرّ وأين أقل — وبكم درجة؟','Where is it hot, where less — and by how much?'],layers:['heat','ndvi','shadow','flood','water','buried','contours','relief','wind'],form:['حقل متصل + خطوط تساوٍ','Continuous field + isolines'],play:['heat','ndvi','flood','contours']},
   {id:'human',n:'05',t:['البعد الإنساني','Human dimension'],q:['أين الناس فعلًا — أين يشترون ويلتقون؟','Where are people actually — buying, meeting?'],layers:['photos','nightlights','rwi','reloc','inmig','emigration'],form:['كثافة نقاط','Dot density']},
   {id:'history',n:'06',t:['التطور التاريخي','Historical development'],q:['كيف نمت المدينة، ومن خطّطها، وبأي لغة معمارية؟','How did the city grow, who planned it, and in which architectural language?'],layers:['histext','histbuild','histplan'],form:['شريط زمن عمودي + حلقات النمو','Vertical time strip + growth rings']},
   {id:'renewal',n:'07',t:['التجديد الحضري','Urban renewal'],q:['أين تُعاد كتابة المدينة اليوم، ومن يقرر، ولمن؟','Where is the city being rewritten today, who decides, and for whom?'],layers:['plans','rhframe','renewal','reloc'],form:['مواقع مخططة + حدود المقاطعات','Hatched sites + arrondissement edges']}
@@ -173,7 +174,7 @@ const C_AMB='#e0a400',C_RED='#FFC20E',C_BLUE='#5f8dff',C_LG='#c9c7c0';
    ...[[1918,'hist_1918'],[1938,'hist_kasmi1938'],[1942,'hist_1942'],[1955,'hist_kasmi1955']].map(([y,f])=>fetch(`data/${f}.json?v=1`).then(r=>r.ok?r.json():null).then(meta=>meta&&{year:y,meta}).catch(()=>null))]).then(([d,w,b,h,hb,he,...plans])=>{data=d;wind=w;Object.assign(data.layers,b.layers);data.history=hb;data.histExtents=he;data.histPlans=plans.filter(Boolean);
    if(h)data.hIndex=new Map(h.cells.map(([x,y,v])=>[Math.floor(x/h.res)+','+Math.floor(y/h.res),v]));
    if(h)data.layers.height={kind:'poly',features:h.cells.map(([x,y,v])=>({v,r:[[[x,y],[x+h.res,y],[x+h.res,y+h.res],[x,y+h.res],[x,y]]]}))};prepare()});return loading}
- const TOPO={hs:{b:[-16100,4775,15100,25350],img:Object.assign(new Image(),{onload:()=>{try{render()}catch(e){}},src:'assets/hillshade_soft.png?v=1'})},c5:null};
+ const TOPO={hs:{b:[-16100,4775,15100,25350],img:Object.assign(new Image(),{onload:()=>{try{render()}catch(e){}},src:'assets/hillshade_soft.png?v=1'})},c5:null,rel:Object.assign(new Image(),{onload:()=>{try{render()}catch(e){}},src:'assets/hillshade_relief.png?v=1'})};
  fetch('data/contours5.json?v=1').then(r=>r.ok?r.json():null).then(g=>{if(!g)return;for(const f of g.features){f.p=pathOf(f.r);f.b=bbox(f.r)}TOPO.c5=g.features;try{render()}catch(e){}}).catch(()=>null);
  const pathOf=rings=>{const p=new Path2D();for(const r of rings)r.forEach((v,i)=>i?p.lineTo(v[0],-v[1]):p.moveTo(v[0],-v[1]));return p};
  const bbox=rings=>{let a=[1e9,1e9,-1e9,-1e9];for(const r of rings)for(const v of r){if(v[0]<a[0])a[0]=v[0];if(v[1]<a[1])a[1]=v[1];if(v[0]>a[2])a[2]=v[0];if(v[1]>a[3])a[3]=v[1]}return a};
@@ -289,7 +290,8 @@ const C_AMB='#e0a400',C_RED='#FFC20E',C_BLUE='#5f8dff',C_LG='#c9c7c0';
    ctx.save();ctx.globalAlpha=state[k].op*(state[k].fade??1);
    if(def.frame&&clipFrame){ctx.beginPath();ctx.rect(FRAME[0],-FRAME[3],FRAME[2]-FRAME[0],FRAME[3]-FRAME[1]);ctx.clip()}
    draw[def.type](ctx,k,def,bounds,s);ctx.restore()}
-  if(maskOut&&!state.emigration.on&&state.boundary.on!==undefined&&topic){ctx.save();const big=new Path2D();big.rect(-60000,-60000,120000,120000);for(const f of data.layers.boundary.features)big.addPath(f.p||(f.p=pathOf(f.r)));ctx.fillStyle=light?'rgba(244,244,240,.8)':'rgba(18,18,18,.86)';ctx.fill(big,'evenodd');ctx.restore()}
+  if(maskOut&&!state.emigration.on&&state.boundary.on!==undefined&&topic){ctx.save();const big=new Path2D();big.rect(-60000,-60000,120000,120000);for(const f of data.layers.boundary.features)big.addPath(f.p||(f.p=pathOf(f.r)));if((fgm()||state.relief?.on)&&window.Sea?.seaPath)big.addPath(Sea.seaPath);ctx.fillStyle=light?'rgba(244,244,240,.8)':'rgba(18,18,18,.86)';ctx.fill(big,'evenodd');ctx.restore()}
+  if(fgm()&&window.Sea?.coastPath){ctx.save();ctx.fillStyle='#c4c4bf';ctx.fill(Sea.seaPath);ctx.strokeStyle='#111';ctx.lineWidth=1.3/s;ctx.lineJoin='round';ctx.stroke(Sea.coastPath);if(data.layers.boundary){ctx.lineWidth=1/s;for(const f of data.layers.boundary.features)ctx.stroke(f.p||(f.p=pathOf(f.r)))}ctx.restore()}/* 05.12: figure-ground keeps the sea, the shore and the Casa line */
   if(base.dimFrame&&!state.emigration.on&&topic){ctx.save();const big=new Path2D();big.rect(-60000,-60000,120000,120000);big.rect(FRAME[0],-FRAME[3],FRAME[2]-FRAME[0],FRAME[3]-FRAME[1]);ctx.fillStyle=light?'rgba(244,244,240,.7)':'rgba(22,22,22,.7)';ctx.fill(big,'evenodd');ctx.restore()}
   if(state.boundary.on){ctx.save();draw.outline(ctx,'boundary',LAYERS.boundary,bounds,s);ctx.restore()}
   /* 05.12 her call: the karyan lines are gone from the chapters */if(false)karyanLine(ctx,s);   /* 04.12 (2nd): lighter; not in history, not over the topography */   // 04.12 her note: the karyans always as a thin light-yellow line
@@ -308,7 +310,7 @@ const C_AMB='#e0a400',C_RED='#FFC20E',C_BLUE='#5f8dff',C_LG='#c9c7c0';
  function drawOpaque(ctx,k,def,bounds,s){const c=ctx.canvas;scratch??=document.createElement('canvas');if(scratch.width!==c.width||scratch.height!==c.height){scratch.width=c.width;scratch.height=c.height}
   const o=scratch.getContext('2d');o.setTransform(1,0,0,1,0,0);o.clearRect(0,0,scratch.width,scratch.height);o.setTransform(ctx.getTransform());
   if(def.frame&&clipFrame){o.save();o.beginPath();o.rect(FRAME[0],-FRAME[3],FRAME[2]-FRAME[0],FRAME[3]-FRAME[1]);o.clip()}
-  const cc=(k==='pop'||k==='built'||k==='height')&&data.layers.boundary;if(cc){o.save();clipCasa(o)}   // 04.12: cell layers stop at the Casa boundary
+  const cc=(k==='pop'||k==='built'||k==='height'||topic?.id==='climate')&&data.layers.boundary;/* 05.12 her call: the climate pixels are cut at the Casa line, not dimmed */if(cc){o.save();clipCasa(o)}   // 04.12: cell layers stop at the Casa boundary
   draw[def.type](o,k,def,bounds,s);if(cc)o.restore();if(def.frame&&clipFrame)o.restore();
   ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=state[k].op*(state[k].fade??1);ctx.drawImage(scratch,0,0);ctx.restore()}
  // Night lights: a Gaussian-weighted average of the ≈460 m VIIRS cells, sampled at 50 m/px and coloured
@@ -336,27 +338,30 @@ const C_AMB='#e0a400',C_RED='#FFC20E',C_BLUE='#5f8dff',C_LG='#c9c7c0';
   grid(ctx,k,def,b,s){/* 04.12: built-up = same filled grey cells as population (hatching retired) */const fn=R[def.ramp];ctx.lineWidth=.7/s;for(const f of data.layers[k].features){if(!vis(f,b))continue;const c=fn(classOf(f.v,def.breaks)),p=f.p||(f.p=pathOf(f.r));ctx.fillStyle=ctx.strokeStyle=c;ctx.fill(p);ctx.stroke(p)}},
   value(ctx,k,def,b,s){const fn=R[def.ramp];ctx.lineWidth=.7/s;for(const f of data.layers[k].features){if(!vis(f,b))continue;const c=fn((f.v-def.min)/(def.max-def.min)),p=f.p||(f.p=pathOf(f.r));ctx.fillStyle=ctx.strokeStyle=c;ctx.fill(p);ctx.stroke(p)}},
   fill(ctx,k,def,b){ctx.fillStyle=k==='flood'?hatch(ctx,C_BLUE,5,45,1.2):def.color;if(k!=='flood')ctx.globalAlpha*=def.alpha;for(const f of data.layers[k].features)if(vis(f,b))ctx.fill(f.p||(f.p=pathOf(f.r)),'evenodd')},
-  line(ctx,k,def,b,s){if(k==='rail'){/* 04.12 her note: «rail lines» was listed but not seen (the base under the GL map does not draw it). It belongs to Morphology, where it cuts the fabric: a grey rail with white ties */if(topic?.id!=='morphology')return;ctx.save();ctx.lineCap='butt';for(const f of data.layers.rail.features)if(vis(f,b)){const p=f.p||(f.p=pathOf(f.r));ctx.strokeStyle='#0b0b0b';ctx.lineWidth=4.5/s;ctx.stroke(p);ctx.strokeStyle='#c9c7c0';ctx.lineWidth=2.2/s;ctx.stroke(p);ctx.strokeStyle='#0b0b0b';ctx.lineWidth=1.4/s;ctx.setLineDash([6/s,6/s]);ctx.stroke(p);ctx.setLineDash([])}ctx.restore();return}ctx.strokeStyle=def.color;ctx.lineWidth=def.w/s;for(const f of data.layers[k].features)if(vis(f,b))ctx.stroke(f.p||(f.p=pathOf(f.r)))},
+  line(ctx,k,def,b,s){if(k==='rail'){/* 04.12 her note: «rail lines» was listed but not seen (the base under the GL map does not draw it). It belongs to Morphology, where it cuts the fabric: a grey rail with white ties */if(topic?.id!=='morphology'||fgm())return;ctx.save();ctx.lineCap='butt';for(const f of data.layers.rail.features)if(vis(f,b)){const p=f.p||(f.p=pathOf(f.r));ctx.strokeStyle='#0b0b0b';ctx.lineWidth=4.5/s;ctx.stroke(p);ctx.strokeStyle='#c9c7c0';ctx.lineWidth=2.2/s;ctx.stroke(p);ctx.strokeStyle='#0b0b0b';ctx.lineWidth=1.4/s;ctx.setLineDash([6/s,6/s]);ctx.stroke(p);ctx.setLineDash([])}ctx.restore();return}ctx.strokeStyle=def.color;ctx.lineWidth=def.w/s;for(const f of data.layers[k].features)if(vis(f,b))ctx.stroke(f.p||(f.p=pathOf(f.r)))},
   outline(ctx,k,def,b,s){ctx.strokeStyle='#f4f2ec';ctx.lineWidth=1.4/s;for(const f of data.layers[k].features)ctx.stroke(f.p||(f.p=pathOf(f.r)))},
   water(ctx,k,def,b,s){ctx.strokeStyle=C_BLUE;ctx.lineWidth=.8/s;for(const f of data.layers.streams.features)if(vis(f,b))ctx.stroke(f.p||(f.p=pathOf(f.r)));ctx.strokeStyle=C_BLUE;ctx.lineWidth=2/s;for(const f of data.layers.bouskoura.features)ctx.stroke(f.p||(f.p=pathOf(f.r)))},
+  /* 05.12 her reference (a grey shaded relief, cut at the border): the strong relief, opaque grey, inside Casa only; outside dark, the sea left open */
+  relief(ctx,k,def,b,s){const I=TOPO.rel,H=TOPO.hs;ctx.save();const big=new Path2D();big.rect(-60000,-60000,120000,120000);if(data.layers.boundary)for(const f of data.layers.boundary.features)big.addPath(f.p||(f.p=pathOf(f.r)));if(window.Sea?.seaPath)big.addPath(Sea.seaPath);ctx.fillStyle='#161616';ctx.fill(big,'evenodd');if(window.Sea?.seaPath){ctx.fillStyle='#3a3a38';ctx.fill(Sea.seaPath);ctx.strokeStyle='#d8d8d3';ctx.lineWidth=1/s;ctx.stroke(Sea.coastPath)}ctx.restore();
+   if(!I.complete||!I.naturalWidth||!data.layers.boundary)return;ctx.save();clipCasa(ctx);ctx.imageSmoothingQuality='high';ctx.drawImage(I,H.b[0],-H.b[3],H.b[2]-H.b[0],H.b[3]-H.b[1]);ctx.restore()},
   contours(ctx,k,def,b,s){/* her A8 (01.12): the streets step back under the topography. 02.12 her note «أكثر خطوط مع الأرقام، والـ shade نفس الكاريان بس أهدى»:
    a soft grey hillshade (prep/topo_soft.py, z x1.5), lines every 5 m when you come closer (the in-between ones traced on the same surface),
    every 10 m line carries its height, small, along the line; 50 m a little brighter. Grey and white only. */
-   ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='rgba(22,22,22,.84)';ctx.fillRect(0,0,ctx.canvas.width,ctx.canvas.height);ctx.restore();
-   const H=TOPO.hs;if(H.img.complete&&H.img.naturalWidth){/* 04.12 her note: hillshade exaggerated (contrast on the soft shade), Casa light, outside dark */const di=()=>ctx.drawImage(H.img,H.b[0],-H.b[3],H.b[2]-H.b[0],H.b[3]-H.b[1]);
+   const rel=state.relief?.on;if(!rel){ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='rgba(22,22,22,.84)';ctx.fillRect(0,0,ctx.canvas.width,ctx.canvas.height);ctx.restore()}
+   const H=TOPO.hs;if(!rel&&H.img.complete&&H.img.naturalWidth){/* 04.12 her note: hillshade exaggerated (contrast on the soft shade), Casa light, outside dark */const di=()=>ctx.drawImage(H.img,H.b[0],-H.b[3],H.b[2]-H.b[0],H.b[3]-H.b[1]);
     /* the shade lives in the PNG's alpha (0-34), so it is exaggerated by stacking: x2 outside, x5 inside Casa + a light veil */
     /* 04.12 (2nd): she did not like the stacked version, back to the soft shade of 02.12 */ctx.save();ctx.imageSmoothingQuality='high';di();ctx.restore()}
-   if(TOPO.c5&&s>=.05&&!tilt)for(const f of TOPO.c5){if(!vis(f,b))continue;ctx.strokeStyle='#4c4c49';ctx.lineWidth=.45/s;ctx.stroke(f.p)}
+   if(TOPO.c5&&s>=.05&&!tilt)for(const f of TOPO.c5){if(!vis(f,b))continue;ctx.strokeStyle=rel?'#9d9d98':'#4c4c49';ctx.lineWidth=.45/s;ctx.stroke(f.p)}
    const step=10,lab=[];
    /* 04.12 her note: topography in 3D when the 3D view is on: each contour lifted by its height (x exaggeration), low to high, so the
       tilted map shows the ground as stacked lines; no labels there */
    if(tilt){const E=4*(window.City3D?.opt.exag||3),F=[...data.layers.contours.features].filter(f=>f.v%5===0&&f.v>0).sort((p,q)=>p.v-q.v);for(const f of F){const major=f.v%50===0;ctx.save();ctx.translate(0,-f.v*E);ctx.strokeStyle=major?'#dcdcd7':f.v%10?'#5a5a57':'#8c8b86';ctx.lineWidth=(major?1.1:.6)/s;ctx.stroke(f.p||(f.p=pathOf(f.r)));ctx.restore()}return}
-   for(const f of data.layers.contours.features){if(f.v%step||!vis(f,b))continue;const major=f.v%50===0;ctx.strokeStyle=major?'#b3b3ae':'#74746f';ctx.lineWidth=(major?1:.55)/s;ctx.stroke(f.p||(f.p=pathOf(f.r)));if(f.v>0&&(s>=.05||major))lab.push(f)}
+   for(const f of data.layers.contours.features){if(f.v%step||!vis(f,b))continue;const major=f.v%50===0;ctx.strokeStyle=rel?(major?'#1a1a19':'#5e5e5a'):major?'#b3b3ae':'#74746f';ctx.lineWidth=(major?1:.55)/s;ctx.stroke(f.p||(f.p=pathOf(f.r)));if(f.v>0&&(s>=.05||major))lab.push(f)}
    // the heights: one every ~320 px along each line, upright, with a dark halo so the line reads as broken under the number
    ctx.save();ctx.font='400 9.5px "Readex Pro",Arial,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';
    const GAP=320/s;for(const f of lab){const txt=String(f.v);for(const r of f.r){let acc=GAP*.5;for(let n=1;n<r.length;n++){const a=r[n-1],c=r[n],dx=c[0]-a[0],dy=c[1]-a[1],L0=Math.hypot(dx,dy);acc+=L0;if(acc<GAP)continue;acc=0;
      const x=(a[0]+c[0])/2,y=(a[1]+c[1])/2;if(x<b[0]||x>b[2]||y<b[1]||y>b[3])continue;let ang=Math.atan2(-dy,dx);if(ang>Math.PI/2)ang-=Math.PI;else if(ang<-Math.PI/2)ang+=Math.PI;
-     ctx.save();ctx.translate(x,-y);ctx.rotate(ang);ctx.scale(1/s,1/s);ctx.lineWidth=4;ctx.strokeStyle='#161616';ctx.strokeText(txt,0,0);ctx.fillStyle=f.v%50?'#a3a39e':'#dcdcd7';ctx.fillText(txt,0,0);ctx.restore()}}}
+     ctx.save();ctx.translate(x,-y);ctx.rotate(ang);ctx.scale(1/s,1/s);ctx.lineWidth=4;ctx.strokeStyle=rel?'#ececE8':'#161616';ctx.strokeText(txt,0,0);ctx.fillStyle=rel?(f.v%50?'#4a4a47':'#111'):f.v%50?'#a3a39e':'#dcdcd7';ctx.fillText(txt,0,0);ctx.restore()}}}
    ctx.restore()},
   // 02.12 contrast: residential a flat grey plane (no hatch, it vanished under the white streets), industry the one yellow (the argument), commerce white hatch
   landuse(ctx,k,def,b){const H={residential:null,commercial:hatch(ctx,'#F3F3ED',4,45,1.4),industrial:hatch(ctx,'#FFC20E',4,-45,1.8),park:hatch(ctx,'#8a8984',5,0,1.2),farmland:hatch(ctx,'#5a5955',9,90,1.2)},F={residential:'rgba(128,127,121,.5)',industrial:'rgba(255,194,14,.22)'};for(const f of data.layers.landuse.features){if(!vis(f,b))continue;const h=H[f.fclass];if(h===undefined)continue;const p=f.p||(f.p=pathOf(f.r));ctx.fillStyle=F[f.fclass]||'rgba(22,22,22,.62)';ctx.fill(p);if(h){ctx.fillStyle=h;ctx.fill(p)}}},
@@ -652,7 +657,7 @@ const C_AMB='#e0a400',C_RED='#FFC20E',C_BLUE='#5f8dff',C_LG='#c9c7c0';
    {l:['shadow'],t:['الظل: من يحجب الشمس عن من؟ قرّبي على حي','Shadow: who blocks whose sun? Zoom into a district']},
    {l:['flood','water','buried'],t:['الماء: أرض قابلة للغمر، ووادي بوسكورة المدفون تحت المركز','Water: flood-prone ground and the Bouskoura buried under the centre']},
    {l:['wind','heat'],t:['الريح السائدة: من البحر نحو المدينة','Prevailing wind: from the sea into the city']},
-   {l:['contours'],t:['الطبوغرافيا: كل 5 م','Topography: every 5 m']},{concl:true}],
+   {l:['relief','contours'],t:['الطبوغرافيا: كل 5 م','Topography: every 5 m']},{concl:true}],
   human:[{l:['photos'],t:['المدينة من الشارع، والمركز بلا صور تقريبًا','The city from the street, and the centre almost unphotographed']},
    {l:['nightlights'],t:['الضوء ليلًا لا يساوي الناس','Light at night is not people']},
    {l:['reloc'],t:['بعد هدم الصفيح: من أين وإلى أين رُحّل الناس','After the shacks: where people were moved from and to']},
@@ -673,7 +678,9 @@ const C_AMB='#e0a400',C_RED='#FFC20E',C_BLUE='#5f8dff',C_LG='#c9c7c0';
  function setMoment(i){const M=moments();if(!M.length)return;mlyHide();mi=(i+M.length)%M.length;const m=M[mi];
   if(!!m.tilt!==tilt)setTilt(!!m.tilt);if(m.fly)flyTo(m.fly);
   if(!m.concl){for(const k of topic.layers)state[k].on=m.l.includes(k);setWind(state.wind.on);setBus(state.busflow.on);const w=state.emigration.on;if(w!==!!window.Ex13World)setWorld(w)}
+  if(topic?.id==='morphology'||topic?.id==='climate'){showRoads=base.streets&&!iso&&!fgm()&&!(m.l||[]).includes('relief')}/* 05.12 her «figure to ground = the buildings only»: no streets, no rail in the first moment */
   wipe();requestAnimationFrame(fadeTo);fill()}
+ function fgm(){return topic?.id==='morphology'&&mi===0}
  function ui(){let c=document.getElementById('moment13'),d=document.getElementById('drawer13');
   if(!c){c=document.createElement('section');c.id='moment13';document.body.append(c);bind(c);
    c.addEventListener('click',e=>{if(e.target.closest('[data-keyt]')){c.classList.toggle('keyOpen');fill();return}const b=e.target.closest('[data-mnav]');if(b)setMoment(mi+ +b.dataset.mnav);if(e.target.closest('[data-drawer]'))d.classList.toggle('open')})}

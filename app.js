@@ -170,7 +170,7 @@ window.Sea=(()=>{let sea=null,coast=null,lay=null,A=null,B=null,fe=null,fk=null;
  // leaves the sea transparent: with Morocco loaded (morocco.js) it draws the land only, else it punches out Casablanca's sea. A pattern fill
  // on the canvas cost 40 ms a frame; the GPU layer costs nothing.
  const layer=()=>{if(lay)return lay;lay=document.createElement('div');lay.id='seaLayer';lay.hidden=true;lay.innerHTML='<i></i><i></i>';const m=document.getElementById('map');m.parentNode.insertBefore(lay,m);[A,B]=lay.children;return lay};
- return{hide(){if(lay)lay.hidden=true},follow(t){if(lay&&!lay.hidden)lay.style.transform=t},
+ return{get seaPath(){return sea},get coastPath(){return coast},hide(){if(lay)lay.hidden=true},follow(t){if(lay&&!lay.hidden)lay.style.transform=t},
   paint(ctx,s,light,b){if(!sea)return;if(light){ctx.fillStyle='#E3E3DF';ctx.fill(sea)}else{const L=layer(),ox=W/2-view.x*s,oy=H/2+view.y*s,put=(el,k)=>{const tile=1024*2**k*Math.SQRT2*s;el.style.backgroundSize=tile+'px';el.style.backgroundPosition=(ox%tile)+'px '+(oy%tile)+'px'},want=Math.round(Math.log2(1/(s*Math.SQRT2)));
    /* 28.11 evening, her "it pulses outward, then zooms": the octave blend re-weighted at every repaint (a 2x jump after a 1.6x wheel). Now one octave
       stays in front while its texture px is .62-1.75 css px; past that the other layer takes the new octave and the two crossfade (CSS .6 s). */
