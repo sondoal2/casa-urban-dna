@@ -580,6 +580,9 @@ window.Drawn = (() => {
   addEventListener('casa:lang', () => { if (el) { label(); if (on() && D) render() } });
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#rhNext .rdraw'); if (!b) return; e.stopPropagation(); open() });
   addEventListener('hashchange', () => { if (location.hash === '#drawn') open() });
-  addEventListener('load', () => { (window.requestIdleCallback || (fn => setTimeout(fn, 2500)))(() => load().catch(() => {}), { timeout: 6000 }); if (location.hash === '#drawn') open() });
+  /* v2, 05.12: not on the window's load event. On the public site a first visit keeps loading for minutes behind the background preloads,
+     and the address #drawn (and the data's own preload) waited for all of it. The page's scripts are all there at DOMContentLoaded. */
+  const boot = () => { (window.requestIdleCallback || (fn => setTimeout(fn, 2500)))(() => load().catch(() => {}), { timeout: 6000 }); if (location.hash === '#drawn') open() };
+  if (document.readyState === 'loading') addEventListener('DOMContentLoaded', boot); else boot();
   return { open, close, load, get on() { return on() }, get info() { return info }, set(k, v) { if (k === 'skin') skin = v; if (k === 'mode') mode = v; if (el) paint() } };
 })();
