@@ -282,6 +282,7 @@ const C_AMB='#e0a400',C_RED='#FFC20E',C_BLUE='#5f8dff',C_LG='#c9c7c0';
  function paint(ctx,bounds){
   stepFades();if(!data)return;const s=view.s,vis=window.Ex13World&&worldMap?['emigration']:order.filter(k=>state[k].on||state[k].fade>.01);if(!vis.length)return;
   if(iso){paintIso(ctx,[...vis].reverse(),s);return}
+  if(tilt&&topic?.id==='morphology'&&data.layers.boundary){ctx.save();ctx.fillStyle='#ecebe6';for(const f of data.layers.boundary.features)ctx.fill(f.p||(f.p=pathOf(f.r)));ctx.restore()}/* 05.12: the figure-ground in 3D too: white Casa under the black volumes */
   for(const k of vis){if(k==='boundary'||k==='rhframe')continue;const def=LAYERS[k];
    if(def.type==='grid'||def.type==='value'||def.type==='shadow'){drawOpaque(ctx,k,def,bounds,s);continue}
    ctx.save();ctx.globalAlpha=state[k].op*(state[k].fade??1);
