@@ -121,7 +121,7 @@ const C_AMB='#e0a400',C_RED='#FFC20E',C_BLUE='#5f8dff',C_LG='#c9c7c0';
  // the documented buried bed through the centre, and the undocumented stretch between them.
  let bousk=null;
  // Known markets (prep/markets_layer.py) and Mapillary photo points [x,y,id,year,pano] (prep/mapillary_points.py).
- let mkts=null,mly=null;
+ let mkts=null,mly=null,mktPh=null;
  // Car parks from the studio packages (prep/parking_layer.py): OSM polygons + parking area per centre.
  let park=null,blk=null;const PARK_COL={street_side:'#9a9993',surface:'#e0a400',underground:'#f4f2ec','multi-storey':'#f4f2ec'};
  // Street-pattern cells measured once (Morph13.dump on the dev server) instead of on every first chapter open.
@@ -157,6 +157,7 @@ const C_AMB='#e0a400',C_RED='#FFC20E',C_BLUE='#5f8dff',C_LG='#c9c7c0';
    fetch('data/world_emig.json?v=1').then(r=>r.ok?r.json():null).then(g=>{worldMap=g}).catch(()=>null),
    fetch('data/bouskoura_buried.json?v=3').then(r=>r.ok?r.json():null).then(g=>{bousk=g}).catch(()=>null),
    fetch('data/markets.json?v=1').then(r=>r.ok?r.json():null).then(g=>{mkts=g}).catch(()=>null),
+   fetch('data/market_photos.json?v=1').then(r=>r.ok?r.json():null).then(g=>{mktPh=g?.photos||null;if(mktPh)for(const i in mktPh){const im=new Image();im.src='assets/markets/'+mktPh[i][0]}}).catch(()=>null),/* 05.12: one street photo per market (prep/market_photos.py), preloaded */
    void fetch('data/blocks.json?v=3').then(r=>r.ok?r.json():null).then(g=>{if(!g)return;const col={industrial:'#3a3936',medina:'#FFC20E',villa:'#46453f',slab:'#5f5e59',colonial:'#9b9993',rowhousing:'#bdbbb4',midrise:'#7c7a75',open:'#1c1c1b',mixed:'#2e2d2b'};/* 02.12 her rule: greys + one yellow = dense organic, the fabric nearest the karyan (small buildings, over 40% cover, irregular); industry told apart by grey hatching */for(const r of g.rules){if(!col[r[0]])col[r[0]]=r[3];r[3]=col[r[0]]}blk={raw:g,col,list:g.blocks.map(([t,c,gr,h,a,rect,f])=>{const r=[];for(let i=0;i<f.length;i+=2)r.push([f[i],f[i+1]]);return{t,c,gr,h,a,rect,r:[r],p:pathOf([r]),b:bbox([r])}})}}).catch(()=>null),
    fetch('data/parking.json?v=1').then(r=>r.ok?r.json():null).then(g=>{if(!g)return;park=g;for(const l of g.lots){l.p=pathOf(l.r);l.b=bbox(l.r)}
     // The centre table repeats its totals on every piece of a centre: sum the pieces' areas once per name.
@@ -1035,6 +1036,7 @@ const C_AMB='#e0a400',C_RED='#FFC20E',C_BLUE='#5f8dff',C_LG='#c9c7c0';
  const inRing=(x,y,r)=>{let c=false;for(let i=0,j=r.length-1;i<r.length;j=i++){const a=r[i],b=r[j];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])c=!c}return c};
  const inRings=(x,y,rs)=>rs.some(r=>inRing(x,y,r));
  function probe(x,y){if(!topic||!data||iso)return null;
+  if(state.markets?.on&&mkts){let bi=-1,bd=(220/Math.max(view.s,.02))**2;mkts.markets.forEach((m,i)=>{const e=(m.x-x)**2+(m.y-y)**2;if(e<bd&&(e<(260)**2)){bd=e;bi=i}});if(bi>=0){const m=mkts.markets[bi],ph=mktPh?.[bi];return `<b>${String(m.name).replace(/[<>&"]/g,"")}</b>${ph?`<br><img src="assets/markets/${ph[0]}" alt="" style="display:block;width:240px;margin-top:6px"><small>Mapillary${ph[2]?' · '+ph[2]:''} · CC BY-SA 4.0 · ${ph[3]} m</small>`:''}`}}
   for(const k of [...order].reverse()){if(!state[k].on)continue;const d=LAYERS[k],name=L(d.t[0],d.t[1]);
    if((d.type==='grid'||d.type==='value')&&data.layers[k]){for(const f of data.layers[k].features){const b=f.b;if(!b||x<b[0]||x>b[2]||y<b[1]||y>b[3])continue;if(inRings(x,y,f.r))return `${name}: ${fmt(f.v,d.type==='value'&&d.max<5?2:0)} ${d.unit?L(...d.unit):''}`}}
    if(k==='distdens'||k==='districts'){for(const q of distD?.districts||[]){const b=q.b||(q.b=bbox(q.r));if(x<b[0]||x>b[2]||y<b[1]||y>b[3])continue;if(inRings(x,y,q.r))return `${L(q.ar||q.fr,q.fr)} · ${q.dens?fmt(q.dens,0)+' '+L('نسمة/كم² (2024)','people/km² (2024)'):L('لا رقم سكان منشور','no published population')}`}}
