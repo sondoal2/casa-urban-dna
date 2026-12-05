@@ -3,18 +3,18 @@
    classmate's work), the close-up 1:250. Images = her PDFs of 05.12 in the dark language (dark on the site, the PDFs stay the light print). */
 window.Drawer = (() => {
   const T = (ar, en, he) => { const l = window.Locale ? Locale.language : 'ar'; return l === 'ar' ? ar : l === 'he' ? he : en };
-  const V = '?v=1', IMG = n => `img/drw/${n}.jpg${V}`, TH = n => `img/drw/${n}_t.jpg${V}`;
+  const V = '?v=2', IMG = n => `img/drw/${n}.jpg${V}`, TH = n => `img/drw/${n}_t.jpg${V}`;
   const GROUPS = () => [
     ['karyan', T('الكاريان · 1:2 000', 'The karyan · 1:2 000', 'הקריאן · 1:2 000'), [['karyan_plan', T('المخطط', 'plan', 'תכנית')], ['karyan_sections', T('السكشنات', 'sections', 'חתכים')]]],
     ['s1000', T('السكان · 1:1 000', 'The residents · 1:1 000', 'התושבים · 1:1 000'), [['residents_sheet', T('المخطط والسكشن', 'plan and section', 'תכנית וחתך'), '1000'], ['residents_axo', T('أكسونومتري', 'axonometric', 'אקסונומטריה'), 'axo']]],
     ['inv', T('المستثمر والدولة', 'The investor and the State', 'המשקיע והמדינה'), [['investor_axo', T('أكسونومتري', 'axonometric', 'אקסונומטריה')], ['investor_state_sections', T('السكشنات', 'sections', 'חתכים')], ['state_rules', T('قواعد الدولة', 'the State’s rules', 'כללי המדינה')]]],
-    ['s250', T('عن قرب · 1:250', 'Close up · 1:250', 'מקרוב · 1:250'), [['residents_250', T('المخطط والسكشن', 'plan and section', 'תכנית וחתך'), '250', 'residents_sheet'], ['s250_section', T('السكشن', 'section', 'חתך')]]]];
+    ['s250', T('عن قرب · 1:250', 'Close up · 1:250', 'מקרוב · 1:250'), [['residents_250', T('المخطط والسكشن', 'plan and section', 'תכנית וחתך'), '250'], ['s250_section', T('السكشن', 'section', 'חתך')]]]];
   const css = document.createElement('style'); css.textContent = `
 #drwTab{position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:230;background:#0B0B0B;color:#F3F3ED;border:1px solid #3A3A3A;border-left:0;padding:14px 7px;cursor:pointer;writing-mode:vertical-rl;font:600 12px/1 'Readex Pro','Noto Kufi Arabic',Arial,sans-serif;letter-spacing:.04em}
 #drwTab:hover,#drwTab.on{background:#FFC20E;color:#0B0B0B;border-color:#FFC20E}#drwTab[hidden]{display:none}
-#drwPanel{position:fixed;left:0;top:0;bottom:0;width:min(560px,92vw);z-index:229;background:#0B0B0B;color:#F3F3ED;border-right:1px solid #2A2A2A;overflow-y:auto;padding:22px 22px 40px 44px;transform:translateX(-102%);transition:transform .25s ease;font:400 12px/1.5 'Readex Pro','Noto Kufi Arabic',Arial,sans-serif}
+#drwPanel{position:fixed;left:0;top:0;bottom:0;width:min(980px,52vw);z-index:229;background:#0B0B0B;color:#F3F3ED;border-right:1px solid #2A2A2A;overflow-y:auto;padding:22px 22px 40px 44px;transform:translateX(-102%);transition:transform .25s ease;font:400 12px/1.5 'Readex Pro','Noto Kufi Arabic',Arial,sans-serif}
 #drwPanel.open{transform:none}#drwPanel h3{font-size:13px;font-weight:600;margin:22px 0 10px;padding-top:12px;border-top:1px solid #2A2A2A}#drwPanel h3:first-child{margin-top:0;border-top:0;padding-top:0}
-#drwPanel h3.here{color:#FFC20E}#drwPanel figure{margin:0 0 12px;cursor:zoom-in}#drwPanel img{display:block;width:100%;background:#151515}#drwPanel figcaption{color:#8C8D91;font-size:11px;margin-top:4px}
+#drwPanel h3.here{color:#FFC20E}#drwPanel figure{margin:0 0 12px;cursor:zoom-in}#drwPanel img{display:block;width:100%;background:#151515}#drwPanel figcaption{color:#8C8D91;font-size:12px;margin-top:5px}#drwPanel figure{margin-bottom:22px}
 #drwBox{position:fixed;inset:0;z-index:260;background:#0B0B0B;cursor:grab;touch-action:none;overflow:hidden}#drwBox[hidden]{display:none}#drwBox img{position:absolute;left:0;top:0;transform-origin:0 0;max-width:none;user-select:none;-webkit-user-drag:none}
 #drwBox .x{position:absolute;top:8px;right:14px;z-index:2;background:transparent;border:0;color:#F3F3ED;opacity:.7;font:400 22px/1 Arial;cursor:pointer}#drwBox .x:hover{opacity:1}`;
   document.head.appendChild(css);
