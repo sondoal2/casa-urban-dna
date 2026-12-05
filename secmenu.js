@@ -59,12 +59,14 @@ window.SecMenu = (() => {
     // the interests live inside the karyan, and the 3D model too, since the scale strip at the foot is gone
     /* 04.12 (2nd) her note: the four fabrics are not titles in this list; they come with the fabric layer in Morphology */
     city: CITY().map(([k, n]) => [n, '', () => cityGo(k)]),
-    /* 05.12, her note «وين ال 3 دي؟ كل الحشو موجود الا المهم»: the drawing (drawn.js: plan, section, the cut axonometric) has its own line in
-       this list, right after the schemes it is cut from. It is not a step of the walk: it opens over «من يقرّر؟» and closes back onto it. */
-    rh: (() => { const L = RH().map((st, i) => [st[0], st[1], () => rhGo(i)]);
-      if (window.Drawn) L.splice(9, 0, [T('الدرب ثلاثي الأبعاد · 1:250', 'The derb in 3D · 1:250', 'הדרב בתלת־ממד · 1:250'),
-        T('درب في الحي 1 وبيوته: مخطط، سكشن، وأكسونومتري مقطوع على السكشن.', 'A derb of neighbourhood 1 and its houses: plan, section, and an axonometric cut along the section.', 'דרב בשכונה 1 ובתיו: תכנית, חתך ואקסונומטריה חתוכה לאורך החתך.'),
-        () => { rhGo(8); Drawn.open() }]);
+    /* 05.12, her notes on the live site: «وين ال 3 دي؟ كل الحشو موجود الا المهم», then «مليان ازرار وكذا واحد ما يضيفوا معلومات جديدة»,
+       then her order «شيل الحشو والتكرار». The list is her seven screens, one line each (it had one line per record: 11, then 12).
+       A screen's other records are still reached with the arrows of the bar: nothing is deleted. Screen 6, the close-up, opens the
+       3D drawing itself (drawn.js; see its step in RH), so the drawing has no line and no word of its own. */
+    rh: (() => { const S = RH(), L = [], seen = {}, NAME = {
+        3: [T('الكاريان · 1:2 000', 'The karyan · 1:2 000', 'הקריאן · 1:2 000'), T('اليوم، ما كان، ما تريده الدولة، وما يحدث الآن: أربع محطات بالأسهم.', 'Today, what was, what the State wants, what is happening now: four stops, with the arrows.', 'היום, מה היה, מה המדינה רוצה, מה קורה עכשיו: ארבע תחנות, עם החיצים.')],
+        4: [T('المجسّم', 'The model', 'המודל'), T('الشمس والريح بين البيوت، ثم الدخول بينها.', 'Sun and wind between the houses, then the walk in.', 'שמש ורוח בין הבתים, ואז הכניסה ביניהם.')] };
+      S.forEach((st, i) => { const n = st[3]; if (seen[n]) return; seen[n] = 1; const nm = NAME[n] || [st[0], st[1]]; L.push([nm[0], nm[1], () => rhGo(i)]) });
       return L })()
   });
 
@@ -95,13 +97,13 @@ window.SecMenu = (() => {
      () => { stopYears(); press('#scaleLadder [data-k=karyan]') }, 4],
     [T('ادخل بين البيوت: المجسّم', 'Walk in: the model', 'להיכנס: המודל'),
      T('المجسّم ثلاثي الأبعاد. فيه السكشن الحر: نقطتان على البلان ويُرسم المقطع.', 'The 3D model. The free section is in it: two points on the plan and the cut is drawn.', 'המודל התלת-ממדי. בתוכו החתך החופשי: שתי נקודות על התוכנית והחתך נרשם.'),
-     () => { stopYears(); press('#go3d') }, 4],
+     () => { stopYears(); if (window.Rhamna && (Rhamna.on || Rhamna.on3d)) t(() => Rhamna.close()); if (!(window.View3D && View3D.active)) press('#go3d') }, 4],   /* 05.12: coming from sun and wind the model is already open, and a second press of #go3d closed it */
     [T('من يقرّر؟ · 1:1 000', 'Who decides? · 1:1 000', 'מי מחליט? · 1:1 000'),
      T('ثلاثة أطراف: السكان، الدولة، المستثمر. ما قابلنا السكان؛ ما نقوله عنهم من مسح بيير 2016–17 (372 مقابلة).', 'Three parties: the residents, the State, the investor. We did not meet the residents; what we say about them is from Beier\'s survey of 2016-17 (372 interviews).', 'שלושה צדדים: התושבים, המדינה, המשקיע. לא פגשנו את התושבים; מה שאנחנו אומרים עליהם הוא מסקר באייר 2016–17 (372 ראיונות).'),
      () => { stopYears(); lv = 'rh'; sub = 's1000'; paint(); flyTo('s1000') }, 5],
     [T('عن قرب · 1:250', 'Close up · 1:250', 'מקרוב · 1:250'),
      T('مكان واحد على البولفار: مدرسة وجامع وبيوت. القاعدة بحجم البيت.', 'One place on the boulevard: a school, a mosque and houses. The rule at the size of a house.', 'מקום אחד על השדרה: בית ספר, מסגד ובתים. הכלל בגודל של בית.'),
-     () => { stopYears(); lv = 'rh'; sub = 's250'; paint(); flyTo('s250') }, 6],
+     () => { stopYears(); lv = 'rh'; sub = 's250'; paint(); flyTo('s250'); if (window.Drawn) Drawn.open() }, 6],   /* 05.12: the close-up is the 3D drawing (drawn.js); the place on the boulevard stays behind it, with its sheet */
     [T('السؤال', 'The question', 'השאלה'),
      T('هل يمكن للكاريان أن يتجدد بمكانه، ضمن القانون، والجيران مع بعض؟', 'Can the karyan renew in place, within the law, with the neighbours together?', 'האם הקריאן יכול להתחדש במקומו, בתוך החוק, עם השכנים יחד?'),
      () => { stopYears(); rhState({ y: null }, () => { sub = null; paint(); showQ() }) }, 7]
@@ -154,7 +156,6 @@ window.SecMenu = (() => {
     const STEP_LEVEL = { 2: 'karyan', 3: 'karyan', 4: 'karyan', 5: 'karyan', 8: 's1000', 9: 's250' }, sk = window.Sheets && STEP_LEVEL[rhStep];
     nx.innerHTML = `<span class="rn" dir="ltr">${num} / 7</span><b>${S[rhStep][0]}</b><span class="rs">${S[rhStep][1]}</span>` +
       (sk ? `<button class="rsheet" data-sheet="${sk}" type="button">${sk === 'karyan' ? T('اللوحات', 'the sheets', 'הגיליונות') : T('اللوحة', 'the sheet', 'הגיליון')}</button>` : '') +
-      (rhStep === 8 && window.Drawn ? `<button class="rdraw" type="button">${T('الرسم', 'the drawing', 'השרטוט')}</button>` : '') +   /* 05.12: the piece the site draws itself (drawn.js) */
       (rhStep > 0 ? `<button data-g="-1" aria-label="${T('السابق', 'back', 'הקודם')}">${rtl ? '→' : '←'}</button>` : '') +
       (last ? '' : `<button data-g="1" class="nn" aria-label="${T('التالي', 'next', 'הבא')}">${rtl ? '←' : '→'}</button>`) +
       `<button data-g="x" aria-label="${T('إغلاق', 'close', 'סגירה')}">×</button>`;

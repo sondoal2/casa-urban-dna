@@ -529,8 +529,6 @@ window.Drawn = (() => {
 #drawnView svg.solid .bk,#drawnView svg.solid .fsl{display:none}
 #drawnView svg.print .fe,#drawnView svg.print .fr,#drawnView svg.print .fi,#drawnView svg.print .fiw{fill:#fff;fill-opacity:1}#drawnView svg.print .fs{fill:url(#dnHz);fill-opacity:1}
 #drawnView svg.print .bk,#drawnView svg.print .fsl{display:none}#drawnView svg.print .fg,#drawnView svg.print .fy{fill:none}
-#rhNext .rdraw{color:#F3F3ED;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#6E6E6A}
-#rhNext .rdraw:hover{color:#FFC20E}
 `;
   document.head.appendChild(css);
   let el = null, stage = null, paper = null, nameEl = null, hint = null, loadEl = null, togs = null, st = { s: 1, x: 0, y: 0 }, drag = null, skin = 'site', mode = 'ghost', info = null;
@@ -578,7 +576,6 @@ window.Drawn = (() => {
   function close() { if (el) el.hidden = true; if (location.hash === '#drawn') history.replaceState(null, '', location.pathname + location.search) }
   addEventListener('keydown', e => { if (e.key === 'Escape' && on()) { e.stopImmediatePropagation(); close() } }, true);
   addEventListener('casa:lang', () => { if (el) { label(); if (on() && D) render() } });
-  document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#rhNext .rdraw'); if (!b) return; e.stopPropagation(); open() });
   addEventListener('hashchange', () => { if (location.hash === '#drawn') open() });
   /* v2, 05.12: not on the window's load event. On the public site a first visit keeps loading for minutes behind the background preloads,
      and the address #drawn (and the data's own preload) waited for all of it. The page's scripts are all there at DOMContentLoaded. */
