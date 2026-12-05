@@ -100,10 +100,10 @@ window.SecMenu = (() => {
      () => { stopYears(); if (window.Rhamna && (Rhamna.on || Rhamna.on3d)) t(() => Rhamna.close()); if (!(window.View3D && View3D.active)) press('#go3d') }, 4],   /* 05.12: coming from sun and wind the model is already open, and a second press of #go3d closed it */
     [T('من يقرّر؟ · 1:1 000', 'Who decides? · 1:1 000', 'מי מחליט? · 1:1 000'),
      T('ثلاثة أطراف: السكان، الدولة، المستثمر. ما قابلنا السكان؛ ما نقوله عنهم من مسح بيير 2016–17 (372 مقابلة).', 'Three parties: the residents, the State, the investor. We did not meet the residents; what we say about them is from Beier\'s survey of 2016-17 (372 interviews).', 'שלושה צדדים: התושבים, המדינה, המשקיע. לא פגשנו את התושבים; מה שאנחנו אומרים עליהם הוא מסקר באייר 2016–17 (372 ראיונות).'),
-     () => { stopYears(); lv = 'rh'; sub = 's1000'; paint(); flyTo('s1000') }, 5],
+     () => { stopYears(); lv = 'rh'; sub = 's1000'; paint(); flyTo('s1000'); if (window.Drawn) Drawn.open('1000') }, 5],
     [T('عن قرب · 1:250', 'Close up · 1:250', 'מקרוב · 1:250'),
      T('مكان واحد على البولفار: مدرسة وجامع وبيوت. القاعدة بحجم البيت.', 'One place on the boulevard: a school, a mosque and houses. The rule at the size of a house.', 'מקום אחד על השדרה: בית ספר, מסגד ובתים. הכלל בגודל של בית.'),
-     () => { stopYears(); lv = 'rh'; sub = 's250'; paint(); flyTo('s250'); if (window.Drawn) Drawn.open() }, 6],   /* 05.12: the close-up is the 3D drawing (drawn.js); the place on the boulevard stays behind it, with its sheet */
+     () => { stopYears(); lv = 'rh'; sub = 's250'; paint(); flyTo('s250'); if (window.Drawn) Drawn.open('250') }, 6],   /* 05.12: the close-up is the 3D drawing (drawn.js); the place on the boulevard stays behind it, with its sheet */
     [T('السؤال', 'The question', 'השאלה'),
      T('هل يمكن للكاريان أن يتجدد بمكانه، ضمن القانون، والجيران مع بعض؟', 'Can the karyan renew in place, within the law, with the neighbours together?', 'האם הקריאן יכול להתחדש במקומו, בתוך החוק, עם השכנים יחד?'),
      () => { stopYears(); rhState({ y: null }, () => { sub = null; paint(); showQ() }) }, 7]

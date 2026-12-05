@@ -529,20 +529,35 @@ window.Drawn = (() => {
 #drawnView svg.solid .bk,#drawnView svg.solid .fsl{display:none}
 #drawnView svg.print .fe,#drawnView svg.print .fr,#drawnView svg.print .fi,#drawnView svg.print .fiw{fill:#fff;fill-opacity:1}#drawnView svg.print .fs{fill:url(#dnHz);fill-opacity:1}
 #drawnView svg.print .bk,#drawnView svg.print .fsl{display:none}#drawnView svg.print .fg,#drawnView svg.print .fy{fill:none}
+#drawnView svg .dnF{fill:var(--cut)}#drawnView svg g[data-name$="section - earth"] path{fill:url(#dnEarth)}#drawnView svg .strip{stroke:none}
+#drawnView svg[data-k="1"] .dnTP .to{stroke-width:.07}#drawnView svg[data-k="1"] .dnTP .ti{stroke-width:.035}#drawnView svg[data-k="4"] .dnTP .to{stroke-width:.045}#drawnView svg[data-k="4"] .dnTP .ti{stroke-width:.022}
+#drawnView svg[data-k="1"] .dnTS .to{stroke-width:.08}#drawnView svg[data-k="1"] .dnTS .ti,#drawnView svg[data-k="1"] .dnTS .tb{stroke-width:.04}#drawnView svg[data-k="1"] .dnTS .tk{stroke-width:.06}#drawnView svg[data-k="1"] .dnTS .rt{stroke-width:.05}#drawnView svg[data-k="1"] .dnTS .rtc{stroke-width:.3}
 `;
   document.head.appendChild(css);
-  let el = null, stage = null, paper = null, nameEl = null, hint = null, loadEl = null, togs = null, st = { s: 1, x: 0, y: 0 }, drag = null, skin = 'site', mode = 'ghost', info = null;
+  let el = null, stage = null, paper = null, nameEl = null, hint = null, loadEl = null, togs = null, st = { s: 1, x: 0, y: 0 }, drag = null, skin = 'site', mode = 'ghost', info = null, cur = '250';
+  /* v4, 05.12 (her call: the language on what is ready, a plan and sections, no more): her print sheets 03 (the square 1:1 000) and 05 (her 1:250 frame
+     in KARYAN -PLAN: mosque 1, school E101, the boulevard, her section line A-A) in this drawing's language; prep/sq_sheets.py makes them from the sheets. */
+  const DIM = { piece: [SW, SH, PX], '1000': [594, 841, 2.2], '250': [1994, 1065.99, 1] }, TXT = {};                 // mm, mm, px for a mm
+  const getSheet = key => TXT[key] ? Promise.resolve(TXT[key]) : fetch(`data/sq_sheet_${key}.svg?v=1`).then(r => { if (!r.ok) throw new Error(r.status); return r.text() }).then(t => (TXT[key] = t));
+  function dress(svg) {                                                                          // trees, roots under the cut tree, people, label strips
+    const k = +svg.dataset.k || 1, n = { trees: 0, cut: 0, people: 0 };
+    const tp = svg.querySelector('.dnTP'); if (tp) { const o = []; tp.querySelectorAll('circle').forEach((c, i) => o.push(treePlan(+c.getAttribute('cx'), +c.getAttribute('cy'), 1, +c.getAttribute('r'), i * 13 + 5))); n.trees = o.length; tp.innerHTML = `<g style="stroke:none">${o.join('')}</g>` }
+    svg.querySelectorAll('circle.dnTS').forEach((c, i) => { const X = +c.getAttribute('cx'), Y = +c.getAttribute('cy'), r = +c.getAttribute('r'); c.insertAdjacentHTML('afterend', `<g class="dnTS" style="stroke:none">${roots(X, Y, k, r, i + 3)}${tree(X, Y, k, +c.dataset.h, r, i + 3, k)}</g>`); c.remove(); n.cut++ });
+    const pp = svg.querySelector('.dnPP'); if (pp) { const o = []; if (k > 1) pp.querySelectorAll('circle').forEach(c => o.push(person(c.dataset.kind, +c.getAttribute('cx'), +c.getAttribute('cy'), k, +c.dataset.f))); n.people = o.length; pp.innerHTML = `<g style="stroke:none">${o.join('')}</g>` }
+    svg.querySelectorAll('g[data-name$="section - labels"] text').forEach(t => { const a = t.getAttribute('text-anchor'); t.insertAdjacentHTML('afterend', strip(+t.getAttribute('x'), +t.getAttribute('y'), t.textContent, +t.getAttribute('font-size'), a === 'middle' ? 'mid' : a === 'end' ? 'end' : 'start')); t.remove() });
+    return n;
+  }
   const apply = () => { paper.style.transform = `translate(${st.x}px,${st.y}px) scale(${st.s})` };
-  function fit() { const w = stage.clientWidth, h = stage.clientHeight - 42, s = Math.min(w / (SW * PX), h / (SH * PX)) * .985; st = { s, x: (w - SW * PX * s) / 2, y: 42 + (h - SH * PX * s) / 2 }; apply() }
+  function fit() { const [W, H, px] = DIM[cur], w = stage.clientWidth, h = stage.clientHeight - 42, s = Math.min(w / (W * px), h / (H * px)) * .985; st = { s, x: (w - W * px * s) / 2, y: 42 + (h - H * px * s) / 2 }; apply() }
   function zoomAt(k, cx, cy) { const s = Math.max(.15, Math.min(14, st.s * k)), r = s / st.s; st = { s, x: cx - (cx - st.x) * r, y: cy - (cy - st.y) * r }; apply() }
   function label() {
-    nameEl.textContent = T('الرسم · درب في الحي 1 · 1:250', 'the drawing · a derb of neighbourhood 1 · 1:250', 'השרטוט · דרב בשכונה 1 · 1:250');
+    nameEl.textContent = cur === '1000' ? T('السكان · المربع · مخطط وسكشن 1:1 000', 'the residents · the square · plan and section 1:1 000', 'התושבים · הריבוע · תכנית וחתך 1:1 000') : cur === '250' ? T('المسجد والمدرسة والبوليفارد · مخطط وسكشن 1:250', 'the mosque, the school, the boulevard · plan and section 1:250', 'המסגד, בית הספר והשדרה · תכנית וחתך 1:250') : T('الرسم · درب في الحي 1 · 1:250', 'the drawing · a derb of neighbourhood 1 · 1:250', 'השרטוט · דרב בשכונה 1 · 1:250');
     hint.textContent = T('العجلة تكبّر · السحب يحرّك · نقرتان: كل اللوحة', 'wheel zooms · drag moves · double-click: the whole sheet', 'גלגלת מגדילה · גרירה מזיזה · לחיצה כפולה: כל הגיליון');
-    togs.innerHTML = `<div class="dnTog"><button type="button" data-skin="site">${T('الموقع', 'site', 'אתר')}</button><button type="button" data-skin="print">${T('الطباعة', 'print', 'הדפסה')}</button></div><div class="dnTog" data-for="site"><button type="button" data-mode="ghost">${T('شفّاف', 'see-through', 'שקוף')}</button><button type="button" data-mode="solid">${T('مصمت', 'solid', 'אטום')}</button></div>`;
+    togs.innerHTML = `<div class="dnTog"><button type="button" data-skin="site">${T('الموقع', 'site', 'אתר')}</button><button type="button" data-skin="print">${T('الطباعة', 'print', 'הדפסה')}</button></div>` + (cur !== 'piece' ? '' : `<div class="dnTog" data-for="site"><button type="button" data-mode="ghost">${T('شفّاف', 'see-through', 'שקוף')}</button><button type="button" data-mode="solid">${T('مصمت', 'solid', 'אטום')}</button></div>`);
     paint();
   }
   function paint() {
-    el.classList.toggle('print', skin === 'print'); const svg = paper.querySelector('svg'); if (svg) svg.setAttribute('class', (skin === 'print' ? 'print solid' : mode));
+    el.classList.toggle('print', skin === 'print'); const svg = paper.querySelector('svg'); if (svg) svg.setAttribute('class', skin === 'print' ? 'print solid' : cur === 'piece' ? mode : 'site');
     togs.querySelectorAll('[data-skin]').forEach(b => b.classList.toggle('on', b.dataset.skin === skin)); togs.querySelectorAll('[data-mode]').forEach(b => b.classList.toggle('on', b.dataset.mode === mode));
     const m = togs.querySelector('[data-for=site]'); if (m) m.style.display = skin === 'site' ? '' : 'none';
   }
@@ -566,20 +581,26 @@ window.Drawn = (() => {
     addEventListener('resize', () => { if (on()) fit() });
   }
   const on = () => !!el && !el.hidden;
-  function render() { const s = sheet(); info = s.info; paper.innerHTML = s.svg; paint(); fitStrips() }
-  function open() {
+  function render() {
+    if (cur === 'piece') { const s = sheet(); info = s.info; paper.innerHTML = s.svg }
+    else { if (!TXT[cur]) return; paper.innerHTML = TXT[cur]; const svg = paper.querySelector('svg'), [W, H, px] = DIM[cur]; svg.setAttribute('width', W * px); svg.setAttribute('height', H * px); info = Object.assign({ sheet: cur }, dress(svg)) }
+    paint(); fitStrips();
+  }
+  function open(key) {
+    if (DIM[key]) cur = key;
     if (!el) build(); el.hidden = false; label(); fit();
-    if (D) { render(); return true }
-    loadEl.hidden = false; load().then(() => { loadEl.hidden = true; if (on()) { render(); fit() } }).catch(() => { loadEl.textContent = T('تعذّر تحميل بيانات المخطط', 'the scheme’s data did not load', 'נתוני התכנית לא נטענו') });
+    if (cur === 'piece' ? D : TXT[cur]) { render(); return true }
+    paper.innerHTML = ''; info = null; loadEl.textContent = '…'; loadEl.hidden = false;
+    (cur === 'piece' ? load() : getSheet(cur)).then(() => { loadEl.hidden = true; if (on()) { render(); fit() } }).catch(() => { loadEl.textContent = T('تعذّر تحميل الرسم', 'the drawing did not load', 'השרטוט לא נטען') });
     return true;
   }
   function close() { if (el) el.hidden = true; if (location.hash === '#drawn') history.replaceState(null, '', location.pathname + location.search) }
   addEventListener('keydown', e => { if (e.key === 'Escape' && on()) { e.stopImmediatePropagation(); close() } }, true);
-  addEventListener('casa:lang', () => { if (el) { label(); if (on() && D) render() } });
+  addEventListener('casa:lang', () => { if (el) { label(); if (on() && cur === 'piece' && D) render() } });
   addEventListener('hashchange', () => { if (location.hash === '#drawn') open() });
   /* v2, 05.12: not on the window's load event. On the public site a first visit keeps loading for minutes behind the background preloads,
      and the address #drawn (and the data's own preload) waited for all of it. The page's scripts are all there at DOMContentLoaded. */
-  const boot = () => { (window.requestIdleCallback || (fn => setTimeout(fn, 2500)))(() => load().catch(() => {}), { timeout: 6000 }); if (location.hash === '#drawn') open() };
+  const boot = () => { (window.requestIdleCallback || (fn => setTimeout(fn, 2500)))(() => getSheet('250').then(() => getSheet('1000')).catch(() => {}), { timeout: 6000 }); if (location.hash === '#drawn') open() };
   if (document.readyState === 'loading') addEventListener('DOMContentLoaded', boot); else boot();
-  return { open, close, load, get on() { return on() }, get info() { return info }, set(k, v) { if (k === 'skin') skin = v; if (k === 'mode') mode = v; if (el) paint() } };
+  return { open, close, load, get on() { return on() }, get info() { return info }, get sheet() { return cur }, set(k, v) { if (k === 'skin') skin = v; if (k === 'mode') mode = v; if (el) paint() } };
 })();
