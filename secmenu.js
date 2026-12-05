@@ -59,7 +59,13 @@ window.SecMenu = (() => {
     // the interests live inside the karyan, and the 3D model too, since the scale strip at the foot is gone
     /* 04.12 (2nd) her note: the four fabrics are not titles in this list; they come with the fabric layer in Morphology */
     city: CITY().map(([k, n]) => [n, '', () => cityGo(k)]),
-    rh: RH().map((st, i) => [st[0], st[1], () => rhGo(i)])
+    /* 05.12, her note «وين ال 3 دي؟ كل الحشو موجود الا المهم»: the drawing (drawn.js: plan, section, the cut axonometric) has its own line in
+       this list, right after the schemes it is cut from. It is not a step of the walk: it opens over «من يقرّر؟» and closes back onto it. */
+    rh: (() => { const L = RH().map((st, i) => [st[0], st[1], () => rhGo(i)]);
+      if (window.Drawn) L.splice(9, 0, [T('الدرب ثلاثي الأبعاد · 1:250', 'The derb in 3D · 1:250', 'הדרב בתלת־ממד · 1:250'),
+        T('درب في الحي 1 وبيوته: مخطط، سكشن، وأكسونومتري مقطوع على السكشن.', 'A derb of neighbourhood 1 and its houses: plan, section, and an axonometric cut along the section.', 'דרב בשכונה 1 ובתיו: תכנית, חתך ואקסונומטריה חתוכה לאורך החתך.'),
+        () => { rhGo(8); Drawn.open() }]);
+      return L })()
   });
 
 
