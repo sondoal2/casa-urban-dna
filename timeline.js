@@ -281,6 +281,18 @@ html[dir=rtl] #tlCard .ev bdi{text-align:right}
 #tlCard .src{margin-top:12px;font-size:10px;line-height:1.5;color:#6e6e6a}
 #tlCard .src a{color:inherit}
 #tlRail .ax .evd{cursor:pointer}
+body.tlDoc #tlCard{opacity:0!important;pointer-events:none}
+#tlCap{position:fixed;z-index:41;pointer-events:none;color:#F3F3ED;opacity:0;transition:opacity .5s;font:500 19px/1.45 'Readex Pro','Noto Kufi Arabic',Arial,sans-serif;text-shadow:0 0 14px #0A0A0A,0 0 4px #0A0A0A,0 0 2px #0A0A0A}
+#tlCap.on{opacity:1}
+#tlCap.sc{max-width:380px}
+#tlCap.sc p{margin:0}
+#tlCap.sc.k p{color:#FFC20E}
+#tlCap small{display:block;margin-top:8px;font:400 11px/1.4 'Readex Pro','Noto Kufi Arabic',Arial,sans-serif;color:#a6a7ab}
+#tlCap.ch{left:50%!important;top:42%!important;transform:translate(-50%,-50%);text-align:center;width:min(720px,80vw)}
+#tlCap.ch .fl{display:flex;gap:12px;justify-content:center;margin-bottom:18px}
+#tlCap.ch .fl svg{width:90px;height:60px;display:block}
+#tlCap.ch h2{margin:0;font:600 44px/1.15 'Readex Pro','Noto Kufi Arabic',Arial,sans-serif}
+#tlCap.ch .yr{display:block;margin-top:10px;font:400 16px Arial,sans-serif;color:#a6a7ab}
 #tlHead{position:fixed;top:78px;left:50%;transform:translateX(-50%);z-index:29;text-align:center;pointer-events:none;color:#F3F3ED;text-shadow:0 0 10px #0A0A0A,0 0 3px #0A0A0A;max-width:min(760px,calc(100vw - 700px))}
 #tlHead b{display:block;font:600 30px/1.15 'Readex Pro','Noto Kufi Arabic',Arial,sans-serif}
 #tlHead small{display:block;margin-top:6px;font:400 11px/1.4 'Readex Pro','Noto Kufi Arabic',Arial,sans-serif;color:#a6a7ab}
@@ -317,12 +329,59 @@ body.tlOpen #moment13,body.tlOpen #drawer13,body.tlOpen #timeline13,body.tlOpen 
  /* ---------- documentary ---------- */
  const doc={tok:0,b:null,run:false,raf:0};
  const sleep=(ms,t)=>new Promise((res,rej)=>setTimeout(()=>t===doc.tok?res():rej('stop'),ms));
- async function yearTo(y,t){while(year!==y){if(t!==doc.tok)throw 'stop';setYear(year+Math.sign(y-year));await sleep(Math.abs(y-year)>12?28:70,t)}}
+ async function yearTo(y,t){while(year!==y){if(t!==doc.tok)throw 'stop';setYear(year+Math.sign(y-year));await sleep(Math.abs(y-year)>12?12:34,t)}}
+ /* 05.12.2026 her note: «الدوكيومنتري بطيء… لما نجي مثلا لايكو شار يظهر نص كم جملة يشرح واسهم واشياء حتى لو ما في معلق الواحد لازم يفهم».
+    So the documentary is a silent film: faster, the side card hides, each era opens with its title and flag in the middle of the screen,
+    and at each stop one or two sentences stand on the map with a line and a ring on the place they speak of (yellow when it is the
+    karyan's story). Sources as in the card, plus (English Wikipedia, read 05.12.2026): Henri Prost (invited by Lyautey in 1913; "Prost's
+    1917 development and extension plan for Casablanca"), Hubous (development from 1916; Prost's team builds a "nouvelle ville indigène"
+    for Muslims), Michel Écochard (head of urban planning 1946–1952; the 8×8 m model for the rural exodus; Carrières Centrales late 1940s –
+    early 1950s); Kasmi 1994 for the 1955 split. Places: as for the icons above; the medina = the 1955 map's "Ancienne médina"; Karyan
+    Thomas = demolition_v4 D0061. */
+ const SC=[
+  [1900,[-2300,18600],0,['هذه هي المدينة سنة 1900: المدينة القديمة عند الميناء، حوالي 10,000 نسمة أواخر ثمانينيات القرن التاسع عشر.','This is the whole city in 1900: the old medina by the port, about 10,000 people at the end of the 1880s.','זו כל העיר ב-1900: העיר העתיקה ליד הנמל, כ-10,000 תושבים בסוף שנות ה-80 של המאה ה-19.'],['Cas']],
+  [1907,[-683,18436],0,['هنا، على شاطئ سيدي بليوط، تنزل القوات الفرنسية في غشت 1907 بعد أن تقصف السفن المدينة. يموت ما بين 1,500 و7,000 مغربي.','Here, on Sidi Belyout beach, French troops land in August 1907 after ships bombard the city. Between 1,500 and 7,000 Moroccans die.','כאן, בחוף סידי בליוט, נוחתים חיילים צרפתים באוגוסט 1907, אחרי שספינות מפגיזות את העיר. בין 1,500 ל-7,000 מרוקאים נהרגים.'],['Bomb']],
+  [1912,null,0,['30 مارس 1912، معاهدة فاس: يصير المغرب محمية فرنسية.','30 March 1912, the Treaty of Fez: Morocco becomes a French protectorate.','30 במרץ 1912, הסכם פאס: מרוקו הופכת לחסות צרפתית.'],['Fes','FP']],
+  [1916,[-550,15300],0,['منذ 1916 يبني فريق المخطِّط هنري بروست حي الحبوس هنا: «مدينة أهلية جديدة» للمسلمين.','From 1916 the planner Henri Prost\'s team builds the Habous here: a "new native town" for Muslims.','מ-1916 הצוות של המתכנן אנרי פרוסט בונה כאן את החבוס: "עיר ילידית חדשה" למוסלמים.'],['Hub']],
+  [1917,[-1000,17400],0,['دعا ليوطي بروست سنة 1913؛ ومخططه لتنمية الدار البيضاء وتوسيعها يعود إلى 1917.','Lyautey invited Prost in 1913; his development and extension plan for Casablanca dates from 1917.','ליוטה הזמין את פרוסט ב-1913; תוכנית הפיתוח וההרחבה שלו לקזבלנקה היא מ-1917.'],['Prost']],
+  [1942,[-1052,19228],0,['8 نونبر 1942: ينزل الحلفاء (عملية الشعلة)، وتدور معركة بحرية أمام الميناء.','8 November 1942: the Allies land (Operation Torch) and a sea battle is fought off the port.','8 בנובמבר 1942: בעלות הברית נוחתות (מבצע לפיד) וקרב ימי מתנהל מול הנמל.'],['Nav']],
+  [1943,[-6886,16544],0,['يناير 1943، أنفا: يلتقي روزفلت وتشرشل هنا، ويحضر السلطان محمد الخامس أيضًا.','January 1943, Anfa: Roosevelt and Churchill meet here; Sultan Muhammad V also attends.','ינואר 1943, אנפה: רוזוולט וצ׳רצ׳יל נפגשים כאן; גם הסולטן מוחמד החמישי נוכח.'],['Conf']],
+  [1946,[3261,16845],1,['من 1946 إلى 1952 يدير ميشيل إيكوشار التخطيط العمراني. نموذجه للسكن 8×8 م جواب على الهجرة القروية، ويُبنى هنا في كاريان سنطرال.','1946–1952: Michel Écochard heads urban planning. His 8×8 m housing model answers the rural exodus; it is built here, at Carrières Centrales.','מ-1946 עד 1952 מישל אקושאר עומד בראש תכנון הערים. מודל הדיור שלו, 8×8 מ׳, עונה להגירה מהכפר; הוא נבנה כאן, בקרייר סנטרל.'],['Eco']],
+  [1952,[3261,16845],1,['7 و8 دجنبر 1952: تنتفض كاريان سنطرال بعد اغتيال النقابي فرحات حشاد في تونس.','7–8 December 1952: Carrières Centrales rises after the trade unionist Farhat Hached is killed in Tunis.','7–8 בדצמבר 1952: קרייר סנטרל מתקוממת אחרי שאיש האיגודים פרחאת חשאד נרצח בתוניס.'],['U52']],
+  [1955,null,1,['1955: الأوروبيون في المركز والغرب (أبيض)، والمغاربة في المدن القديمة والأحياء الجديدة (رمادي)، والصفيح على الأطراف (أصفر).','1955: Europeans in the centre and the west (white), Moroccans in the medinas and new estates (grey), shantytowns at the edges (yellow).','1955: האירופים במרכז ובמערב (לבן), המרוקאים בערים העתיקות ובשכונות החדשות (אפור), הפחונים בשוליים (צהוב).'],['K94']],
+  [1956,null,0,['2 مارس 1956: الاستقلال. تعيد إسبانيا الشمال في 7 أبريل، وتعود طنجة في 29 أكتوبر.','2 March 1956: independence. Spain returns the north on 7 April; Tangier returns on 29 October.','2 במרץ 1956: עצמאות. ספרד מחזירה את הצפון ב-7 באפריל; טנג׳יר חוזרת ב-29 באוקטובר.'],['FP','Sp','Tan']],
+  [1965,null,0,['مارس 1965 ويونيو 1981: انتفاضات في شوارع المدينة، الثانية على أسعار الغذاء.','March 1965 and June 1981: riots in the city\'s streets, the second over the price of food.','מרץ 1965 ויוני 1981: מהומות ברחובות העיר, השנייה על מחירי המזון.'],['R65','R81']],
+  [1993,[-3152,19586],0,['30 غشت 1993: يُدشَّن مسجد الحسن الثاني هنا على الساحل.','30 August 1993: the Hassan II Mosque is inaugurated, here on the coast.','30 באוגוסט 1993: מסגד חסן השני נחנך, כאן על החוף.'],['Mos']],
+  [2003,[8200,17600],1,['16 ماي 2003: تفجيرات انتحارية تقتل 45 شخصًا في الدار البيضاء. المهاجمون جاؤوا من هنا: كاريان طوما، سيدي مومن.','16 May 2003: suicide bombings kill 45 people in Casablanca. The attackers came from here: Karyan Thomas, Sidi Moumen.','16 במאי 2003: פיגועי התאבדות הורגים 45 בני אדם בקזבלנקה. המפגעים באו מכאן: קריאן תומא, סידי מומן.'],['B03','TZ']],
+  [2004,[8200,17600],1,['سنة 2004 يطلق المغرب البرنامج الوطني «مدن بدون صفيح».','In 2004 Morocco launches the national programme "Villes sans bidonvilles".','ב-2004 מרוקו משיקה את התוכנית הלאומית "ערים ללא שכונות פחונים".'],['TZ']]];
+ Object.assign(SRC,{Prost:['هنري بروست','Henri Prost','אנרי פרוסט','Henri_Prost'],Eco:['ميشيل إيكوشار','Michel Écochard','מישל אקושאר','Michel_%C3%89cochard'],
+  Hub:['الحبوس','Hubous','החבוס','Hubous'],K94:['قاسمي 1994 (المخطط المديري 1975)','Kasmi 1994 (Schéma directeur 1975)','קסמי 1994 (Schéma directeur 1975)',null]});
+ function capEl(){let c=document.getElementById('tlCap');if(!c){c=document.createElement('div');c.id='tlCap';document.body.appendChild(c)}return c}
+ function capOff(){const c=document.getElementById('tlCap');if(c){c.classList.remove('on')}cancelAnimationFrame(doc.raf2);const ln=document.getElementById('tlLink');if(ln&&!doc.b)ln.innerHTML=''}
+ // a chapter: the flag(s) and the era's name in the middle of the screen
+ async function chapter(p,t){const c=capEl();c.className='ch';
+  c.innerHTML=`<div class="fl">${p.fl(p.y0).map(([k,a])=>`<svg viewBox="0 0 54 36" style="opacity:${a}">${FLAG[k]}</svg>`).join('')}</div><h2>${esc(T(...p.t))}</h2><span class="yr"><bdi dir="ltr">${p.y0} – ${p.y1>2026?'':p.y1-(p.y1===2003?1:0)}</bdi></span>`;
+  void c.offsetWidth;c.classList.add('on');await sleep(2300,t);capOff();await sleep(350,t)}
+ // a scene: one or two sentences on the map, a line and a ring on the place
+ async function scene(sc,t){const [y,at,k,txt,src]=sc;if(at){const d=3200;await fly([at[0]-d*1.7,at[1]-d,at[0]+d*1.7,at[1]+d],900,t)}else await fly(HOME,800,t);
+  const c=capEl(),s=T(...txt),col=k?'#FFC20E':'#F3F3ED';c.className=k?'sc k':'sc';
+  c.innerHTML=`<p>${esc(s)}</p><small>${src.map(q=>{const r=SRC[q];return (r[3]?T('ويكيبيديا: ','Wikipedia: ','ויקיפדיה: '):'')+T(r[0],r[1],r[2])}).map(esc).join(' · ')}</small>`;
+  let ln=document.getElementById('tlLink');if(!ln){ln=document.createElementNS('http://www.w3.org/2000/svg','svg');ln.id='tlLink';document.body.appendChild(ln)}
+  const place=()=>{const w=c.offsetWidth,h=c.offsetHeight;
+   if(!at){c.style.left=(innerWidth-w)/2+'px';c.style.top=(innerHeight-h-130)+'px';ln.innerHTML='';return}
+   const [X,Yp]=screen(at[0],at[1]);let x=X<innerWidth/2?X+110:X-110-w,yy=Yp-h-50;x=Math.max(330,Math.min(innerWidth-w-90,x));yy=Math.max(90,Math.min(innerHeight-h-120,yy));
+   c.style.left=x+'px';c.style.top=yy+'px';const ex=x>X?x-8:x+w+8,ey=yy+h*.5;
+   ln.innerHTML=`<line x1="${X}" y1="${Yp}" x2="${ex}" y2="${ey}" stroke="${col}" stroke-width="1.2"/><circle cx="${X}" cy="${Yp}" r="22" fill="none" stroke="${col}" stroke-width="2"/><circle cx="${X}" cy="${Yp}" r="3" fill="${col}"/>`;doc.raf2=requestAnimationFrame(place)};
+  cancelAnimationFrame(doc.raf2);void c.offsetWidth;place();c.classList.add('on');await sleep(2000+s.length*38,t);capOff();await sleep(300,t)}
  const HOME=[-9725.897,8018.927,5274.103,23018.927],WIDE=[-14225.9,3518.9,9774.1,27518.9];   // WIDE: before 1912, so the empty land reads as 'not yet city'
  async function fly(box,ms,t){if(window.Ex13?.fly)Ex13.fly(box,ms);await sleep(ms+80,t)}
  function steps(){const S=[];for(const e of extents())if(e.y>=1900)S.push({y:e.y,k:0,ring:e});
-  for(const p of PLANS)S.push({y:p[0],k:1,plan:p});for(const e of EV)S.push({y:e[0],k:2,ev:e});for(const p of PER)if(p.y0>1900)S.push({y:p.y0,k:-1,per:p});
-  for(const b of marks())S.push({y:b.year,k:3,b});return S.sort((a,b)=>a.y-b.y||a.k-b.k)}
+  for(const p of PLANS)S.push({y:p[0],k:1,plan:p});for(const p of PER)if(p.y0>1900)S.push({y:p.y0,k:-1,per:p});
+  for(const sc of SC)if(sc[0]>1900)S.push({y:sc[0],k:2,sc});
+  for(const e of EV)if(!SC.some(sc=>sc[0]===e[0]))S.push({y:e[0],k:2.5,ev:e});   // events with no scene pass as a line on the rail
+  // the photos: one landmark per era, so the film keeps moving
+  const seen=new Set();for(const b of marks()){const p=perOf(b.year).y0;if(seen.has(p))continue;seen.add(p);S.push({y:b.year,k:3,b})}
+  return S.sort((a,b)=>a.y-b.y||a.k-b.k)}
  function photo(b){let f=document.getElementById('tlPhoto'),ln=document.getElementById('tlLink');
   if(!b){f?.classList.remove('on');cancelAnimationFrame(doc.raf);if(ln)ln.innerHTML='';return}
   if(!f){f=document.createElement('figure');f.id='tlPhoto';document.body.appendChild(f)}
@@ -337,20 +396,21 @@ body.tlOpen #moment13,body.tlOpen #drawer13,body.tlOpen #timeline13,body.tlOpen 
  function stopBtn(on){let b=document.getElementById('tlStop');if(!on){b?.remove();return}
   if(!b){b=document.createElement('button');b.id='tlStop';b.onclick=()=>stopDoc();document.body.appendChild(b)}
   b.innerHTML=`■ ${L('إيقاف','STOP')}<small>Esc</small>`}
- async function play(){stopDoc();const t=++doc.tok;doc.run=true;stopBtn(true);plan=null;playBtn();
-  try{if(year>=2020)setYear(1900);await fly(year<1912?WIDE:HOME,900,t);await sleep(6500,t);
+ async function play(){stopDoc();const t=++doc.tok;doc.run=true;document.body.classList.add('tlDoc');stopBtn(true);plan=null;playBtn();
+  try{if(year>=2020)setYear(1900);await fly(year<1912?WIDE:HOME,700,t);await chapter(perOf(year),t);if(year<=1900)await scene(SC[0],t);
    for(const st of steps().filter(q=>q.y>=year)){await yearTo(st.y,t);
-    if(st.ring){line=L(`المدينة المبنية ≈${fmt(st.ring.km2,st.ring.km2<10?1:0)} كم²`,`built city ≈${fmt(st.ring.km2,st.ring.km2<10?1:0)} km²`);head();await sleep(1500,t)}
-    else if(st.plan){plan=st.plan;line='';head();axis();onChange();await sleep(2600,t);plan=null;axis();onChange()}
-    else if(st.per){line='';head();card();await fly(st.y<1912?WIDE:HOME,900,t);await sleep(6500,t)}
-    else if(st.ev){line=st.ev[1]+' · '+T(st.ev[2],st.ev[3],st.ev[4]);head();await sleep(line.length>60?2400:1800,t)}
-    else if(st.b){const b=st.b,d=1100;line=Locale.language==='ar'&&b.ar?b.ar:b.name;head();await sleep(400,t);
-     await fly([b.c[0]-d,b.c[1]-d,b.c[0]+d,b.c[1]+d],1500,t);doc.b=b;onChange();photo(b);await sleep(5200,t);
-     photo(null);doc.b=null;onChange();await fly(HOME,1300,t);await sleep(500,t)}
+    if(st.ring){line=L(`المدينة المبنية ≈${fmt(st.ring.km2,st.ring.km2<10?1:0)} كم²`,`built city ≈${fmt(st.ring.km2,st.ring.km2<10?1:0)} km²`);head();await sleep(700,t)}
+    else if(st.plan){plan=st.plan;line='';head();axis();onChange();await sleep(1700,t);plan=null;axis();onChange()}
+    else if(st.per){line='';head();card();await fly(st.y<1912?WIDE:HOME,700,t);await chapter(st.per,t)}
+    else if(st.sc){line='';head();await scene(st.sc,t)}
+    else if(st.ev){line=st.ev[1]+' · '+T(st.ev[2],st.ev[3],st.ev[4]);head();await sleep(1100,t)}
+    else if(st.b){const b=st.b,d=1100;line=Locale.language==='ar'&&b.ar?b.ar:b.name;head();
+     await fly([b.c[0]-d,b.c[1]-d,b.c[0]+d,b.c[1]+d],1000,t);doc.b=b;onChange();photo(b);await sleep(3200,t);
+     photo(null);doc.b=null;onChange();await fly(HOME,900,t)}
     line='';head()}
-   await yearTo(Y1,t);line=L('كل الحلقات معًا: خريطة النمو','All the rings together: the growth map');head();await sleep(4000,t);stopDoc()}
+   await yearTo(Y1,t);line=L('كل الحلقات معًا: خريطة النمو','All the rings together: the growth map');head();await sleep(3000,t);stopDoc()}
   catch(e){if(e!=='stop')console.error(e)}}
- function stopDoc(){doc.tok++;doc.run=false;doc.b=null;line='';photo(null);stopBtn(false);playBtn();if(rail){head();onChange()}}
+ function stopDoc(){doc.tok++;doc.run=false;doc.b=null;line='';capOff();photo(null);document.body.classList.remove('tlDoc');stopBtn(false);playBtn();if(rail){head();onChange()}}
  function playBtn(){const b=rail?.querySelector('.play');if(b)b.textContent=doc.run?'■ '+L('إيقاف','Stop'):'▶ '+L('وثائقي','Documentary')}
  const onKey=e=>{if(e.key==='Escape'&&doc.run){e.preventDefault();e.stopPropagation();stopDoc()}
   else if(rail&&!doc.run&&(e.key==='ArrowDown'||e.key==='ArrowUp')&&!e.target.closest('input,textarea')){e.preventDefault();setYear(year+(e.key==='ArrowDown'?1:-1)*(e.shiftKey?10:1))}};
