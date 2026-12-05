@@ -559,7 +559,7 @@ html[lang=ar] #tourText,html[lang=he] #tourText{font:300 25px/1.7 'Noto Kufi Ara
   // a press on a sheet's yellow square (plan2d.js) is the same as its step in the walk
   const LEVEL_STEP = { district: 1, karyan: 2, s1000: 8, s250: 9 };
   function goLevel(k) { const i = LEVEL_STEP[k]; if (i === undefined) return false; lv = 'rh'; rhGo(i); return true }
-  return { open: openMenu, close: closeMenu, tour: () => tourShow(0), get openK() { return openK }, paint: () => paint(), goLevel };
+  return { open: openMenu, close: closeMenu, tour: () => tourShow(0), get openK() { return openK }, paint: () => paint(), goLevel, get level() { return lv }, get sub() { return sub } };
 })();
 
 /* 02.12 her call: no grey caption under the menu items (MAPPING, ER-RHAMNA, CITY) */

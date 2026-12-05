@@ -537,7 +537,7 @@ window.Drawn = (() => {
   let el = null, stage = null, paper = null, nameEl = null, hint = null, loadEl = null, togs = null, st = { s: 1, x: 0, y: 0 }, drag = null, skin = 'site', mode = 'ghost', info = null, cur = '250';
   /* v4, 05.12 (her call: the language on what is ready, a plan and sections, no more): her print sheets 03 (the square 1:1 000) and 05 (her 1:250 frame
      in KARYAN -PLAN: mosque 1, school E101, the boulevard, her section line A-A) in this drawing's language; prep/sq_sheets.py makes them from the sheets. */
-  const DIM = { piece: [SW, SH, PX], '1000': [594, 841, 2.2], '250': [1994, 1065.99, 1] }, TXT = {};                 // mm, mm, px for a mm
+  const DIM = { piece: [SW, SH, PX], axo: [841, 594, 2.2], '1000': [594, 841, 2.2], '250': [1994, 1065.99, 1] }, TXT = {};                 // mm, mm, px for a mm
   const getSheet = key => TXT[key] ? Promise.resolve(TXT[key]) : fetch(`data/sq_sheet_${key}.svg?v=1`).then(r => { if (!r.ok) throw new Error(r.status); return r.text() }).then(t => (TXT[key] = t));
   function dress(svg) {                                                                          // trees, roots under the cut tree, people, label strips
     const k = +svg.dataset.k || 1, n = { trees: 0, cut: 0, people: 0 };
@@ -551,7 +551,7 @@ window.Drawn = (() => {
   function fit() { const [W, H, px] = DIM[cur], w = stage.clientWidth, h = stage.clientHeight - 42, s = Math.min(w / (W * px), h / (H * px)) * .985; st = { s, x: (w - W * px * s) / 2, y: 42 + (h - H * px * s) / 2 }; apply() }
   function zoomAt(k, cx, cy) { const s = Math.max(.15, Math.min(14, st.s * k)), r = s / st.s; st = { s, x: cx - (cx - st.x) * r, y: cy - (cy - st.y) * r }; apply() }
   function label() {
-    nameEl.textContent = cur === '1000' ? T('السكان · المربع · مخطط وسكشن 1:1 000', 'the residents · the square · plan and section 1:1 000', 'התושבים · הריבוע · תכנית וחתך 1:1 000') : cur === '250' ? T('المسجد والمدرسة والبوليفارد · مخطط وسكشن 1:250', 'the mosque, the school, the boulevard · plan and section 1:250', 'המסגד, בית הספר והשדרה · תכנית וחתך 1:250') : T('الرسم · درب في الحي 1 · 1:250', 'the drawing · a derb of neighbourhood 1 · 1:250', 'השרטוט · דרב בשכונה 1 · 1:250');
+    nameEl.textContent = cur === 'axo' ? T('السكان · المربع · أكسونومتري 1:1 000 (تجربة)', 'the residents · the square · axonometric 1:1 000 (trial)', 'התושבים · הריבוע · אקסונומטריה 1:1 000 (ניסיון)') : cur === '1000' ? T('السكان · المربع · مخطط وسكشن 1:1 000', 'the residents · the square · plan and section 1:1 000', 'התושבים · הריבוע · תכנית וחתך 1:1 000') : cur === '250' ? T('المسجد والمدرسة والبوليفارد · مخطط وسكشن 1:250', 'the mosque, the school, the boulevard · plan and section 1:250', 'המסגד, בית הספר והשדרה · תכנית וחתך 1:250') : T('الرسم · درب في الحي 1 · 1:250', 'the drawing · a derb of neighbourhood 1 · 1:250', 'השרטוט · דרב בשכונה 1 · 1:250');
     hint.textContent = T('العجلة تكبّر · السحب يحرّك · نقرتان: كل اللوحة', 'wheel zooms · drag moves · double-click: the whole sheet', 'גלגלת מגדילה · גרירה מזיזה · לחיצה כפולה: כל הגיליון');
     togs.innerHTML = `<div class="dnTog"><button type="button" data-skin="site">${T('الموقع', 'site', 'אתר')}</button><button type="button" data-skin="print">${T('الطباعة', 'print', 'הדפסה')}</button></div>` + (cur !== 'piece' ? '' : `<div class="dnTog" data-for="site"><button type="button" data-mode="ghost">${T('شفّاف', 'see-through', 'שקוף')}</button><button type="button" data-mode="solid">${T('مصمت', 'solid', 'אטום')}</button></div>`);
     paint();
