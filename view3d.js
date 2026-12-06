@@ -481,6 +481,8 @@ function placeMo(){if(!moEl||moEl.hidden||!IP||!SC||!MO)return;const g=IP.grid,c
  else if(axo){const q=[P(g.ox,g.oy),P(E,g.oy),P(E,N),P(g.ox,N)],xs=q.map(a=>a[0]),ys=q.map(a=>a[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
   st('.moGr',{left:Math.max(x0-40,m)+'px',top:Math.max(y0,64)+'px'});st('.moGs',{left:Math.min(x1+44,W-m)+'px',top:Math.min(y1+16,H-200)+'px',transform:'translate(0,0)'});st('.moLg',{left:Math.max(x0-40,m)+'px',top:Math.min(y1+16,H-240)+'px',transform:'translate(-100%,0)'})}
  else{st('.moGr',{left:(m+8)+'px',top:'84px'});st('.moGs',{left:(W-m-8)+'px',top:(H-100)+'px',transform:'translate(0,-100%)'});st('.moLg',{left:(m+8)+'px',top:(H-100)+'px',transform:'translate(-100%,-100%)'})}
+ /* 06.12 (her «مقلتشة»): when the square is small on the screen the residents' group and the legend fell on each other: the legend steps below the group */
+ {const gr=moEl.querySelector('.moGr'),lg=moEl.querySelector('.moLg');if(gr&&lg){const A=gr.getBoundingClientRect(),B=lg.getBoundingClientRect();if(B.top<A.bottom+10&&B.bottom>A.top-10&&B.left<A.right&&B.right>A.left)lg.style.top=(parseFloat(lg.style.top)+A.bottom+12-B.top)+'px'}}
  /* the front line is drawn over the plan; in 3D it lies on the ground and the houses standing on it hide it */
  const lm=MO.userData.line.material;if(lm.depthTest===!!planOn){lm.depthTest=!planOn;lm.needsUpdate=true}}
 /* 3D = the axo of the lifted piece (like the schemes), framed on the square */

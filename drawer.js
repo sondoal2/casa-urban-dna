@@ -1,14 +1,15 @@
-/* drawer.js (05.12.2026, her call: «البلان والسكشن تظهر من زر على الشمال على الجنب»): one tab on the left edge while the KARYAN level is open;
+/* v3, 06.12: the residents' rules in 8 steps (strip + moving), both schemes at 1:1 000 and 1:250 in the examples' language (her newest courtyard plan for the investor).
+   drawer.js (05.12.2026, her call: «البلان والسكشن تظهر من زر على الشمال على الجنب»): one tab on the left edge while the KARYAN level is open;
    it slides out the plans, sections and axonometrics of each scale: the karyan 1:2 000, the residents 1:1 000, the investor and the State (her
    classmate's work), the close-up 1:250. Images = her PDFs of 05.12 in the dark language (dark on the site, the PDFs stay the light print). */
 window.Drawer = (() => {
   const T = (ar, en, he) => { const l = window.Locale ? Locale.language : 'ar'; return l === 'ar' ? ar : l === 'he' ? he : en };
-  const V = '?v=2', IMG = n => `img/drw/${n}.jpg${V}`, TH = n => `img/drw/${n}_t.jpg${V}`;
+  const V = '?v=3', IMG = n => `img/drw/${n.includes('.') ? n : n + '.jpg'}${V}`, TH = n => `img/drw/${n}_t.jpg${V}`;
   const GROUPS = () => [
     ['karyan', T('الكاريان · 1:2 000', 'The karyan · 1:2 000', 'הקריאן · 1:2 000'), [['karyan_plan', T('المخطط', 'plan', 'תכנית')], ['karyan_sections', T('السكشنات', 'sections', 'חתכים')]]],
-    ['s1000', T('السكان · 1:1 000', 'The residents · 1:1 000', 'התושבים · 1:1 000'), [['residents_sheet', T('المخطط والسكشن', 'plan and section', 'תכנית וחתך'), '1000'], ['residents_axo', T('أكسونومتري', 'axonometric', 'אקסונומטריה'), 'axo']]],
-    ['inv', T('المستثمر والدولة', 'The investor and the State', 'המשקיע והמדינה'), [['investor_axo', T('أكسونومتري', 'axonometric', 'אקסונומטריה')], ['investor_state_sections', T('السكشنات', 'sections', 'חתכים')], ['state_rules', T('قواعد الدولة', 'the State’s rules', 'כללי המדינה')]]],
-    ['s250', T('عن قرب · 1:250', 'Close up · 1:250', 'מקרוב · 1:250'), [['residents_250', T('المخطط والسكشن', 'plan and section', 'תכנית וחתך'), '250'], ['s250_section', T('السكشن', 'section', 'חתך')]]]];
+    ['s1000', T('السكان · 1:1 000', 'The residents · 1:1 000', 'התושבים · 1:1 000'), [['rules_strip', T('كيف حفرنا القواعد من الأرض · 10 خطوات', 'how we dug the rules out of the land · 10 steps', 'איך חפרנו את הכללים מהקרקע · 10 צעדים')], ['rules_steps.gif', T('خطوة خطوة (متحرّك)', 'step by step (moving)', 'צעד אחר צעד (מונפש)'), , 'rules_steps'], ['res_1000', T('المخطط والسكشن', 'plan and section', 'תכנית וחתך')], ['residents_axo', T('أكسونومتري (تجربة)', 'axonometric (trial)', 'אקסונומטריה (ניסיון)'), 'axo']]],
+    ['inv', T('المستثمر والدولة · 1:1 000', 'The investor and the State · 1:1 000', 'המשקיע והמדינה · 1:1 000'), [['inv_1000', T('المخطط والسكشن (البلوكات مع الكورت يارد)', 'plan and section (the courtyard blocks)', 'תכנית וחתך (בלוקים עם חצר)')], ['investor_axo', T('أكسونومتري', 'axonometric', 'אקסונומטריה')], ['investor_state_sections', T('السكشنات', 'sections', 'חתכים')], ['state_rules', T('قواعد الدولة', 'the State’s rules', 'כללי המדינה')]]],
+    ['s250', T('عن قرب · 1:250', 'Close up · 1:250', 'מקרוב · 1:250'), [['res_250', T('السكان · المخطط والسكشن', 'the residents · plan and section', 'התושבים · תכנית וחתך')], ['inv_250', T('المستثمر والدولة · المخطط والسكشن', 'the investor and the State · plan and section', 'המשקיע והמדינה · תכנית וחתך')], ['s250_section', T('السكشن', 'section', 'חתך')]]]];
   const css = document.createElement('style'); css.textContent = `
 #drwTab{position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:230;background:#0B0B0B;color:#F3F3ED;border:1px solid #3A3A3A;border-left:0;padding:14px 7px;cursor:pointer;writing-mode:vertical-rl;font:600 12px/1 'Readex Pro','Noto Kufi Arabic',Arial,sans-serif;letter-spacing:.04em}
 #drwTab:hover,#drwTab.on{background:#FFC20E;color:#0B0B0B;border-color:#FFC20E}#drwTab[hidden]{display:none}
