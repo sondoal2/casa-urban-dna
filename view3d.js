@@ -634,7 +634,7 @@ function setAxo(on){if(on){viewK=0;secAx={axis:'z',s:1}}if(!on&&xpOn){xpOn=false
 // the wheel: a smooth glide toward the point under the cursor (like the map)
 const ray=new THREE.Raycaster(),pl=new THREE.Plane(new THREE.Vector3(0,1,0),0),v2=new THREE.Vector2(),hit=new THREE.Vector3();
 function onWheel(e){if(!ready||!active)return;e.preventDefault();e.stopPropagation();anim=null;const dy=e.deltaMode===1?e.deltaY*33:e.deltaMode===2?e.deltaY*400:e.deltaY,f=Math.exp(dy*.0011);
- if(axo){const zs=sheetOn&&sheetZ;camO.zoom=Math.min(zs?sheetZ*1.5:40,Math.max(zs?sheetZ*.6:.25,camO.zoom/f));camO.updateProjectionMatrix();need=true;return}
+ if(axo){const zs=(sheetOn||partyK)&&sheetZ;camO.zoom=Math.min(zs?sheetZ*1.5:40,Math.max(zs?sheetZ*.6:.25,camO.zoom/f));camO.updateProjectionMatrix();need=true;return}
  const d=cam.position.distanceTo(ctrl.target),goal=Math.min(ctrl.maxDistance,Math.max(ctrl.minDistance,(zoomS?zoomS.goal:d)*f));let p=ctrl.target.clone();
  if(dy<0){const r=cv.getBoundingClientRect();v2.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(v2,cam);pl.constant=-ctrl.target.y;if(ray.ray.intersectPlane(pl,hit)&&hit.distanceTo(ctrl.target)<d*1.5)p=hit.clone()}
  zoomS={goal,p};need=true}
@@ -680,7 +680,7 @@ async function enter(){if(active)return;active=true;door(true);mountUI();ui.hidd
  if(!near&&window.Scales){Scales.go('district');await sleep(2350)}
  if(axo)setAxo(false);size();addEventListener('resize',size);const s=mapPose();ctrl.target.copy(s.t);camP.position.copy(s.p);ctrl.update();R.render(scene,cam);
  requestAnimationFrame(()=>ui.classList.add('on'));loop();await sleep(520);if(!active)return;await fly(pose('karyan'),2000)}
-async function exit(){if(!active)return;if(sheetOn)sheet(false);if(axo){setAxo(false);ex=exGoal=0;applyEx()}await fly(mapPose(),1500);ui.classList.remove('on');door(false);await sleep(520);active=false;ui.hidden=true;removeEventListener('resize',size)}
+async function exit(){if(!active)return;if(sheetOn)sheet(false);if(partyK)await party(null);if(axo){setAxo(false);ex=exGoal=0;applyEx()}await fly(mapPose(),1500);ui.classList.remove('on');door(false);await sleep(520);active=false;ui.hidden=true;removeEventListener('resize',size)}
 addEventListener('keydown',e=>{if(e.key==='Escape'&&active)exit()});
 addEventListener('keydown',e=>{if(!active||!(schemeOn&&schemeKind==='res')||!stepK)return;if(e.target&&e.target.closest&&e.target.closest('input,textarea,select'))return;const d={ArrowRight:1,ArrowDown:1,PageDown:1,ArrowLeft:-1,ArrowUp:-1,PageUp:-1}[e.key];if(!d)return;e.preventDefault();e.stopImmediatePropagation();setStep(stepK+d)},true);
 (function wait(){if(!window.DNA?.ready){setTimeout(wait,1000);return}setTimeout(()=>(window.requestIdleCallback||setTimeout)(()=>build().catch(e=>console.warn('3D',e)),{timeout:9000}),7000)})();
@@ -691,7 +691,7 @@ addEventListener('keydown',e=>{if(!active||!(schemeOn&&schemeKind==='res')||!ste
    Nothing of the model changes: the context is only switched off while the sheet is on. */
 let sheetOn=false,sheetZ=0,sheetO=null;
 // the sheet's axo never runs under the plan or the section: it is drawn inside its own cell only, and the wheel stops at 1.5 x the fit
-function sheetClip(){if(sheetOn&&sheetO){const w=innerWidth,h=innerHeight,o=sheetO,x=Math.max(0,Math.round(o.x-w*.012)),b=Math.min(h,Math.round(o.y+o.h+4));R.setScissorTest(false);R.setClearColor(0x000000,1);R.clear();R.setScissor(x,h-b,w-x,b);R.setScissorTest(true)}else R.setScissorTest(false)}
+function sheetClip(){if((sheetOn||partyK)&&sheetO){const w=innerWidth,h=innerHeight,o=sheetO,x=Math.max(0,Math.round(o.x-w*.012)),b=Math.min(h,Math.round(o.y+o.h+4));R.setScissorTest(false);R.setClearColor(0x000000,1);R.clear();R.setScissor(x,h-b,w-x,b);R.setScissorTest(true)}else R.setScissorTest(false)}
 function ctl(){if(!ctrl){ctrl=new OrbitControls(camP,cv);Object.assign(ctrl,{enableDamping:true,dampingFactor:.08,rotateSpeed:.55,panSpeed:.9,screenSpacePanning:false,minDistance:120,maxDistance:7000,maxPolarAngle:80*DEG,
    mouseButtons:{LEFT:THREE.MOUSE.PAN,MIDDLE:THREE.MOUSE.DOLLY,RIGHT:THREE.MOUSE.ROTATE},touches:{ONE:THREE.TOUCH.PAN,TWO:THREE.TOUCH.DOLLY_ROTATE}});ctrl.addEventListener('change',()=>{clampTarget();need=true})}}
 function sheetCam(o){const w=innerWidth,h=innerHeight;if(!axo)setAxo(true);ex=exGoal=0;applyEx();anim=null;zoomS=null;
@@ -699,7 +699,24 @@ function sheetCam(o){const w=innerWidth,h=innerHeight;if(!axo)setAxo(true);ex=ex
  camO.userData.span=1650;size();camO.position.copy(t).addScaledVector(dir,6000);ctrl.target.copy(t);
  const K=M.kar,kw=K[2]-K[0],kh=K[3]-K[1],bw=(kw+kh)*.7072,bh=(kw+kh)*.7072*.5774+95,k=Math.min(o.w/bw,o.h/bh)*1.05;
  camO.zoom=k*1650/h;sheetZ=camO.zoom;sheetO=o;camO.setViewOffset(w,h,-(o.x+o.w/2-w/2),-(o.y+o.h/2-h/2),w,h);camO.updateProjectionMatrix();ctrl.update();need=true}
+/* 08.12 night, her call: the investor and the residents each get a sheet built like the karyan's (axo the hero, plan, section; party.js lays it out).
+   The scheme stands in its own place (no lift) on black, fitted to the cell o. kind = 'inv' | 'res' | null (leave). */
+let partyK=null;
+async function party(kind,o){
+ if(!kind){if(!partyK)return true;partyK=null;sheetO=null;camO.clearViewOffset();ui?.classList.remove('sheet');if(schemeOn)await setScheme(false);need=true;return true}
+ if(!active){active=true;door(true);mountUI();ui.hidden=false;if(!ready){ui.classList.add('on','wait');ui.dataset.wait=L('يبني المشهد…','building the scene…')}
+  try{await build()}catch(e){console.warn('3D',e);active=false;door(false);ui.hidden=true;return false}
+  ui.classList.remove('on','wait');mountUI();if(!active)return false;ctl();size();addEventListener('resize',size);requestAnimationFrame(()=>ui.classList.add('on'));loop()}
+ else if(!ctrl||!ready)return false;
+ if(sheetOn)await sheet(false);if(moOn)await moSet(false);
+ if(!(schemeOn&&schemeKind===kind))await setScheme(kind);if(!schemeOn||!SC||!o)return false;
+ if(!axo)setAxo(true);partyK=kind;ui.classList.add('sheet');scene.background.set(0x000000);ex=exGoal=0;applyEx();anim=null;zoomS=null;
+ const w=innerWidth,h=innerHeight,t=new THREE.Vector3(SC.center[0],SC.center[1],SC.center[2]),dir=new THREE.Vector3(-Math.cos(45*DEG)*C33+Math.sin(45*DEG)*S33,Math.tan(35.26*DEG),Math.cos(45*DEG)*S33+Math.sin(45*DEG)*C33).normalize();
+ camO.userData.span=1650;size();camO.position.copy(t).addScaledVector(dir,6000);ctrl.target.copy(t);
+ const bw=800*.7072,bh=bw*.5774+90,k=Math.min(o.w/bw,o.h/bh)*.94;
+ camO.zoom=k*1650/h;sheetZ=camO.zoom;sheetO=o;camO.setViewOffset(w,h,-(o.x+o.w/2-w/2),-(o.y+o.h/2-h/2),w,h);camO.updateProjectionMatrix();ctrl.update();need=true;return true}
 async function sheet(on,o){
+ if(on&&partyK){partyK=null;sheetO=null}
  if(!on){if(!sheetOn)return true;sheetOn=false;scene.children.forEach(c=>{if('_sv' in c.userData){c.visible=c.userData._sv;delete c.userData._sv}});
   if(ctrl){ctrl.mouseButtons.LEFT=THREE.MOUSE.PAN;ctrl.mouseButtons.RIGHT=THREE.MOUSE.ROTATE}camO.clearViewOffset();scene.background.set(sky);sheetSkin(false);ui?.classList.remove('sheet');need=true;return true}
  if(!active){active=true;door(true);mountUI();ui.hidden=false;if(!ready){ui.classList.add('on','wait');ui.dataset.wait=L('يبني المشهد…','building the scene…')}
@@ -731,5 +748,5 @@ function sheetSkin(on){if(!model)return;model.traverse(x=>{const m=x.material;if
   else if(x.userData._sk){x.material=x.userData._sk;delete x.userData._sk;if('_cs' in x.userData){x.castShadow=x.userData._cs;delete x.userData._cs}}});
  if(on){if(!skSave)skSave=[haloMat?haloMat.opacity:0,poolMat?poolMat.opacity:0];if(haloMat)haloMat.opacity=.3;if(poolMat)poolMat.opacity=.14}
  else if(skSave){if(haloMat)haloMat.opacity=skSave[0];if(poolMat)poolMat.opacity=skSave[1];skSave=null}need=true}
-function hide(){if(!active)return;if(sheetOn)sheet(false);if(axo){setAxo(false);ex=exGoal=0;applyEx()}anim=null;zoomS=null;active=false;door(false);ui.classList.remove('on');ui.hidden=true;removeEventListener('resize',size)}
-window.View3D={open:enter,close:exit,sheet,hide,get sheetOn(){return sheetOn},setNight,setAxo,setScheme,setLater,get ready(){return ready},get active(){return active},get debug(){return{setStep,get step(){return stepK},setView,setSection,setProg,setXp,get xp(){return xpA},moSet,moNow:v=>{moT=moGoal=v;moVals();moApply()},moVal:(k,v)=>{MOV[k]=v;moVals();moApply()},get moCounts(){return MO&&IP?moCount(moState(moY())):null},get MO(){return MO},moAxo,xpNow:v=>{xpA=xpGoal=v;applyXp()},get PV(){return PV},get HG(){return HG},get PG(){return PG},get laterG(){return laterG},setLater,placeTrack,get pitG(){return pitG},SCU,get scheme(){return scheme},scene,cam,camP,camO,ctrl,R,fly,pose,mapPose,setAxo,setNight,cityFade,applyEx,setEx:v=>{ex=exGoal=v;applyEx()},fatMats,labels,paintLabel,/* Rhamna anatomy (rhamna.js, 02.12.2026) reads these, nothing else */get model(){return model},get sun(){return sun},get hemi(){return hemi},get M(){return M},groundY,get axo(){return axo},get night(){return night},render(){need=true}}}};
+function hide(){if(!active)return;if(sheetOn)sheet(false);if(partyK){partyK=null;sheetO=null;camO.clearViewOffset();ui?.classList.remove('sheet');setScheme(false)}if(axo){setAxo(false);ex=exGoal=0;applyEx()}anim=null;zoomS=null;active=false;door(false);ui.classList.remove('on');ui.hidden=true;removeEventListener('resize',size)}
+window.View3D={open:enter,close:exit,sheet,party,get partyOn(){return partyK},hide,get sheetOn(){return sheetOn},setNight,setAxo,setScheme,setLater,get ready(){return ready},get active(){return active},get debug(){return{setStep,get step(){return stepK},setView,setSection,setProg,setXp,get xp(){return xpA},moSet,moNow:v=>{moT=moGoal=v;moVals();moApply()},moVal:(k,v)=>{MOV[k]=v;moVals();moApply()},get moCounts(){return MO&&IP?moCount(moState(moY())):null},get MO(){return MO},moAxo,xpNow:v=>{xpA=xpGoal=v;applyXp()},get PV(){return PV},get HG(){return HG},get PG(){return PG},get laterG(){return laterG},setLater,placeTrack,get pitG(){return pitG},SCU,get scheme(){return scheme},scene,cam,camP,camO,ctrl,R,fly,pose,mapPose,setAxo,setNight,cityFade,applyEx,setEx:v=>{ex=exGoal=v;applyEx()},fatMats,labels,paintLabel,/* Rhamna anatomy (rhamna.js, 02.12.2026) reads these, nothing else */get model(){return model},get sun(){return sun},get hemi(){return hemi},get M(){return M},groundY,get axo(){return axo},get night(){return night},render(){need=true}}}};

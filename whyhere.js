@@ -161,7 +161,7 @@ body.kynS.solo-plan #fsOv,body.kynS.solo-section #fsOv{display:none}
  // ---------- the state machine ----------
  function leave(p,n){const V=window.View3D;
   if(p==='S'){try{window.FreeSec?.close?.()}catch(e){}
-   if(V?.active){const s=st();if(n==='C'||!kynAll()||s===6||s>8)V.hide?.();else{V.sheet?.(false);try{V.setAxo(false);const d=V.debug;d.fly(d.pose('karyan'),900)}catch(e){}}}}
+   if(V?.active){const s=st();if(kynAll()&&(s===8||s===9)&&window.Party)V.sheet?.(false);else if(n==='C'||!kynAll()||s===6||s>8)V.hide?.();else{V.sheet?.(false);try{V.setAxo(false);const d=V.debug;d.fly(d.pose('karyan'),900)}catch(e){}}}}
   if(!n){mode='sheet';solo=null;vsig=null;TG=null;dyn.textContent='';document.body.style.removeProperty('--kclip')}}
  function apply(force){const s=state(),b=document.body.classList;
   b.toggle('kyn',!!kynAll());b.toggle('kynR',!!s);b.toggle('kynS',s==='S');b.toggle('kynC',s==='C');b.toggle('kynImg',s==='S'&&imgPlan());for(const k of ['plan','axo','section'])b.toggle('solo-'+k,s==='S'&&solo===k);

@@ -1,0 +1,124 @@
+/* party.js (08.12.2026 night). Her call: «المصالح» in the KARYAN list opens two pages, not one: the investor and the residents. Each page is built
+   like the karyan's sheet: the axo is the hero (View3D.party: the scheme standing in its place), the plan and the section are the drawn sheets
+   beside it, the lens is on demand, the 1:250 opens from the page itself. Nothing is drawn here:
+   the investor = data/inv_plan.svg + data/inv_sec_A.svg (prep/investor_site.py); the residents = the dressed sheet of drawn.js
+   (data/sq_sheet_1000.svg: plan window 97,30 400x400; section strip 40,436 514x60), in the page's colours. Steps 8 and 9 of the walk (secmenu.js). */
+window.Party = (() => {
+  const L = (ar, en) => window.Locale ? Locale.L(ar, en) : en;
+  const CFG = {
+    inv: { plan: { img: 'data/inv_plan.svg?v=1' }, sec: { img: 'data/inv_sec_A.svg?v=1', a: 39.5 / 491, m: 491 }, pm: 400, close: () => window.Drawer && Drawer.show('inv_250') },
+    res: { plan: { vb: '97 30 400 400' }, sec: { vb: '40 436 514 60', a: 60 / 514, m: 514 }, pm: 400, close: () => window.Drawn && Drawn.open('250') }
+  };
+  let kind = null, dr = null, pl, se, nv, ov, ln, lens = false, LAY = null, camOK = false, busy = false, tick = null, resSvg = null, resP = null, lsrc = null, cssDone = false;
+  const css = document.createElement('style'); css.textContent = `
+#ptDraw{position:fixed;inset:0;z-index:24;pointer-events:none;direction:ltr}
+#ptDraw[hidden],#ptLens[hidden]{display:none}
+#ptPlan,#ptSec{position:absolute;pointer-events:auto;cursor:crosshair;overflow:hidden}
+#ptPlan>*,#ptSec>*{display:block;width:100%;height:100%;user-select:none;-webkit-user-drag:none}
+#ptNav{position:absolute;display:flex;gap:2px;align-items:center;pointer-events:auto;white-space:nowrap}
+#ptNav b{color:#F3F3ED;font:600 12px 'Readex Pro',Arial,sans-serif;padding:2px 6px 2px 0}
+#ptNav button{background:none;border:0;color:#8C8D91;font:500 12px 'Readex Pro',Arial,sans-serif;padding:2px 6px;cursor:pointer;border-bottom:1px solid transparent}
+#ptNav button:hover{color:#F3F3ED}#ptNav button.on{color:#FFFFFF;border-bottom-color:#FFFFFF}
+#ptNav i{width:1px;height:12px;background:#3a3a3a;margin:0 5px}
+#ptOv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#ptOv text{fill:#8C8D91;font:500 10px Arial,sans-serif}
+#ptLens{position:fixed;width:420px;height:420px;border-radius:50%;overflow:hidden;border:1px solid #F3F3ED;background:#000;z-index:250;pointer-events:none}
+#ptLens>*{position:absolute;max-width:none}
+body.ptLoading #drawnView{visibility:hidden!important}
+body.party{background:#000}
+body #secMenu button.sm_kid[hidden]{display:none!important}
+#drawnView:not(.print){background:#000}`;
+  document.head.appendChild(css);
+  /* the residents' sheet is drawn by classes (drawn.js); its rules are copied for this page, then the page's own tones:
+     pure black, the cut and the names in the sheet's white, no yellow (yellow = what is erased, and nothing is erased on this drawing) */
+  const TONES = 'svg{--paper:#000000;--ink:#F3F3ED;--soft:#8C8D91;--cut:#F3F3ED;--room:#2A2A29;--strip:#F3F3ED;--striptx:#000000;--exc:#C9CACD;--onexc:#000000}';
+  function copyCss() {
+    if (cssDone) return; let out = '';
+    for (const st of document.querySelectorAll('style')) {
+      if (!st.textContent.includes('#drawnView svg')) continue; let rules; try { rules = st.sheet.cssRules } catch (e) { continue }
+      for (const r of rules) if (r.selectorText && r.selectorText.includes('#drawnView svg')) out += r.cssText.replaceAll('#drawnView', ':is(#ptDraw,#ptLens)') + '\n';
+    }
+    if (out) { const s = document.createElement('style'); s.textContent = out + ':is(#ptDraw,#ptLens) ' + TONES + '\n#drawnView svg:not(.print){--paper:#000000;--strip:#F3F3ED;--striptx:#000000}'; document.head.appendChild(s); cssDone = true }
+  }
+  function resLoad() {
+    if (resSvg) return Promise.resolve(resSvg); if (resP) return resP;
+    return resP = new Promise(res => {
+      if (!window.Drawn) { resP = null; res(null); return }
+      document.body.classList.add('ptLoading'); let n = 0; try { Drawn.open('1000') } catch (e) { }
+      const done = v => { try { Drawn.close() } catch (e) { } document.body.classList.remove('ptLoading'); if (!v) resP = null; res(v) };
+      const t = setInterval(() => {
+        const s = document.querySelector('#drawnView svg');
+        if (s && s.getAttribute('viewBox') === '0 0 594 841') { clearInterval(t); copyCss(); resSvg = s.cloneNode(true); resSvg.setAttribute('class', 'site'); done(resSvg) }
+        else if (++n > 100) { clearInterval(t); done(null) }
+      }, 100);
+    });
+  }
+  function lay() {
+    const Wd = innerWidth, Hd = innerHeight; let top = 70; const nav = document.querySelector('#d17sec'), nx = document.querySelector('#rhNext');
+    if (nav) { const r = nav.getBoundingClientRect(); if (r.height) top = r.bottom + 10 }
+    if (nx && !nx.hidden) { const r = nx.getBoundingClientRect(); if (r.height) top = Math.max(top, r.bottom + 10) }
+    top = Math.round(top); const bot = Hd - 40, c = CFG[kind], x0 = Math.round(Wd * .03), sw = Wd * .8, sH = sw * c.sec.a, side = Math.max(160, Math.min(Wd * .36, bot - top - 76 - sH));
+    const o = { top, W: Wd, H: Hd, plan: { x: x0, y: top + 8, w: side, h: side } }; o.nav = { x: x0, y: o.plan.y + side + 8 }; o.sec = { x: x0, y: o.nav.y + 26, w: sw, h: sH };
+    const ax = x0 + side + Wd * .025; o.axo = { x: ax, y: top, w: Wd - ax - Wd * .015, h: o.sec.y - 6 - top }; return o;
+  }
+  function build() {
+    dr = document.createElement('div'); dr.id = 'ptDraw'; dr.innerHTML = '<div id="ptPlan"></div><nav id="ptNav"></nav><div id="ptSec"></div><svg id="ptOv"></svg>'; document.body.appendChild(dr);
+    pl = dr.querySelector('#ptPlan'); se = dr.querySelector('#ptSec'); nv = dr.querySelector('#ptNav'); ov = dr.querySelector('#ptOv');
+    ln = document.createElement('div'); ln.id = 'ptLens'; ln.hidden = true; document.body.appendChild(ln);
+    nv.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; e.stopPropagation(); ln.hidden = true; if (b.dataset.k === 'lens') { lens = !lens; navDraw() } else if (b.dataset.k === '250') { try { CFG[kind].close() } catch (_) { } } });
+    const hit = e => e.target.closest ? e.target.closest('#ptPlan,#ptSec') : null;
+    const mv = e => {
+      const box = hit(e); if (!lens || !box || !box.firstElementChild) { ln.hidden = true; return }
+      const r = box.getBoundingClientRect(), Z = box === se ? 3 : 3.2, R = Math.round(Math.min(230, innerHeight * .26)); ln.style.width = ln.style.height = 2 * R + 'px';
+      if (lsrc !== box || !ln.firstChild) { lsrc = box; ln.innerHTML = ''; ln.appendChild(box.firstElementChild.cloneNode(true)) }
+      const c = ln.firstChild; c.style.width = r.width * Z + 'px'; c.style.height = r.height * Z + 'px'; c.style.left = (R - (e.clientX - r.left) * Z) + 'px'; c.style.top = (R - (e.clientY - r.top) * Z) + 'px';
+      const cl = (v, a, b) => Math.max(a, Math.min(b, v)); let lx, ly;   // the glass is not on the pointer: above the section, beside the pointer on the plan
+      if (box === se) { lx = cl(e.clientX - R, 6, innerWidth - 2 * R - 6); ly = Math.max(6, r.top - 2 * R - 12) }
+      else { lx = e.clientX + 36; if (lx + 2 * R > innerWidth - 6) lx = e.clientX - 36 - 2 * R; ly = cl(e.clientY - R, 6, innerHeight - 2 * R - 6) }
+      ln.style.left = lx + 'px'; ln.style.top = ly + 'px'; ln.hidden = false;
+    };
+    dr.addEventListener('mousemove', mv); dr.addEventListener('mouseleave', () => { ln.hidden = true }); addEventListener('mousemove', e => { if (!ln.hidden && !hit(e)) ln.hidden = true });
+  }
+  function fill() {
+    const c = CFG[kind]; if (pl.dataset.k === kind) return; pl.dataset.k = kind; lsrc = null; ln.innerHTML = ''; ln.hidden = true;
+    if (c.plan.img) { pl.innerHTML = `<img alt="" draggable="false" src="${c.plan.img}">`; se.innerHTML = `<img alt="" draggable="false" src="${c.sec.img}">`; return }
+    pl.innerHTML = se.innerHTML = '';
+    resLoad().then(svg => {
+      if (kind !== 'res' || !svg) return;
+      const mk = vb => { const s = svg.cloneNode(true); s.setAttribute('viewBox', vb); s.removeAttribute('width'); s.removeAttribute('height'); s.removeAttribute('style'); s.setAttribute('preserveAspectRatio', 'xMidYMid meet'); return s };
+      pl.innerHTML = se.innerHTML = ''; pl.appendChild(mk(c.plan.vb)); se.appendChild(mk(c.sec.vb)); lsrc = null;
+    });
+  }
+  function navDraw() {
+    const g = kind + lens + document.documentElement.lang; if (nv.dataset.g === g) return; nv.dataset.g = g;
+    nv.innerHTML = `<b>${kind === 'inv' ? L('المستثمر والدولة', 'the investor and the State') : L('السكان', 'the residents')} · 1:1 000</b><i></i><button type="button" data-k="lens"${lens ? ' class="on"' : ''}>${L('عدسة', 'lens')}</button><i></i><button type="button" data-k="250">${L('عن قرب 1:250', 'close up 1:250')} ↗</button>`;
+  }
+  function over(o) {
+    const c = CFG[kind], pp = o.plan.w / c.pm, sp = o.sec.w / c.sec.m, W = '#A6A7AB';
+    const bar = (x, y, s, m, lab) => { const w = m * s; return `<path d="M${x},${y - 4}V${y}H${x + w}V${y - 4}M${x + w / 2},${y - 3}V${y}" fill="none" stroke="${W}" stroke-width="1"/><text x="${x}" y="${y + 12}" text-anchor="middle">0</text><text x="${x + w / 2}" y="${y + 12}" text-anchor="middle">${lab[0]}</text><text x="${x + w}" y="${y + 12}" text-anchor="middle">${lab[1]}</text>` };
+    ov.innerHTML = bar(o.plan.x + o.plan.w - 100 * pp - 14, o.nav.y + 9, pp, 100, ['50', '100 m']) + bar(o.sec.x + 6, o.sec.y + o.sec.h + 14, sp, 100, ['50', '100 m']);
+  }
+  function apply() {
+    if (!kind) return; if (!dr) build(); dr.hidden = false; const o = LAY = lay(); fill(); navDraw();
+    const box = (el, c) => { el.style.left = c.x.toFixed(1) + 'px'; el.style.top = c.y.toFixed(1) + 'px'; el.style.width = c.w.toFixed(1) + 'px'; el.style.height = c.h.toFixed(1) + 'px' };
+    box(pl, o.plan); box(se, o.sec); nv.style.left = o.nav.x + 'px'; nv.style.top = o.nav.y + 'px'; over(o); camOK = false; keep();
+  }
+  // the axo follows the page: asked again until the model is built and the scheme stands in the cell
+  function keep() {
+    if (!kind || !LAY) return; const V = window.View3D; if (!V || !V.party) return;
+    if ((!camOK || V.partyOn !== kind || !V.active) && !busy) { busy = true; const k = kind, cell = LAY.axo; Promise.resolve(V.party(k, cell)).then(ok => { busy = false; camOK = !!ok && kind === k }).catch(() => { busy = false }) }
+  }
+  function watch() {
+    if (!kind) return; const S = window.SecMenu, ok = S && S.level === 'rh' && (S.step === 8 || S.step === 9) && (!window.District17 || District17.state === 'corner');
+    if (!ok) { close(); return }
+    const want = S.step === 8 ? 'inv' : 'res'; if (want !== kind) { kind = want; apply(); return }
+    const o = lay(); if (!LAY || o.top !== LAY.top || o.W !== LAY.W || o.H !== LAY.H) apply(); else keep();
+  }
+  function open(k) { if (!CFG[k]) return; kind = k; document.body.classList.add('party'); apply(); if (!tick) tick = setInterval(watch, 400) }
+  function close() {
+    if (!kind) return; kind = null; clearInterval(tick); tick = null; document.body.classList.remove('party'); if (dr) dr.hidden = true; if (ln) ln.hidden = true; camOK = false;
+    const V = window.View3D; if (V && V.partyOn) { try { V.party(null) } catch (e) { } }
+  }
+  addEventListener('resize', () => { if (kind) apply() });
+  addEventListener('casa:lang', () => { if (kind) setTimeout(navDraw, 0) });
+  return { open, close, get on() { return kind } };
+})();

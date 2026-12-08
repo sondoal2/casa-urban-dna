@@ -67,13 +67,24 @@ window.SecMenu = (() => {
         3: [T('الكاريان · 1:2 000', 'The karyan · 1:2 000', 'הקריאן · 1:2 000'), T('اليوم، ما كان، ما تريده الدولة، وما يحدث الآن: أربع محطات بالأسهم.', 'Today, what was, what the State wants, what is happening now: four stops, with the arrows.', 'היום, מה היה, מה המדינה רוצה, מה קורה עכשיו: ארבע תחנות, עם החיצים.')],
         4: [T('المجسّم', 'The model', 'המודל'), T('الشمس والريح بين البيوت، ثم الدخول بينها.', 'Sun and wind between the houses, then the walk in.', 'שמש ורוח בין הבתים, ואז הכניסה ביניהם.')] };
       S.forEach((st, i) => { const n = st[3]; if (n === 1 || n === 2 || seen[n]) return;   /* 08.12 (2nd): the district is not a line either, it is the zoom-out of the karyan sheet */   /* 08.12 her call: «why here» is the title of the district sheet (whyhere.js), not a line of the list */ seen[n] = 1; const nm = NAME[n] || [st[0], st[1]]; L.push([nm[0], nm[1], () => rhGo(i)]) });
-      return L })()
+      /* 08.12 night, her call: the model is the karyan's own axo (no line); «المصالح» is a list inside the list, the investor and the residents a page each */
+      return [L[0],
+        [T('المصالح · 1:1 000', 'Interests · 1:1 000', 'אינטרסים · 1:1 000'), T('طرفان، لكل طرف صفحته: أكزو، بلان، سكشن، ثم 1:250.', 'Two parties, a page each: axo, plan, section, then 1:250.', 'שני צדדים, עמוד לכל צד: אקסונומטריה, תכנית, חתך, ואז 1:250.'), null, false, false, 'grp'],
+        [T('المستثمر والدولة', 'The investor and the State', 'המשקיע והמדינה'), '', () => rhGo(8), false, true, 'kid'],
+        [T('السكان', 'The residents', 'התושבים'), '', () => rhGo(9), false, true, 'kid'],
+        L[L.length - 1]] })()
   });
 
 
   /* ---------- Er-Rhamna: the story in seven screens (her decisions 04.12.2026): one sentence per screen, the number = the screen;
      a screen can have several records (3 = the karyan: today, what was, what the State wants, what is happening now) ---------- */
-  const RH = () => [
+  /* 08.12 night, her call: «المصالح» = two pages, the investor and the residents, each built like the karyan's sheet (party.js). They take the
+     places of «who decides» (step 8) and of the close-up (step 9); the slider stays in the 3D bar, the 1:250 opens from inside each page. */
+  const RH = () => { const S = RH0();
+    S[8] = [T('المصالح · المستثمر والدولة · 1:1 000', 'Interests · the investor and the State · 1:1 000', 'אינטרסים · המשקיע והמדינה · 1:1 000'), T('ما تبنيه الدولة والمستثمر على المربع نفسه: أكزو، بلان، سكشن.', 'What the State and the investor build on the same square: axo, plan, section.', 'מה שהמדינה והמשקיע בונים על אותו ריבוע: אקסונומטריה, תכנית, חתך.'), S[8][2], 5];
+    S[9] = [T('المصالح · السكان · 1:1 000', 'Interests · the residents · 1:1 000', 'אינטרסים · התושבים · 1:1 000'), T('القواعد التي يكبر بها الحي، داخل قانون الدولة: 2 146 أسرة من 2 998 تجد بيتًا في السنة الأولى.', 'The rules the neighbourhood grows by, inside the State\'s own law: 2,146 of 2,998 households get a home in year one.', 'הכללים שלפיהם השכונה גדלה, בתוך החוק של המדינה: 2,146 מתוך 2,998 משקי בית מקבלים בית בשנה הראשונה.'), S[9][2], 6];
+    return S };
+  const RH0 = () => [
     [T('لماذا هنا', 'Why here', 'למה כאן'),
      T('174 كاريانًا مُحيت في كازا منذ 2015. هذا، الرحامنة، يُمحى الآن: «بلوك 10» أخذ إشعارًا في 5.11.2026.', '174 karyans erased in Casablanca since 2015. This one, Er-Rhamna, is being erased now: "block 10" was served notice on 5.11.2026.', '174 קריאנים נמחקו בקזבלנקה מאז 2015. זה, ER-RHAMNA, נמחק עכשיו: "בלוק 10" קיבל צו ב-5.11.2026.'),
      () => rhState({ y: null, why: true }), 1],
@@ -145,7 +156,9 @@ window.SecMenu = (() => {
   }
   function rhGo(i) {
     const S = RH(); if (i < 0 || i >= S.length) return;
-    rhStep = i; sub = null; lv = 'rh'; hideQ(); t(S[i][2]); drawNext();
+    rhStep = i; sub = null; lv = 'rh'; hideQ();
+    if ((i === 8 || i === 9) && window.Party) { stopYears(); if (window.Rhamna && (Rhamna.on || Rhamna.on3d)) t(() => Rhamna.close()); t(() => Party.open(i === 8 ? 'inv' : 'res')) } else t(S[i][2]);
+    drawNext();
   }
   let nx = null;
   function drawNext() {
@@ -154,12 +167,13 @@ window.SecMenu = (() => {
     const S = RH(), n = S.length, last = rhStep === n - 1, rtl = document.documentElement.dir === 'rtl', num = S[rhStep][3] || rhStep + 1;
     // 04.12 her order «اللوحات بدون المقاطعة»: at the karyan levels the step's drawn sheet hangs behind «اللوحة» (sheets.js)
     const STEP_LEVEL = { 2: 'karyan', 3: 'karyan', 4: 'karyan', 5: 'karyan', 8: 's1000', 9: 's250' }, sk = null && window.Sheets && STEP_LEVEL[rhStep];   /* 08.12 (3rd) her call: the word «the sheets» leaves the strip (sheets.js stays) */
-    nx.innerHTML = `<span class="rn" dir="ltr">${Math.max(1, num - 2)} / 5</span>${rhStep === 2 ? '' : `<b>${S[rhStep][0]}</b>`}<span class="rs">${S[rhStep][1]}</span>` +
+    const pos = rhStep <= 5 ? 1 : rhStep === 8 ? 2 : rhStep === 9 ? 3 : rhStep === 10 ? 4 : Math.max(1, num - 2);   /* 08.12 night: the model is the karyan's axo, not a stop of its own; four stops */
+    nx.innerHTML = `<span class="rn" dir="ltr">${pos} / 4</span>${rhStep === 2 ? '' : `<b>${S[rhStep][0]}</b>`}<span class="rs">${S[rhStep][1]}</span>` +
       (sk ? `<button class="rsheet" data-sheet="${sk}" type="button">${sk === 'karyan' ? T('اللوحات', 'the sheets', 'הגיליונות') : T('اللوحة', 'the sheet', 'הגיליון')}</button>` : '') +
       (rhStep > 2 ? `<button data-g="-1" aria-label="${T('السابق', 'back', 'הקודם')}">${rtl ? '→' : '←'}</button>` : '') +
       (last ? '' : `<button data-g="1" class="nn" aria-label="${T('التالي', 'next', 'הבא')}">${rtl ? '←' : '→'}</button>`) +
       `<button data-g="x" aria-label="${T('إغلاق', 'close', 'סגירה')}">×</button>`;
-    nx.querySelectorAll('[data-g]').forEach(b => b.onclick = e => { e.stopPropagation(); const g = b.dataset.g; if (g === 'x') { rhStep = null; stopYears(); drawNext() } else { let j = rhStep + +g; if (j === 3) j += +g;   /* 08.12 (3rd) her call: the aerial archive is not a stop of the walk any more */ rhGo(j) } });
+    nx.querySelectorAll('[data-g]').forEach(b => b.onclick = e => { e.stopPropagation(); const g = b.dataset.g; if (g === 'x') { rhStep = null; stopYears(); drawNext() } else { let j = rhStep + +g; while (j === 3 || j === 6 || j === 7) j += +g;   /* 08.12 (3rd) her call: the aerial archive is not a stop of the walk any more */ rhGo(j) } });
     nx.hidden = false; placeNext();
   }
   function placeNext() {
@@ -324,8 +338,8 @@ html[lang=ar] #tourText,html[lang=he] #tourText{font:300 25px/1.7 'Noto Kufi Ara
   function openMenu(k, btn) {
     if (!menu) { menu = document.createElement('nav'); menu.id = 'secMenu'; document.body.appendChild(menu) }
     const items = lists()[k];
-    menu.innerHTML = items.map((it, i) => `<button data-i="${i}" class="${it[3] ? 'smGap' : ''}${it[4] ? ' smSub' : ''}" style="--d:${i * 85}ms"><b><small>${it[4] ? '' : String(items.slice(0, i + 1).filter(x => !x[4]).length).padStart(2, "0")}</small>${it[0]}<em>↗</em></b><span>${it[1]}</span></button>`).join('');
-    menu.querySelectorAll('button').forEach(b => b.onclick = e => { e.stopPropagation(); const f = items[+b.dataset.i][2]; closeMenu(); t(f) });
+    menu.innerHTML = items.map((it, i) => `<button data-i="${i}" class="${it[3] ? 'smGap' : ''}${it[4] ? ' smSub' : ''}${it[5] ? ' sm_' + it[5] : ''}"${it[5] === 'kid' ? ' hidden' : ''} style="--d:${i * 85}ms"><b><small>${it[4] ? '' : String(items.slice(0, i + 1).filter(x => !x[4]).length).padStart(2, "0")}</small>${it[0]}<em>${it[5] === 'grp' ? '▾' : '↗'}</em></b><span>${it[1]}</span></button>`).join('');
+    menu.querySelectorAll('button').forEach(b => b.onclick = e => { e.stopPropagation(); const it = items[+b.dataset.i]; if (it[5] === 'grp') { const kids = menu.querySelectorAll('.sm_kid'), sh = kids[0] && kids[0].hidden; kids.forEach(k => k.hidden = !sh); return } closeMenu(); t(it[2]) });
     if (menu.parentNode !== document.body) document.body.appendChild(menu);
     document.querySelectorAll('#d17sec .open').forEach(b => b.classList.remove('open'));
     menu.hidden = false; openK = k; place(k, btn);
