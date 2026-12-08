@@ -22,7 +22,7 @@ let M=null,B=null,KH=null,buildP=null,ready=false,R,scene,camP,camO,cam,ctrl,cv,
 let night=false,axo=false,active=false,hemi,sun,model,glass,glassEdge,ctxMat,iso,foot,corners,labels,headMat,haloMat,poolMat,disGeo,disInner=[],base0=0;
 let nightEdge=null,fatMats=[],labelsPainted=false;
 let pitG=null,schTrees=[],stepK=0,pitOff=false,stepCap=null,stepKeys=false,HG=null,XG=null,xpOn=false,xpA=0,xpGoal=0,sqBase=0,sqGroundSolid=[],progOn=false,progSel=null,PG=null,PV={},schemeKind='res',GI=null,invP=null,blvG=null,gndGeo=null,groundMesh=null,conLines=null,sqBlock=null,skyKeep=null,scheme=null,schemeOn=false,schemeLater=false,SC=null,laterG=null,todayObjs=[],schemeP=null,scOutline=null,scCorners=null,invUI=null;
-const SCH_LIFT=170;
+const SCH_LIFT=170,PARTY_LIFT=200;let liftH=SCH_LIFT,lifeG=null;
 let ex=0,exGoal=0,cityK=-1,sky=0x141414;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms)),tick=()=>sleep(0),ease=u=>u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2;
 function arr(n){const a=M.arrays[n];if(a.type==='f32')return new Float32Array(B,a.offset,a.length);const i=new Int16Array(B,a.offset,a.length),f=new Float32Array(a.length);for(let k=0;k<a.length;k++)f[k]=i[k]/10;return f}
@@ -275,7 +275,7 @@ function buildScheme(){return schemeP||(schemeP=(async()=>{
  {const q=geo(a('blv_med')),p=q.attributes.position,uv=new Float32Array(p.count*2);for(let i=0;i<p.count;i++){uv[2*i]=p.getX(i)/7;uv[2*i+1]=p.getZ(i)/7}q.setAttribute('uv',new THREE.BufferAttribute(uv,2));add(blvG,q,new THREE.MeshLambertMaterial({map:grassTexture(),color:0x6a6a68}),1,1)}
  // her 29.11: "the street as it will look: sidewalks, the islands with trees, the lanes": the model's own trees (on the islands, in the pits),
  // the lanes dashed, white lines along the islands and the parking, the State's roads with their carriageway, raised sidewalks and axis
- trees(new Float32Array(Bs,J.arrays.trees4.offset,J.arrays.trees4.length),blvG);treeTone(blvG);
+ trees(new Float32Array(Bs,J.arrays.trees4.offset,J.arrays.trees4.length),blvG);treeTone(blvG);PV.lanes=a('lanes');PV.t4=new Float32Array(Bs,J.arrays.trees4.offset,J.arrays.trees4.length);
  add(blvG,geo(a('rd_car')),new THREE.MeshLambertMaterial({color:0x252525,...po}),0,1);add(blvG,geo(a('rd_side')),new THREE.MeshLambertMaterial({color:0x4a4a48}),1,1);
  blvG.add(lines(a('lanes'),new THREE.LineDashedMaterial({color:0xffffff,dashSize:3,gapSize:5,transparent:true,opacity:.7})));blvG.add(lines(a('edges_w'),new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.55})));
  laterG=new THREE.Group();laterG.visible=schemeLater;G.add(laterG);
@@ -311,6 +311,10 @@ function buildScheme(){return schemeP||(schemeP=(async()=>{
   const wg=new THREE.BufferGeometry();wg.setAttribute('position',new THREE.Float32BufferAttribute(wp,3));pitG.add(new THREE.Mesh(wg,new THREE.MeshBasicMaterial({color:0x101010,side:THREE.DoubleSide})));
   const gM=[];for(let k=0;k<=g.ni;k++){const x=x0+k*g.cell;(k%5?gl:gM).push(x,fl+.05,z0,x,fl+.05,z0+L)}for(let k=0;k<=g.nj;k++){const z=z0+k*g.cell;(k%5?gl:gM).push(x0,fl+.05,z,x0+L,fl+.05,z)}
   pitG.add(lines(new Float32Array(gl),new THREE.LineBasicMaterial({color:0xffc20e,transparent:true,opacity:.2})),lines(new Float32Array(gM),new THREE.LineBasicMaterial({color:0xffc20e,transparent:true,opacity:.62})));model.add(pitG)}
+ // 09.12, her word: on the investor's and the residents' pages the scheme is lifted, lines run up to it and the State's plan lies under it:
+ // flat on the floor of the pit, the State's roads white, the boulevard's carriageway dim, the school plot grey, the mosques it keeps yellow
+ {const flat=(n,col,op,dy)=>{const m=new THREE.Mesh(geo(a(n)),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:op,side:THREE.DoubleSide,depthWrite:false}));m.scale.y=1e-4;m.position.y=sqBase+dy;m.renderOrder=2;return m};
+  const st=new THREE.Group();st.visible=false;st.add(flat('blv_car',0xf3f3ed,.16,.2),flat('rd_car',0xf3f3ed,.92,.25),flat('p_school',0x8c8d91,.6,.3),flat('p_mosque',0xffc20e,.95,.35));pitG.userData.grid=pitG.children.filter(o=>o.isLineSegments);pitG.add(st);pitG.userData.state=st}
  G.visible=true;sqBlock.add(G,blvG);model.add(sqBlock);scheme=G;clipAll(sqBlock);
  {const bb=new THREE.Box3();for(const m of [PV.home,PV.work,PV.public,PV.kept]){m.geometry.computeBoundingBox();bb.union(m.geometry.boundingBox)}capY=[sqBase-2,bb.max.y+2]}
  capGroup(sqGroundSolid,0x2a2927,1,sqBlock);capGroup([PV.home,PV.work,PV.public,PV.kept],0x161616,2,G);
@@ -606,9 +610,9 @@ function stepUI(){const res=schemeOn&&schemeKind==='res',st=bar?.querySelector('
  if(!stepCap)return;stepCap.hidden=!(res&&stepK&&SC);if(stepCap.hidden)return;const S=STEPS[stepK-1],n=SC.numbers,ar=L(1,0)===1;stepCap.dir=ar?'rtl':'ltr';
  stepCap.querySelector('b').textContent=(ar?'٠١٢٣٤٥٦٧'[stepK]:String(stepK))+' · '+(ar?S[0]:S[1]);stepCap.querySelector('span').textContent=ar?S[2](n):S[3](n)}
 // the scheme lifts out of the block in the axonometric (her 29.11: "or an axo that pulls it up like the karyan"), dashed yellow lines down to its square
-function liftScheme(e){if(!sqBlock)return;const k=schemeOn?e:0;sqBlock.position.y=SCH_LIFT*k;if(pitG)pitG.visible=schemeOn&&k>.01&&!pitOff;
+function liftScheme(e){if(!sqBlock)return;const k=schemeOn?e:0;sqBlock.position.y=liftH*k;if(pitG)pitG.visible=schemeOn&&k>.01&&!pitOff;
  if(schemeOn&&poolMat){poolMat.opacity=.8*(1-k);haloMat.opacity=1-k}for(const [q,o0] of PV.glowCopies||[])q.opacity=o0*(1-k);if(headMat)headMat.color.setScalar(schemeOn?1-.85*k:1);if(scOutline)scOutline.visible=schemeOn;
- if(scCorners){scCorners.visible=schemeOn&&k>.01;const p=scCorners.geometry.attributes.position;scCorners.userData.cs.forEach(([x,y,z],i)=>{p.setXYZ(i*2,x,y,z);p.setXYZ(i*2+1,x,y+SCH_LIFT*k,z)});p.needsUpdate=true;scCorners.computeLineDistances();scCorners.material.opacity=.75*k}}
+ if(scCorners){scCorners.visible=schemeOn&&k>.01;const p=scCorners.geometry.attributes.position;scCorners.userData.cs.forEach(([x,y,z],i)=>{p.setXYZ(i*2,x,y,z);p.setXYZ(i*2+1,x,y+liftH*k,z)});p.needsUpdate=true;scCorners.computeLineDistances();scCorners.material.opacity=.75*k}}
 // the lift (axonometric): the block rises EXH metres, the ground under it comes back up, the void's edge and the lines down to it appear
 function applyEx(){const e=ease(Math.min(1,Math.max(0,ex)));model.position.y=EXH*e;sink(1-e);
  const K=M.kar,c=M.c,p=corners.geometry.attributes.position;[[K[0],K[1]],[K[2],K[1]],[K[2],K[3]],[K[0],K[3]]].forEach(([fx,fy],i)=>{const x=fx-c[0],z=-(fy-c[1]),g=groundY(fx,fy);p.setXYZ(i*2,x,g,z);p.setXYZ(i*2+1,x,base0+EXH*e,z)});p.needsUpdate=true;corners.computeLineDistances();
@@ -703,7 +707,7 @@ function sheetCam(o){const w=innerWidth,h=innerHeight;if(!axo)setAxo(true);ex=ex
    The scheme stands in its own place (no lift) on black, fitted to the cell o. kind = 'inv' | 'res' | null (leave). */
 let partyK=null;
 async function party(kind,o){
- if(!kind){if(!partyK)return true;partyK=null;sheetO=null;camO.clearViewOffset();ui?.classList.remove('sheet');if(schemeOn)await setScheme(false);need=true;return true}
+ if(!kind){if(!partyK)return true;partyK=null;sheetO=null;partyOff();camO.clearViewOffset();ui?.classList.remove('sheet');if(schemeOn)await setScheme(false);need=true;return true}
  if(!active){active=true;door(true);mountUI();ui.hidden=false;if(!ready){ui.classList.add('on','wait');ui.dataset.wait=L('يبني المشهد…','building the scene…')}
   try{await build()}catch(e){console.warn('3D',e);active=false;door(false);ui.hidden=true;return false}
   ui.classList.remove('on','wait');mountUI();if(!active)return false;ctl();size();addEventListener('resize',size);requestAnimationFrame(()=>ui.classList.add('on'));loop()}
@@ -711,12 +715,32 @@ async function party(kind,o){
  if(sheetOn)await sheet(false);if(moOn)await moSet(false);
  if(!(schemeOn&&schemeKind===kind))await setScheme(kind);if(!schemeOn||!SC||!o)return false;
  if(!axo)setAxo(true);partyK=kind;ui.classList.add('sheet');scene.background.set(0x000000);ex=exGoal=0;applyEx();anim=null;zoomS=null;
- const w=innerWidth,h=innerHeight,t=new THREE.Vector3(SC.center[0],SC.center[1],SC.center[2]),dir=new THREE.Vector3(-Math.cos(45*DEG)*C33+Math.sin(45*DEG)*S33,Math.tan(35.26*DEG),Math.cos(45*DEG)*S33+Math.sin(45*DEG)*C33).normalize();
+ // lifted over the State's plan, steady (no turning, no drift: the hero stands still), with its life (cars, the trees in line)
+ liftH=PARTY_LIFT;lifeBuild();if(lifeG)lifeG.visible=true;if(pitG?.userData.state){pitG.userData.state.visible=true;pitG.userData.grid.forEach(q=>q.visible=false)}liftScheme(1);ctrl.enableRotate=false;ctrl.enableDamping=false;
+ const w=innerWidth,h=innerHeight,t=new THREE.Vector3(SC.center[0],SC.center[1]+PARTY_LIFT*.5,SC.center[2]),dir=new THREE.Vector3(-Math.cos(45*DEG)*C33+Math.sin(45*DEG)*S33,Math.tan(35.26*DEG),Math.cos(45*DEG)*S33+Math.sin(45*DEG)*C33).normalize();
  camO.userData.span=1650;size();camO.position.copy(t).addScaledVector(dir,6000);ctrl.target.copy(t);
- const bw=800*.7072,bh=bw*.5774+90,k=Math.min(o.w/bw,o.h/bh)*.94;
+ const bw=800*.7072,bh=bw*.5774+90+PARTY_LIFT*.8165,k=Math.min(o.w/bw,o.h/bh)*.97;
  camO.zoom=k*1650/h;sheetZ=camO.zoom;sheetO=o;camO.setViewOffset(w,h,-(o.x+o.w/2-w/2),-(o.y+o.h/2-h/2),w,h);camO.updateProjectionMatrix();ctrl.update();need=true;return true}
+function partyOff(){liftH=SCH_LIFT;if(pitG?.userData.state){pitG.userData.state.visible=false;pitG.userData.grid.forEach(q=>q.visible=true)}if(lifeG)lifeG.visible=false;if(ctrl){ctrl.enableRotate=!planOn;ctrl.enableDamping=true}liftScheme(ease(Math.min(1,Math.max(0,ex))))}
+// the life of the lifted piece (09.12, her references: line axos full of life): cars along the lane lines of the boulevard and of the State's roads,
+// and every tree of the scheme again as a line crown; all of it the white transparent fill + the white line, placed by rule (seeded), lifted with the piece
+function lifeBuild(){if(lifeG||!sqBlock||!PV.lanes)return;lifeG=new THREE.Group();const E=[],Fc=[],rnd=(()=>{let s=7;return()=>(s=(s*16807)%2147483647)/2147483647})();
+ const box=(cx,cy,cz,hx,hy,hz,ca,sa)=>{const P=[];for(const sx of[-1,1])for(const sy of[0,1])for(const sz of[-1,1]){const lx=sx*hx,lz=sz*hz;P.push([cx+lx*ca-lz*sa,cy+sy*hy,cz+lx*sa+lz*ca])}
+  for(const [i,j] of [[0,1],[2,3],[4,5],[6,7],[0,2],[1,3],[4,6],[5,7],[0,4],[1,5],[2,6],[3,7]])E.push(...P[i],...P[j]);
+  for(const q of [[0,1,3,2],[4,5,7,6],[0,1,5,4],[2,3,7,6],[0,2,6,4],[1,3,7,5]])Fc.push(...P[q[0]],...P[q[1]],...P[q[2]],...P[q[0]],...P[q[2]],...P[q[3]])};
+ const Ln=PV.lanes;let run=0,next=6+rnd()*14,n=0;
+ for(let i=0;i+5<Ln.length;i+=6){const ax=Ln[i],ay=Ln[i+1],az=Ln[i+2],dx=Ln[i+3]-ax,dz=Ln[i+5]-az,len=Math.hypot(dx,dz);if(len<.2)continue;run+=len;if(run<next)continue;run=0;next=13+rnd()*24;
+  const ux=dx/len,uz=dz/len,side=rnd()<.5?-1:1,x=ax+dx/2-uz*side*1.8,z=az+dz/2+ux*side*1.8,y=(ay+Ln[i+4])/2+.06;box(x,y+.3,z,2.1,.6,.85,ux,uz);box(x-ux*.3*side,y+.9,z-uz*.3*side,1.1,.5,.76,ux,uz);n++}
+ const hx=-Math.cos(45*DEG)*C33+Math.sin(45*DEG)*S33,hz=Math.cos(45*DEG)*S33+Math.sin(45*DEG)*C33,px=-hz,pz=hx,T=PV.t4||[];
+ for(let t=0;t+3<T.length;t+=4){const x=T[t],y=T[t+1],z=T[t+2],h=(6.5+rnd()*4)*(T[t+3]||1),r=h*.4,ry=h*.33,cy=y+h*.64,f1=rnd()*6.28,f2=rnd()*6.28,N=28,ring=[];
+  for(let k=0;k<N;k++){const a_=k/N*6.2832,q=1+.11*Math.sin(5*a_+f1)+.07*Math.sin(9*a_+f2);ring.push([x+px*r*q*Math.cos(a_),cy+ry*q*Math.sin(a_),z+pz*r*q*Math.cos(a_)])}
+  for(let k=0;k<N;k++){const p=ring[k],q=ring[(k+1)%N];E.push(...p,...q);Fc.push(x,cy,z,...p,...q)}
+  for(let k=0;k<14;k++){const a0=k/14*6.2832,a1=(k+1)/14*6.2832;E.push(x+r*.8*Math.cos(a0),cy-ry*.25,z+r*.8*Math.sin(a0),x+r*.8*Math.cos(a1),cy-ry*.25,z+r*.8*Math.sin(a1))}
+  E.push(x,y,z,x,cy-ry*.7,z,x,cy-ry*.7,z,x+px*r*.35,cy-ry*.1,z+pz*r*.35,x,cy-ry*.55,z,x-px*r*.3,cy,z-pz*r*.3)}
+ const fg=new THREE.BufferGeometry();fg.setAttribute('position',new THREE.BufferAttribute(new Float32Array(Fc),3));const fm=new THREE.Mesh(fg,new THREE.MeshBasicMaterial({color:0xf3f3ed,transparent:true,opacity:.12,side:THREE.DoubleSide,depthWrite:false}));fm.renderOrder=6;fm.frustumCulled=false;
+ const le=lines(new Float32Array(E),new THREE.LineBasicMaterial({color:0xf3f3ed,transparent:true,opacity:.8}));le.renderOrder=7;le.frustumCulled=false;lifeG.add(fm,le);lifeG.userData.cars=n;sqBlock.add(lifeG)}
 async function sheet(on,o){
- if(on&&partyK){partyK=null;sheetO=null}
+ if(on&&partyK){partyK=null;sheetO=null;partyOff()}
  if(!on){if(!sheetOn)return true;sheetOn=false;scene.children.forEach(c=>{if('_sv' in c.userData){c.visible=c.userData._sv;delete c.userData._sv}});
   if(ctrl){ctrl.mouseButtons.LEFT=THREE.MOUSE.PAN;ctrl.mouseButtons.RIGHT=THREE.MOUSE.ROTATE}camO.clearViewOffset();scene.background.set(sky);sheetSkin(false);ui?.classList.remove('sheet');need=true;return true}
  if(!active){active=true;door(true);mountUI();ui.hidden=false;if(!ready){ui.classList.add('on','wait');ui.dataset.wait=L('يبني المشهد…','building the scene…')}
@@ -748,5 +772,5 @@ function sheetSkin(on){if(!model)return;model.traverse(x=>{const m=x.material;if
   else if(x.userData._sk){x.material=x.userData._sk;delete x.userData._sk;if('_cs' in x.userData){x.castShadow=x.userData._cs;delete x.userData._cs}}});
  if(on){if(!skSave)skSave=[haloMat?haloMat.opacity:0,poolMat?poolMat.opacity:0];if(haloMat)haloMat.opacity=.3;if(poolMat)poolMat.opacity=.14}
  else if(skSave){if(haloMat)haloMat.opacity=skSave[0];if(poolMat)poolMat.opacity=skSave[1];skSave=null}need=true}
-function hide(){if(!active)return;if(sheetOn)sheet(false);if(partyK){partyK=null;sheetO=null;camO.clearViewOffset();ui?.classList.remove('sheet');setScheme(false)}if(axo){setAxo(false);ex=exGoal=0;applyEx()}anim=null;zoomS=null;active=false;door(false);ui.classList.remove('on');ui.hidden=true;removeEventListener('resize',size)}
-window.View3D={open:enter,close:exit,sheet,party,get partyOn(){return partyK},hide,get sheetOn(){return sheetOn},setNight,setAxo,setScheme,setLater,get ready(){return ready},get active(){return active},get debug(){return{setStep,get step(){return stepK},setView,setSection,setProg,setXp,get xp(){return xpA},moSet,moNow:v=>{moT=moGoal=v;moVals();moApply()},moVal:(k,v)=>{MOV[k]=v;moVals();moApply()},get moCounts(){return MO&&IP?moCount(moState(moY())):null},get MO(){return MO},moAxo,xpNow:v=>{xpA=xpGoal=v;applyXp()},get PV(){return PV},get HG(){return HG},get PG(){return PG},get laterG(){return laterG},setLater,placeTrack,get pitG(){return pitG},SCU,get scheme(){return scheme},scene,cam,camP,camO,ctrl,R,fly,pose,mapPose,setAxo,setNight,cityFade,applyEx,setEx:v=>{ex=exGoal=v;applyEx()},fatMats,labels,paintLabel,/* Rhamna anatomy (rhamna.js, 02.12.2026) reads these, nothing else */get model(){return model},get sun(){return sun},get hemi(){return hemi},get M(){return M},groundY,get axo(){return axo},get night(){return night},render(){need=true}}}};
+function hide(){if(!active)return;if(sheetOn)sheet(false);if(partyK){partyK=null;sheetO=null;partyOff();camO.clearViewOffset();ui?.classList.remove('sheet');setScheme(false)}if(axo){setAxo(false);ex=exGoal=0;applyEx()}anim=null;zoomS=null;active=false;door(false);ui.classList.remove('on');ui.hidden=true;removeEventListener('resize',size)}
+window.View3D={open:enter,close:exit,sheet,party,get partyOn(){return partyK},get life(){return lifeG},hide,get sheetOn(){return sheetOn},setNight,setAxo,setScheme,setLater,get ready(){return ready},get active(){return active},get debug(){return{setStep,get step(){return stepK},setView,setSection,setProg,setXp,get xp(){return xpA},moSet,moNow:v=>{moT=moGoal=v;moVals();moApply()},moVal:(k,v)=>{MOV[k]=v;moVals();moApply()},get moCounts(){return MO&&IP?moCount(moState(moY())):null},get MO(){return MO},moAxo,xpNow:v=>{xpA=xpGoal=v;applyXp()},get PV(){return PV},get HG(){return HG},get PG(){return PG},get laterG(){return laterG},setLater,placeTrack,get pitG(){return pitG},SCU,get scheme(){return scheme},scene,cam,camP,camO,ctrl,R,fly,pose,mapPose,setAxo,setNight,cityFade,applyEx,setEx:v=>{ex=exGoal=v;applyEx()},fatMats,labels,paintLabel,/* Rhamna anatomy (rhamna.js, 02.12.2026) reads these, nothing else */get model(){return model},get sun(){return sun},get hemi(){return hemi},get M(){return M},groundY,get axo(){return axo},get night(){return night},render(){need=true}}}};
