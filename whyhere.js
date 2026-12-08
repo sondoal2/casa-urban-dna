@@ -145,7 +145,7 @@ body.kynS.solo-plan #fsOv,body.kynS.solo-section #fsOv{display:none}
    dr.addEventListener('mousemove',mv);dr.addEventListener('mouseleave',()=>{ln.hidden=true});addEventListener('mousemove',e=>{if(!ln.hidden&&e.target!==pl&&e.target!==se)ln.hidden=true})}
   dr.hidden=s!=='S';if(s!=='S'||!o){ln.hidden=true;return}
   const box=(el,c)=>{el.style.left=c.x.toFixed(1)+'px';el.style.top=c.y.toFixed(1)+'px';el.style.width=c.w.toFixed(1)+'px';el.style.height=c.h.toFixed(1)+'px'};
-  const pOn=imgPlan()&&solo!=='section'&&solo!=='axo';pl.hidden=!pOn;if(pOn){if(!pl.dataset.s){pl.dataset.s=1;pl.src='data/kyn_plan.svg?v=1'}box(pl,o.plan)}
+  const pOn=imgPlan()&&solo!=='section'&&solo!=='axo';pl.hidden=!pOn;if(pOn){if(!pl.dataset.s){pl.dataset.s=1;pl.src='data/kyn_plan.svg?v=2'}box(pl,o.plan)}
   const sOn=!!o.sec&&sec!=='cut';se.hidden=!sOn;if(sOn){if(se.dataset.s!==sec){se.dataset.s=sec;se.src='data/kyn_sec_'+sec+'.svg?v=1'}box(se,o.sec)}
   nv.hidden=!o.nav;if(o.nav){nv.style.left=o.nav.x+'px';nv.style.top=o.nav.y+'px';const g=sec+lens+document.documentElement.lang;
    if(nv.dataset.g!==g){nv.dataset.g=g;nv.innerHTML=[['A','A–A′'],['B','B–B′']].map(([k,t])=>`<button type="button" data-k="${k}"${sec===k?' class="on"':''}>${t}</button>`).join('')+`<i></i><button type="button" data-k="cut"${sec==='cut'?' class="on"':''}>${L('قطع حر','cut')}</button><i></i><button type="button" data-k="lens"${lens?' class="on"':''}>${L('عدسة','lens')}</button>`}}}
