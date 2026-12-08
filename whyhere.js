@@ -14,7 +14,7 @@ html[dir=rtl] #whyHere b{font:700 13px/1 'Noto Kufi Arabic','Readex Pro',Arial,s
 @media(max-width:760px){#whyHere{left:12px;top:92px}#whyHere p{max-width:200px;font-size:11.5px}}`;
  document.head.appendChild(css);
  let el=null,lang=null;
- const want=()=>window.District17?.state==='corner'&&!window.View3D?.active&&!window.Ex13?.active&&window.SecMenu?.level==='rh'&&window.Plan2D?.level==='district';
+ const want=()=>window.District17?.state==='corner'&&!window.View3D?.active&&!window.Ex13?.active&&window.SecMenu?.level==='rh'&&window.SecMenu?.sub==='district'&&window.Plan2D?.level==='district';
  function sync(){const v=!!want();
   if(!el){if(!v)return;el=document.createElement('aside');el.id='whyHere';document.body.appendChild(el)}
   const l=document.documentElement.lang+document.documentElement.dir;
