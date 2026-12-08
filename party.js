@@ -2,7 +2,8 @@
    like the karyan's sheet: the axo is the hero (View3D.party: the scheme standing in its place), the plan and the section are the drawn sheets
    beside it, the lens is on demand, the 1:250 opens from the page itself. Nothing is drawn here:
    the investor = data/inv_plan.svg + data/inv_sec_A.svg (prep/investor_site.py); the residents = the dressed sheet of drawn.js
-   (data/sq_sheet_1000.svg: plan window 97,30 400x400; section strip 40,436 514x60), in the page's colours. Steps 8 and 9 of the walk (secmenu.js). */
+   (data/sq_sheet_1000.svg: plan window 97,30 400x400; section strip 40,436 514x60), in the page's colours. Steps 8 and 9 of the walk (secmenu.js).
+   09.12: the residents' page also opens their concept (seven frames + four rule cards, data/res_frame_N.svg, data/res_rule_N.svg). */
 window.Party = (() => {
   const L = (ar, en) => window.Locale ? Locale.L(ar, en) : en;
   const CFG = {
@@ -26,7 +27,16 @@ window.Party = (() => {
 body.ptLoading #drawnView{visibility:hidden!important}
 body.party{background:#000}
 body #secMenu button.sm_kid[hidden]{display:none!important}
-#drawnView:not(.print){background:#000}`;
+#drawnView:not(.print){background:#000}
+#ptCon{position:fixed;inset:0;z-index:900;background:#000;display:flex;flex-direction:column;direction:ltr}
+#ptCon[hidden]{display:none}
+#ptCon .cf{flex:1;min-height:0;padding:10px 2vw 0}
+#ptCon .cf img{display:block;width:100%;height:100%;object-fit:contain;user-select:none;-webkit-user-drag:none}
+#ptCon nav{display:flex;gap:2px;align-items:center;justify-content:center;padding:8px 0 14px;white-space:nowrap}
+#ptCon nav button{background:none;border:0;color:#8C8D91;font:500 13px 'Readex Pro',Arial,sans-serif;padding:3px 8px;cursor:pointer;border-bottom:1px solid transparent}
+#ptCon nav button:hover{color:#F3F3ED}#ptCon nav button.on{color:#FFFFFF;border-bottom-color:#FFFFFF}
+#ptCon nav i{width:1px;height:12px;background:#3a3a3a;margin:0 7px}
+#ptCon nav span{color:#5c5d60;font:500 11px 'Readex Pro',Arial,sans-serif;padding:0 4px 0 2px;letter-spacing:.06em}`;
   document.head.appendChild(css);
   /* the residents' sheet is drawn by classes (drawn.js); its rules are copied for this page, then the page's own tones:
      pure black, the cut and the names in the sheet's white, no yellow (yellow = what is erased, and nothing is erased on this drawing) */
@@ -64,7 +74,7 @@ body #secMenu button.sm_kid[hidden]{display:none!important}
     dr = document.createElement('div'); dr.id = 'ptDraw'; dr.innerHTML = '<div id="ptPlan"></div><nav id="ptNav"></nav><div id="ptSec"></div><svg id="ptOv"></svg>'; document.body.appendChild(dr);
     pl = dr.querySelector('#ptPlan'); se = dr.querySelector('#ptSec'); nv = dr.querySelector('#ptNav'); ov = dr.querySelector('#ptOv');
     ln = document.createElement('div'); ln.id = 'ptLens'; ln.hidden = true; document.body.appendChild(ln);
-    nv.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; e.stopPropagation(); ln.hidden = true; if (b.dataset.k === 'lens') { lens = !lens; navDraw() } else if (b.dataset.k === '250') { try { CFG[kind].close() } catch (_) { } } });
+    nv.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; e.stopPropagation(); ln.hidden = true; if (b.dataset.k === 'lens') { lens = !lens; navDraw() } else if (b.dataset.k === '250') { try { CFG[kind].close() } catch (_) { } } else if (b.dataset.k === 'con') conOpen(0) });
     const hit = e => e.target.closest ? e.target.closest('#ptPlan,#ptSec') : null;
     const mv = e => {
       const box = hit(e); if (!lens || !box || !box.firstElementChild) { ln.hidden = true; return }
@@ -88,9 +98,34 @@ body #secMenu button.sm_kid[hidden]{display:none!important}
       pl.innerHTML = se.innerHTML = ''; pl.appendChild(mk(c.plan.vb)); se.appendChild(mk(c.sec.vb)); lsrc = null;
     });
   }
+  /* the residents' concept: seven frames of the square and the four rule cards (prep/residents_concept_site.py, the site's tones),
+     stepped by hand on the black page. Order of the telling: land, measure, State, our rules (then each rule), people return, ground floor, time. */
+  const CON = [['01', 'res_frame_1', 'the land'], ['02', 'res_frame_2', 'the measure'], ['03', 'res_frame_3', 'the State takes'], ['04', 'res_frame_4', 'our rules carve'],
+    ['1', 'res_rule_1', 'a square at every mosque'], ['2', 'res_rule_2', 'the park in the hollow'], ['3', 'res_rule_3', 'the alley breaks'], ['4', 'res_rule_4', 'a derb for every deep room'],
+    ['05', 'res_frame_5', 'people return'], ['06', 'res_frame_6', 'the ground floor works'], ['07', 'res_frame_7', 'time']];
+  let con = null, conI = -1;
+  function conDraw() {
+    con.querySelector('img').src = 'data/' + CON[conI][1] + '.svg?v=1';
+    con.querySelector('nav').innerHTML = `<button type="button" data-c="p">‹</button>` + CON.map((c, i) => (i === 4 ? `<i></i><span>${L('القواعد', 'rules')}</span>` : i === 8 ? '<i></i>' : '') + `<button type="button" data-c="${i}" title="${c[2]}"${i === conI ? ' class="on"' : ''}>${c[0]}</button>`).join('') + `<button type="button" data-c="n">›</button><i></i><button type="button" data-c="x">${L('رجوع', 'back')} ✕</button>`;
+    for (const d of [1, -1]) { const n = CON[conI + d]; if (n) new Image().src = 'data/' + n[1] + '.svg?v=1' }
+  }
+  function conOpen(i) {
+    if (!con) {
+      con = document.createElement('div'); con.id = 'ptCon'; con.innerHTML = '<div class="cf"><img alt="" draggable="false"></div><nav></nav>'; document.body.appendChild(con);
+      con.addEventListener('click', e => { const b = e.target.closest('button'); e.stopPropagation(); if (!b) return; const c = b.dataset.c; if (c === 'x') conClose(); else conGo(c === 'p' ? conI - 1 : c === 'n' ? conI + 1 : +c) });
+      addEventListener('keydown', e => {
+        if (!con || con.hidden) return; const k = e.key;
+        if (k === 'Escape') conClose(); else if (k === 'ArrowRight' || k === ' ' || k === 'PageDown') conGo(conI + 1); else if (k === 'ArrowLeft' || k === 'PageUp') conGo(conI - 1); else return;
+        e.preventDefault(); e.stopImmediatePropagation();
+      }, true);
+    }
+    con.hidden = false; conI = -1; conGo(i);
+  }
+  function conGo(i) { i = Math.max(0, Math.min(CON.length - 1, i)); if (i === conI) return; conI = i; conDraw() }
+  function conClose() { if (con) con.hidden = true }
   function navDraw() {
     const g = kind + lens + document.documentElement.lang; if (nv.dataset.g === g) return; nv.dataset.g = g;
-    nv.innerHTML = `<b>${kind === 'inv' ? L('المستثمر والدولة', 'the investor and the State') : L('السكان', 'the residents')} · 1:1 000</b><i></i><button type="button" data-k="lens"${lens ? ' class="on"' : ''}>${L('عدسة', 'lens')}</button><i></i><button type="button" data-k="250">${L('عن قرب 1:250', 'close up 1:250')} ↗</button>`;
+    nv.innerHTML = `<b>${kind === 'inv' ? L('المستثمر والدولة', 'the investor and the State') : L('السكان', 'the residents')} · 1:1 000</b><i></i><button type="button" data-k="lens"${lens ? ' class="on"' : ''}>${L('عدسة', 'lens')}</button><i></i><button type="button" data-k="250">${L('عن قرب 1:250', 'close up 1:250')} ↗</button>` + (kind === 'res' ? `<i></i><button type="button" data-k="con">${L('الفكرة', 'the concept')} ↗</button>` : '');
   }
   function over(o) {
     const c = CFG[kind], pp = o.plan.w / c.pm, sp = o.sec.w / c.sec.m, W = '#A6A7AB';
@@ -110,12 +145,12 @@ body #secMenu button.sm_kid[hidden]{display:none!important}
   function watch() {
     if (!kind) return; const S = window.SecMenu, ok = S && S.level === 'rh' && (S.step === 8 || S.step === 9) && (!window.District17 || District17.state === 'corner');
     if (!ok) { close(); return }
-    const want = S.step === 8 ? 'inv' : 'res'; if (want !== kind) { kind = want; apply(); return }
+    const want = S.step === 8 ? 'inv' : 'res'; if (want !== kind) { kind = want; conClose(); apply(); return }
     const o = lay(); if (!LAY || o.top !== LAY.top || o.W !== LAY.W || o.H !== LAY.H) apply(); else keep();
   }
   function open(k) { if (!CFG[k]) return; kind = k; document.body.classList.add('party'); apply(); if (!tick) tick = setInterval(watch, 400) }
   function close() {
-    if (!kind) return; kind = null; clearInterval(tick); tick = null; document.body.classList.remove('party'); if (dr) dr.hidden = true; if (ln) ln.hidden = true; camOK = false;
+    if (!kind) return; kind = null; clearInterval(tick); tick = null; document.body.classList.remove('party'); if (dr) dr.hidden = true; if (ln) ln.hidden = true; conClose(); camOK = false;
     const V = window.View3D; if (V && V.partyOn) { try { V.party(null) } catch (e) { } }
   }
   addEventListener('resize', () => { if (kind) apply() });
