@@ -12,12 +12,14 @@ window.Beier=(()=>{
  /* 08.12.2026 her note on the live site: the blocks as in her traced plan, a frame and that is all. Beier's borders, market and farming
     patches sit 2-6 m off her lines, so they are not drawn (FRAME_ONLY); the block numbers stay, and block 10, the one being erased. Nothing is deleted. */
  const FRAME_ONLY=true;
+ /* 08.12 (3rd): inside KARYAN the drawing is turned 33.3 deg (whyhere.js turns the canvases); words and marks are drawn turned back, so they stand upright */
+ const UP=()=>document.body.classList.contains('kynR')?-33.3*Math.PI/180:0;
  Locale.extendHe?.({'block':'בלוק','farming':'חקלאות','market':'שוק','being erased · notice 5.11.2026':'נמחק עכשיו · הודעה 5.11.2026','Karyan blocks · Beier 2017':'בלוקים של הקריאן · באייר 2017'});
  fetch('data/beier.json?v=1').then(r=>r.ok?r.json():null).then(d=>{if(!d)return;D=d;
   const xs=d.blocks.flatMap(b=>b.ring.map(p=>p[0])),ys=d.blocks.flatMap(b=>b.ring.map(p=>p[1]));D.box=[Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys)];
   for(const b of d.blocks){let a=0,x=0,y=0;const r=b.ring;for(let i=0;i<r.length;i++){const p=r[i],q=r[(i+1)%r.length],c=p[0]*q[1]-q[0]*p[1];a+=c;x+=(p[0]+q[0])*c;y+=(p[1]+q[1])*c}b.ha=Math.abs(a/2)/1e4;b.c=[x/(3*a),y/(3*a)]}
   if(typeof render==='function')render()}).catch(()=>{});
- const vis=()=>{if(!D||typeof view==='undefined'||view.s<.22||document.getElementById('view3d')?.classList.contains('on'))return false;
+ const vis=()=>{if(!D||typeof view==='undefined'||view.s<.22||(document.getElementById('view3d')?.classList.contains('on')&&!document.body.classList.contains('kynS')))return false;
   const [x0,y0]=screen(D.box[0],D.box[3]),[x1,y1]=screen(D.box[2],D.box[1]);return x1>0&&x0<innerWidth&&y1>0&&y0<innerHeight};
  function syncChip(v){if(!chip){chip=document.createElement('button');chip.id='beierChip';chip.type='button';document.body.appendChild(chip);
    chip.addEventListener('click',()=>{on=!on;syncChip(true);render()})}
@@ -38,13 +40,13 @@ window.Beier=(()=>{
   cx.setLineDash([]);
   // mosques: a small dome on a base, so it reads as a mosque at a glance
   const ms=Math.max(4,Math.min(8,s*3.2));
-  for(const m of D.mosques){const [x,y]=screen(m[0],m[1]);cx.beginPath();cx.rect(x-ms,y-ms*.15,ms*2,ms*1.1);cx.moveTo(x+ms*.8,y-ms*.15);cx.arc(x,y-ms*.15,ms*.8,0,Math.PI,true);cx.closePath();
-   cx.fillStyle='#f3f3ed';cx.fill();cx.lineWidth=2;cx.strokeStyle='#161616';cx.stroke();cx.fill()}
+  for(const m of D.mosques){const [x0,y0]=screen(m[0],m[1]),x=0,y=0;cx.save();cx.translate(x0,y0);cx.rotate(UP());cx.beginPath();cx.rect(x-ms,y-ms*.15,ms*2,ms*1.1);cx.moveTo(x+ms*.8,y-ms*.15);cx.arc(x,y-ms*.15,ms*.8,0,Math.PI,true);cx.closePath();
+   cx.fillStyle='#f3f3ed';cx.fill();cx.lineWidth=2;cx.strokeStyle='#161616';cx.stroke();cx.fill();cx.restore()}
   // words
-  const label=(t,x,y,f,c)=>{cx.font=f;cx.textAlign='center';cx.textBaseline='middle';cx.lineWidth=3.5;cx.strokeStyle='rgba(16,16,16,.9)';cx.strokeText(t,x,y);cx.fillStyle=c;cx.fillText(t,x,y)};
+  const label=(t,x,y,f,c,dy=0)=>{cx.save();cx.translate(x,y);cx.rotate(UP());cx.font=f;cx.textAlign='center';cx.textBaseline='middle';cx.lineWidth=3.5;cx.strokeStyle='rgba(16,16,16,.9)';cx.strokeText(t,0,dy);cx.fillStyle=c;cx.fillText(t,0,dy);cx.restore()};
   for(const b of D.blocks){const [x,y]=screen(b.c[0],b.c[1]);if(b.ha<.5&&s<.9)continue;
    label(`${L('بلوك','block')} ${b.n}`,x,y,`600 ${fs+2}px 'Readex Pro','Noto Kufi Arabic',Arial`,b.n===10?YEL:'#f3f3ed');
-   if(b.n===10)label(L('عم ينهدم · إشعار 5.11.2026','being erased · notice 5.11.2026'),x,y+fs+4,`500 ${fs-1}px 'Readex Pro','Noto Kufi Arabic',Arial`,YEL)}
+   if(b.n===10)label(L('عم ينهدم · إشعار 5.11.2026','being erased · notice 5.11.2026'),x,y,`500 ${fs-1}px 'Readex Pro','Noto Kufi Arabic',Arial`,YEL,fs+4)}
   const cen=r=>{let x=0,y=0;for(const p of r){x+=p[0];y+=p[1]}return[x/r.length,y/r.length]};
   if(s>.35&&!FRAME_ONLY){for(const r of D.markets){const [x,y]=screen(...cen(r));label(L('سوق','market'),x,y,`500 ${fs-1}px 'Readex Pro','Noto Kufi Arabic',Arial`,'#f3f3ed')}
    for(const r of D.agri){const [x,y]=screen(...cen(r));label(L('زراعة','farming'),x,y,`500 ${fs-1}px 'Readex Pro','Noto Kufi Arabic',Arial`,'#d9d9d4')}}}

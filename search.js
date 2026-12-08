@@ -33,7 +33,7 @@ window.Search=(()=>{
  function show(){shown=query(input.value);sel=shown.length?0:-1;list.hidden=!shown.length;list.innerHTML=shown.map((it,i)=>`<button data-i="${i}" class="${i===sel?'on':''}"><span>${esc(L(it.ar,it.en))}</span><small>${L(...KIND[it.kind])}</small></button>`).join('')}
  function mark(){[...list.children].forEach((b,i)=>b.classList.toggle('on',i===sel))}
  // fly: x,y eased, the scale along a curve that dips out when the jump is long, so the eye keeps the city in view
- function fly(it,o={}){hit=it;list.hidden=true;input.blur();const b=it.b,bw=Math.max(b[2]-b[0],1),bh=Math.max(b[3]-b[1],1);
+ function fly(it,o={}){/* 08.12 (3rd): inside KARYAN the map is a fixed, turned drawing; whyhere.js places it, no flight moves it */if(window.WhyHere?.locks?.(it)){o.done?.();return}hit=it;list.hidden=true;input.blur();const b=it.b,bw=Math.max(b[2]-b[0],1),bh=Math.max(b[3]-b[1],1);
   let s1=Math.min(W/bw,H/bh)*(o.fit||.6);s1=it.kind==='place'||it.kind==='market'?Math.max(s1,1.4):s1;s1=Math.max(minScale(),Math.min(it.kind==='street'?2:3,s1));
   const x0=view.x,y0=view.y,s0=view.s,x1=(b[0]+b[2])/2,y1=(b[1]+b[3])/2,dist=Math.hypot(x1-x0,y1-y0);
   const both=Math.min(W/(dist+W/s0),H/(dist+H/s0));const l0=Math.log(s0),l1=Math.log(s1),lm=Math.min(l0,l1,Math.log(Math.max(both,minScale()))),c=2*lm-(l0+l1)/2;

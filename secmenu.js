@@ -21,7 +21,7 @@ window.SecMenu = (() => {
   const inBar = s => () => when(bar, () => { const b = $('#archiveBar ' + s); if (b && !b.classList.contains('on')) b.click() });
   // 04.12: a 2D step leaves the model and the anatomy first; a flight to a sheet goes through Scales itself (the karyan button of the
   // scale strip is the anatomy's door, rhamna.js), and the search's dashed landing ring leaves once landed (plan2d.js draws the frames)
-  const leave3d = () => { if (window.View3D && View3D.active) press('#go3d'); if (window.Rhamna && (Rhamna.on || Rhamna.on3d)) t(() => Rhamna.close()) };
+  const leave3d = () => { if (window.View3D && View3D.active && !window.WhyHere?.holds3d?.()) press('#go3d'); if (window.Rhamna && (Rhamna.on || Rhamna.on3d)) t(() => Rhamna.close()) };
   const flyTo = k => { leave3d(); if (window.Scales) Scales.go(k); setTimeout(() => t(() => Search.clear()), (k === 'casa' ? 1400 : 2200) + 250) };
 
   // the seven City layers, now inside CASA (her call 02.12: one line of levels, CITY is the city's own scale)
@@ -153,20 +153,21 @@ window.SecMenu = (() => {
     if (rhStep === null) { nx.hidden = true; hideQ(); return }
     const S = RH(), n = S.length, last = rhStep === n - 1, rtl = document.documentElement.dir === 'rtl', num = S[rhStep][3] || rhStep + 1;
     // 04.12 her order «اللوحات بدون المقاطعة»: at the karyan levels the step's drawn sheet hangs behind «اللوحة» (sheets.js)
-    const STEP_LEVEL = { 2: 'karyan', 3: 'karyan', 4: 'karyan', 5: 'karyan', 8: 's1000', 9: 's250' }, sk = window.Sheets && STEP_LEVEL[rhStep];
-    nx.innerHTML = `<span class="rn" dir="ltr">${Math.max(1, num - 2)} / 5</span><b>${S[rhStep][0]}</b><span class="rs">${S[rhStep][1]}</span>` +
+    const STEP_LEVEL = { 2: 'karyan', 3: 'karyan', 4: 'karyan', 5: 'karyan', 8: 's1000', 9: 's250' }, sk = null && window.Sheets && STEP_LEVEL[rhStep];   /* 08.12 (3rd) her call: the word «the sheets» leaves the strip (sheets.js stays) */
+    nx.innerHTML = `<span class="rn" dir="ltr">${Math.max(1, num - 2)} / 5</span>${rhStep === 2 ? '' : `<b>${S[rhStep][0]}</b>`}<span class="rs">${S[rhStep][1]}</span>` +
       (sk ? `<button class="rsheet" data-sheet="${sk}" type="button">${sk === 'karyan' ? T('اللوحات', 'the sheets', 'הגיליונות') : T('اللوحة', 'the sheet', 'הגיליון')}</button>` : '') +
       (rhStep > 2 ? `<button data-g="-1" aria-label="${T('السابق', 'back', 'הקודם')}">${rtl ? '→' : '←'}</button>` : '') +
       (last ? '' : `<button data-g="1" class="nn" aria-label="${T('التالي', 'next', 'הבא')}">${rtl ? '←' : '→'}</button>`) +
       `<button data-g="x" aria-label="${T('إغلاق', 'close', 'סגירה')}">×</button>`;
-    nx.querySelectorAll('[data-g]').forEach(b => b.onclick = e => { e.stopPropagation(); const g = b.dataset.g; if (g === 'x') { rhStep = null; stopYears(); drawNext() } else rhGo(rhStep + +g) });
+    nx.querySelectorAll('[data-g]').forEach(b => b.onclick = e => { e.stopPropagation(); const g = b.dataset.g; if (g === 'x') { rhStep = null; stopYears(); drawNext() } else { let j = rhStep + +g; if (j === 3) j += +g;   /* 08.12 (3rd) her call: the aerial archive is not a stop of the walk any more */ rhGo(j) } });
     nx.hidden = false; placeNext();
   }
   function placeNext() {
     if (!nx || nx.hidden) return; const w = $('#d17sec [data-s=rh]'); if (!w) return;
+    if (!nx.offsetWidth) { setTimeout(placeNext, 300); return }   /* 08.12 (3rd): placed while the menu still hid it, the strip was squeezed against the screen's edge */
     const r = w.getBoundingClientRect(), rtl = document.documentElement.dir === 'rtl';
     nx.style.top = (r.bottom + 4) + 'px';
-    if (rtl) { nx.style.left = 'auto'; nx.style.right = Math.max(12, innerWidth - r.right) + 'px' } else { nx.style.right = 'auto'; nx.style.left = Math.max(12, Math.min(r.left, innerWidth - nx.offsetWidth - 12)) + 'px' }
+    if (rtl) { nx.style.left = 'auto'; nx.style.right = Math.max(12, innerWidth - r.right) + 'px' } else { nx.style.right = 'auto'; nx.style.left = '12px'; nx.style.left = Math.max(12, Math.min(r.left, innerWidth - nx.offsetWidth - 12)) + 'px' }
   }
   addEventListener('resize', placeNext);
   // leaving for MAPPING or CITY ends the walk; your own press on a year stops the playing
@@ -561,7 +562,7 @@ html[lang=ar] #tourText,html[lang=he] #tourText{font:300 25px/1.7 'Noto Kufi Ara
   // a press on a sheet's yellow square (plan2d.js) is the same as its step in the walk
   const LEVEL_STEP = { district: 1, karyan: 2, s1000: 8, s250: 9 };
   function goLevel(k) { const i = LEVEL_STEP[k]; if (i === undefined) return false; lv = 'rh'; rhGo(i); return true }
-  return { open: openMenu, close: closeMenu, tour: () => tourShow(0), get openK() { return openK }, paint: () => paint(), goLevel, get level() { return lv }, get sub() { return sub } };
+  return { open: openMenu, close: closeMenu, tour: () => tourShow(0), get openK() { return openK }, paint: () => paint(), goLevel, get level() { return lv }, get sub() { return sub }, get step() { return rhStep } };
 })();
 
 /* 02.12 her call: no grey caption under the menu items (MAPPING, ER-RHAMNA, CITY) */

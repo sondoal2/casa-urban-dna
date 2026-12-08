@@ -38,10 +38,10 @@ window.Plan2D=(()=>{
   cx.setTransform(d,0,0,d,0,0);cx.clearRect(0,0,Wd,Hd);cx.lineJoin='miter';cx.setLineDash([]);
   poly(pts(k));cx.strokeStyle='rgba(243,243,237,.5)';cx.lineWidth=1;cx.stroke();
   const next=ORDER[ORDER.indexOf(k)+1];if(!next)return;const a=pts(next);
-  poly(a);cx.strokeStyle='rgba(0,0,0,.65)';cx.lineWidth=4.5;cx.stroke();cx.strokeStyle=YEL;cx.lineWidth=1.8;cx.stroke();
+  poly(a);cx.strokeStyle='rgba(0,0,0,.65)';cx.lineWidth=4.5;cx.stroke();cx.strokeStyle='#F3F3ED';cx.lineWidth=1.2;cx.stroke();/* 08.12 (3rd) her call: the yellow is for what is being erased only; the next sheet's square is white */if(document.body.classList.contains('kynR'))return;
   // its name and scale at its highest corner, so the square reads as a door
   const top=a.reduce((m,p)=>p[1]<m[1]?p:m,a[0]),rtl=document.documentElement.dir==='rtl',t=L(NAME[next][0],NAME[next][1])+' · '+NAME[next][2];
-  cx.font=`500 11px 'Readex Pro','Noto Kufi Arabic',Arial,sans-serif`;cx.textAlign=rtl?'right':'left';cx.textBaseline='bottom';cx.lineWidth=3;cx.strokeStyle='rgba(10,10,10,.9)';cx.strokeText(t,top[0],top[1]-4);cx.fillStyle=YEL;cx.fillText(t,top[0],top[1]-4)}
+  cx.font=`500 11px 'Readex Pro','Noto Kufi Arabic',Arial,sans-serif`;cx.textAlign=rtl?'right':'left';cx.textBaseline='bottom';cx.lineWidth=3;cx.strokeStyle='rgba(10,10,10,.9)';cx.strokeText(t,top[0],top[1]-4);cx.fillStyle='#F3F3ED';cx.fillText(t,top[0],top[1]-4)}
  if(typeof paint==='function'){const _p=paint;paint=function(){_p.apply(this,arguments);try{draw()}catch(e){}}}
  addEventListener('resize',()=>{try{draw()}catch(e){}});
  document.addEventListener('click',e=>{if(e.target.closest('#langMenu [data-lang]'))setTimeout(()=>{const k=level;level=null;set(k);draw()},0)});

@@ -17,7 +17,7 @@
 #fsPanel{position:fixed;left:0;right:0;bottom:0;height:34vh;z-index:42;background:#000;border-top:1px solid #2a2a2a}#fsPanel[hidden]{display:none}
 #fsPanel svg{position:absolute;inset:14px 56px 14px 14px;width:calc(100% - 70px);height:calc(100% - 28px)}
 #fsPanel button{position:absolute;right:10px;background:#000;color:#c9cacd;border:1px solid #3a3a3a;width:36px;height:30px;cursor:pointer;font:500 13px Arial}
-#fsPanel button:hover{color:#fff;border-color:#fff}#fsPanel .fsS{position:absolute;inset:30px 56px 10px 14px;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;scrollbar-color:#3a3a3a #000}#fsPanel .fsS svg{position:static;inset:auto;display:block;height:100%;width:100%}body.kyn #fsBtn{display:none}#fsPanel .fsN{position:absolute;left:14px;top:8px;display:flex;gap:2px;z-index:1}#fsPanel .fsN button{position:static;width:auto;height:auto;border:0;border-bottom:1px solid transparent;background:none;color:#A6A7AB;font:500 12px/1.2 'Readex Pro','Noto Kufi Arabic',Arial,sans-serif;padding:3px 7px}#fsPanel .fsN button.on{color:#fff;border-bottom-color:#fff}#fsPanel [data-x]{top:10px}#fsPanel [data-d]{top:46px}`;
+#fsPanel button:hover{color:#fff;border-color:#fff}#fsPanel .fsS{position:absolute;inset:30px 56px 10px 14px;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;scrollbar-color:#3a3a3a #000}#fsPanel .fsS svg{position:static;inset:auto;display:block;height:100%;width:100%}body.kyn #fsBtn{display:none}#fsPanel .fsN{position:absolute;left:14px;top:8px;display:flex;gap:2px;z-index:1}#fsPanel .fsN button{position:static;width:auto;height:auto;border:0;border-bottom:1px solid transparent;background:none;color:#A6A7AB;font:500 12px/1.2 'Readex Pro','Noto Kufi Arabic',Arial,sans-serif;padding:3px 7px}#fsPanel .fsN button.on{color:#fff;border-bottom-color:#fff}#fsPanel [data-x]{top:10px}#fsPanel [data-d]{top:46px}body.kynS #fsPanel{top:var(--kbt,90px);bottom:auto;height:var(--kbh,22vh);background:#F3F3ED;border:0;z-index:26}body.kynS #fsPanel .fsS{inset:24px 0 0 0;scrollbar-color:#A6A7AB #161616}body.kynS #fsPanel .fsN button{color:#5E6062}body.kynS #fsPanel .fsN button:hover{color:#161616}body.kynS #fsPanel .fsN button.on{color:#161616;border-bottom-color:#161616}body.kynS #fsPanel [data-x]{display:none}body.kynS #fsPanel [data-d]{top:1px;right:8px;background:none;border:0;color:#5E6062;height:22px;width:26px}body.kynS #fsPanel [data-d]:hover{color:#161616}body.kynS.solo-plan #fsPanel,body.kynS.solo-axo #fsPanel{display:none}`;
   document.head.appendChild(css);
 
   function mount() {
@@ -70,7 +70,7 @@
   addEventListener('pointermove', e => { if (!dragK) return; const p = pick(e), b = kb || kbox(); if (!p || !b) return;
     slide(dragK, dragK === 'a' ? (p.z - b.min.z) / (b.max.z - b.min.z) : (p.x - b.min.x) / (b.max.x - b.min.x)) }, true);
   addEventListener('pointerup', () => { if (dragK) { const k = dragK; dragK = null; slide(k, SL[k], true) } }, true);
-  window.FreeSec = { open(k) { k = k || which || 'a'; return slide(k, SL[k], true) }, close() { which = null; A = B = prof = null; showPanel(false); draw() }, get on() { return !!(panel && !panel.hidden) }, get which() { return which }, get ms() { return prof ? prof.ms : null }, slide };
+  window.FreeSec = { open(k) { k = k || which || 'a'; return slide(k, SL[k], true) }, close() { which = null; A = B = prof = null; showPanel(false); draw() }, get on() { return !!(panel && !panel.hidden) }, get which() { return which }, get t() { return SL }, box() { return kb || kbox() }, get ms() { return prof ? prof.ms : null }, slide };
 
   // the point under the mouse: the first visible surface (roof or ground), world coordinates
   function solids(d) {
@@ -167,19 +167,27 @@
     for (const [, g] of pts) { gmin = Math.min(gmin, g); top = Math.max(top, g) }
     for (const L of [houses, bld]) for (let i = 1; i < L.length; i += 2) top = Math.max(top, L[i]);
     for (const t of trees) top = Math.max(top, t[1] + t[2]);
+    /* 08.12 (3rd): on the karyan sheet the sky is cut 14 m over the highest karyan roof, so the houses keep their size in the band */
+    if (document.body.classList.contains('kynS')) { let ht = -Infinity; for (const [, q] of pts) ht = Math.max(ht, q); for (let i = 1; i < houses.length; i += 2) ht = Math.max(ht, houses[i]); top = Math.min(top, ht + 14) }
     const base = gmin - 6, ground = 'M' + pts.map(([s, g]) => `${s.toFixed(2)},${(-g).toFixed(2)}`).join(' L');
     const path = L => { let o = ''; for (let i = 0; i < L.length; i += 4) o += `M${L[i].toFixed(2)},${(-L[i + 1]).toFixed(2)}L${L[i + 2].toFixed(2)},${(-L[i + 3]).toFixed(2)}`; return o };
     return { base, top, ground, houses: path(houses), bld: path(bld) };
   }
-  function treeSvg(t, stroke, sw, px) {
+  function treeSvg(t, stroke, sw, px, fill) {
     const [s, y, h] = t, cr = h * .28, cy = y + h - cr, ve = px ? ' vector-effect="non-scaling-stroke"' : '';
-    return `<line x1="${s.toFixed(2)}" y1="${(-y).toFixed(2)}" x2="${s.toFixed(2)}" y2="${(-(cy - cr * .6)).toFixed(2)}" stroke="${stroke}" stroke-width="${sw}"${ve}/><circle cx="${s.toFixed(2)}" cy="${(-cy).toFixed(2)}" r="${cr.toFixed(2)}" fill="none" stroke="${stroke}" stroke-width="${sw}"${ve}/>`;
+    return `<line x1="${s.toFixed(2)}" y1="${(-y).toFixed(2)}" x2="${s.toFixed(2)}" y2="${(-(cy - cr * .6)).toFixed(2)}" stroke="${stroke}" stroke-width="${sw}"${ve}/><circle cx="${s.toFixed(2)}" cy="${(-cy).toFixed(2)}" r="${cr.toFixed(2)}" fill="${fill || 'none'}" stroke="${stroke}" stroke-width="${sw}"${ve}/>`;
   }
   function render() {
     const svg = panel.querySelector('svg'), g = geo(), H = g.top - g.base + 4;
     svg.setAttribute('viewBox', `-2 ${(-g.top - 3).toFixed(2)} ${(prof.len + 4).toFixed(2)} ${H.toFixed(2)}`);
     const groundFill = `${g.ground} L${prof.len.toFixed(2)},${(-g.base).toFixed(2)} L0,${(-g.base).toFixed(2)} Z`, ve = ' vector-effect="non-scaling-stroke"';
-    svg.innerHTML = `<path d="${groundFill}" fill="#2a2a2a"/>` +
+    /* 08.12.2026 (3rd), her reference: on the karyan sheet the section is the band with the white sky. Ink on white there (a drawing on
+       white paper is not the negative of one on black): the ground is the dark sheet itself with three strata lines, its line the heaviest. */
+    const ink = document.body.classList.contains('kynS'), lay = dy => 'M' + prof.pts.map(([s, q]) => `${s.toFixed(2)},${(-(q - dy)).toFixed(2)}`).join(' L');
+    if (ink) svg.innerHTML = `<path d="${groundFill}" fill="#161616"/>` + [2, 4.5, 8].map(dy => `<path d="${lay(dy)}" fill="none" stroke="#8C8D91" stroke-width=".6"${ve}/>`).join('') +
+      `<path d="${g.bld}" fill="none" stroke="#8C8D91" stroke-width=".8"${ve}/>` + `<path d="${g.houses}" fill="none" stroke="#161616" stroke-width="1"${ve}/>` +
+      `<path d="${g.ground}" fill="none" stroke="#161616" stroke-width="3" stroke-linecap="butt"${ve}/>` + prof.trees.map(t => treeSvg(t, '#161616', .8, true, 'rgba(22,22,22,.08)')).join('');
+    else svg.innerHTML = `<path d="${groundFill}" fill="#2a2a2a"/>` +
       `<path d="${g.bld}" fill="none" stroke="#8c8c89" stroke-width=".7"${ve}/>` +
       `<path d="${g.houses}" fill="none" stroke="#fff" stroke-width="1"${ve}/>` +
       `<path d="${g.ground}" fill="none" stroke="#fff" stroke-width="1"${ve}/>` +
