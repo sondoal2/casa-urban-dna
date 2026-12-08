@@ -10,7 +10,7 @@ window.Party = (() => {
   const L = (ar, en) => window.Locale ? Locale.L(ar, en) : en;
   const CFG = {
     inv: { plan: { img: 'data/inv_plan.svg?v=1' }, sec: { img: 'data/inv_sec_A.svg?v=3', a: 312 / 3370, m: 425.5 }, pm: 400, close: () => viewOpen(C250.inv, 0) },
-    res: { plan: { vb: '97 30 400 400' }, sec: { img: 'data/res_sec_A.svg?v=1', a: 32.5 / 491, m: 491 }, pm: 400, close: () => viewOpen(C250.res, 0) }
+    res: { plan: { vb: '97 30 400 400' }, sec: { img: 'data/res_sec_A.svg?v=2', a: 32.5 / 491, m: 491 }, pm: 400, close: () => viewOpen(C250.res, 0) }
   };
   let kind = null, dr = null, pl, se, nv, ov, ln, lens = false, LAY = null, camOK = false, busy = false, tick = null, resSvg = null, resP = null, lsrc = null, cssDone = false;
   const css = document.createElement('style'); css.textContent = `
@@ -115,7 +115,7 @@ body #secMenu button.sm_kid[hidden]{display:none!important}
     res: [[['أكزو', 'axo'], 'res250_axo'], [['بلان', 'plan'], 'res250_plan'], [['سكشن', 'section'], 'res250_sec']]
   };
   let con = null, conI = -1, conL = CON, conZ = false, conE = null;
-  const conSrc = i => 'data/' + conL[i][1] + '.svg?v=3';
+  const conSrc = i => 'data/' + conL[i][1] + '.svg?v=4';
   function conDraw() {
     con.querySelector('img').src = conSrc(conI); conZ = false; conLens();
     const x = `<i></i><button type="button" data-c="x">${L('رجوع', 'back')} ✕</button>`;
@@ -157,7 +157,7 @@ body #secMenu button.sm_kid[hidden]{display:none!important}
   function conClose() { if (con) { con.hidden = true; conZ = false; con.querySelector('.cl').hidden = true } }
   function navDraw() {
     const g = kind + lens + document.documentElement.lang; if (nv.dataset.g === g) return; nv.dataset.g = g;
-    nv.innerHTML = `<b>${kind === 'inv' ? L('المستثمر والدولة', 'the investor and the State') : L('السكان', 'the residents')} · 1:1 000</b><i></i><button type="button" data-k="lens"${lens ? ' class="on"' : ''}>${L('عدسة', 'lens')}</button><i></i><button type="button" data-k="250">${L('عن قرب 1:250', 'close up 1:250')} ↗</button>` + (kind === 'res' ? `<i></i><button type="button" data-k="con">${L('الفكرة', 'the concept')} ↗</button>` : '');
+    nv.innerHTML = `<b>${kind === 'inv' ? L('المستثمر والدولة', 'the investor and the State') : L('السكان', 'the residents')} · 1:1 000</b><i></i><button type="button" data-k="lens"${lens ? ' class="on"' : ''}>${L('عدسة', 'lens')}</button><i></i><button type="button" data-k="250" style="color:#FFC20E">${L('عن قرب 1:250', 'close up 1:250')} ↗</button>` + (kind === 'res' ? `<i></i><button type="button" data-k="con">${L('الفكرة', 'the concept')} ↗</button>` : '');
   }
   function over(o) {
     const c = CFG[kind], pp = o.plan.w / c.pm, sp = o.sec.w / c.sec.m, W = '#A6A7AB';
