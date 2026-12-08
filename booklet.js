@@ -40,29 +40,15 @@ window.Booklet=(()=>{
  function size(){if(v)v.style.setProperty('--P',Math.floor(Math.min(innerHeight*.68,innerWidth*.45))+'px')}
  // a page turns on the spine: the leaf carries the page it leaves on its front and the page it brings on its back
  function go(d){const t=s+d;if(!v||t<0||t>MAX)return;if(flip){flip.a.cancel();flip.land()}
-  /* 04.12 her note «real page turn, more paper feel»: the leaf is a chain of 6 strips hinged to each other, so the paper bends
-     while it turns (the free edge leads, then lags and lies flat); each strip shows its slice of the two pages. */
-  const fwd=d>0,fp=fwd?right(s):left(s),bp=fwd?left(t):right(t),n=6,leaf=document.createElement('div');leaf.className='bkLeaf bkBend '+(fwd?'fwd':'back');
-  const bg=(p,j)=>p?`background-image:url('${src(p)}');background-size:${n*100}% 100%;background-position:${(j/(n-1)*100).toFixed(2)}% 0`:'';
-  let par=leaf;const segs=[];for(let i=0;i<n;i++){const sg=document.createElement('div');sg.className='bkSeg';
-   sg.innerHTML=`<div class="bkFace bkFront" style="${bg(fp,fwd?i:n-1-i)}"${fp?'':' hidden'}><i class="bkShade"></i></div><div class="bkFace bkBackF" style="${bg(bp,fwd?n-1-i:i)}"><i class="bkShade"></i></div>`;
-   par.appendChild(sg);segs.push(sg);par=sg}
-  book.appendChild(leaf);
+  const fwd=d>0,fp=fwd?right(s):left(s),bp=fwd?left(t):right(t),leaf=document.createElement('div');leaf.className='bkLeaf '+(fwd?'fwd':'back');
+  const f=(p,c)=>`<div class="bkFace ${c}">${p?`<img alt="" draggable="false" src="${src(p)}">`:''}<i class="bkShade"></i><i class="bkSheen"></i></div>`;
+  leaf.innerHTML=f(fp,'bkFront')+f(bp,'bkBackF');book.appendChild(leaf);
   if(fwd)face(halfR,right(t));else face(halfL,left(t));
+  if(fwd&&!fp||!fwd&&!fp)leaf.querySelector('.bkFront').hidden=true;
   s=t;paint();
-  const sg=fwd?-1:1,E='cubic-bezier(.45,.05,.25,1)';
-  const a=segs[0].animate([{transform:'translateZ(1px) rotateY(0deg)'},{transform:`translateZ(1px) rotateY(${sg*90}deg)`,offset:.5},{transform:`translateZ(1px) rotateY(${sg*180}deg)`}],{duration:T,easing:E});
-  segs.slice(1).forEach((el,i)=>{const k=1+i*.18;el.animate([{transform:'rotateY(0deg)'},{transform:`rotateY(${sg*14*k}deg)`,offset:.3},{transform:`rotateY(${sg*5*k}deg)`,offset:.6},{transform:`rotateY(${-sg*4*k}deg)`,offset:.85},{transform:'rotateY(0deg)'}],{duration:T,easing:E})});
-  leaf.querySelectorAll('.bkFront .bkShade').forEach((e,i)=>e.animate([{opacity:0},{opacity:.35+i*.06,offset:.5},{opacity:.6}],{duration:T}));
-  leaf.querySelectorAll('.bkBackF .bkShade').forEach((e,i)=>e.animate([{opacity:.6},{opacity:.35+i*.06,offset:.5},{opacity:0}],{duration:T}));
-  if(!document.getElementById('bkBendCss')){const st=document.createElement('style');st.id='bkBendCss';st.textContent=`#bookView .bkBend{transform:none!important;width:50%}
-#bookView .bkSeg{position:absolute;top:0;height:100%;width:${100/n}%;transform-style:preserve-3d}
-#bookView .bkSeg .bkSeg{width:100%}
-#bookView .bkBend.fwd>.bkSeg{left:0;transform-origin:0 50%}#bookView .bkBend.fwd .bkSeg .bkSeg{left:100%;transform-origin:0 50%}
-#bookView .bkBend.back>.bkSeg{right:0;transform-origin:100% 50%}#bookView .bkBend.back .bkSeg .bkSeg{right:100%;transform-origin:100% 50%}
-#bookView .bkSeg>.bkFace{background-color:#e9e7e1;outline:.5px solid transparent}
-#bookView .bkBookPaper .bkHalf img{filter:contrast(1.02) brightness(1.01)}
-#bookView .bkHalf::before{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(to bottom,rgba(255,255,255,.04),rgba(0,0,0,.05)),repeating-linear-gradient(90deg,rgba(0,0,0,.012) 0 1px,rgba(255,255,255,0) 1px 3px)}`;document.head.appendChild(st)}
+  const a=leaf.animate([{transform:'translateZ(1px) rotateY(0deg)'},{transform:`translateZ(1px) rotateY(${fwd?-180:180}deg)`}],{duration:T,easing:'cubic-bezier(.45,.05,.25,1)'});
+  leaf.querySelector('.bkFront .bkShade').animate([{opacity:0},{opacity:.6,offset:.5},{opacity:.6}],{duration:T});
+  leaf.querySelector('.bkBackF .bkShade').animate([{opacity:.6},{opacity:.6,offset:.5},{opacity:0}],{duration:T});
   const landL=left(t),landR=right(t),land=()=>{if(fwd)face(halfL,landL);else face(halfR,landR);leaf.remove();if(flip&&flip.a===a)flip=null};
   flip={a,land};a.onfinish=land}
  function jump(k){if(flip){flip.a.cancel();flip.land()}s=Math.max(0,Math.min(MAX,k));show()}
