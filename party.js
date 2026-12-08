@@ -1,7 +1,7 @@
 /* party.js (08.12.2026 night). Her call: «المصالح» in the KARYAN list opens two pages, not one: the investor and the residents. Each page is built
    like the karyan's sheet: the axo is the hero (View3D.party: the scheme standing in its place), the plan and the section are the drawn sheets
    beside it, the lens is on demand, the 1:250 opens from the page itself. Nothing is drawn here:
-   the investor = data/inv_plan.svg (prep/investor_site.py) + data/inv_sec_A.svg (the colleague's own section A, prep/investor_colleague_site.py); the residents = the dressed sheet of drawn.js
+   the investor = the colleague's own drawings, her DWGs plotted and toned: data/inv_plan.svg (prep/investor_plan_colleague_site.py) + data/inv_sec_A.svg (prep/investor_colleague_site.py); the residents = the dressed sheet of drawn.js
    (data/sq_sheet_1000.svg: plan window 97,30 400x400; section strip 40,436 514x60), in the page's colours. Steps 8 and 9 of the walk (secmenu.js).
    09.12: the residents' page also opens their concept (seven frames + four rule cards, data/res_frame_N.svg, data/res_rule_N.svg).
    09.12 later: the two sections in one language (prep/sections1000_site.py): the residents' section is now data/res_sec_A.svg (the 08.12 section A-A,
@@ -9,7 +9,7 @@
 window.Party = (() => {
   const L = (ar, en) => window.Locale ? Locale.L(ar, en) : en;
   const CFG = {
-    inv: { plan: { img: 'data/inv_plan.svg?v=1' }, sec: { img: 'data/inv_sec_A.svg?v=3', a: 312 / 3370, m: 425.5 }, pm: 400, close: () => viewOpen(C250.inv, 0) },
+    inv: { plan: { img: 'data/inv_plan.svg?v=2' }, sec: { img: 'data/inv_sec_A.svg?v=3', a: 312 / 3370, m: 425.5 }, pm: 400, close: () => viewOpen(C250.inv, 0) },
     res: { plan: { vb: '97 30 400 400' }, sec: { img: 'data/res_sec_A.svg?v=2', a: 32.5 / 491, m: 491 }, pm: 400, close: () => viewOpen(C250.res, 0) }
   };
   let kind = null, dr = null, pl, se, nv, ov, ln, lens = false, LAY = null, camOK = false, busy = false, tick = null, resSvg = null, resP = null, lsrc = null, cssDone = false;
