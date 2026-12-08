@@ -74,7 +74,7 @@ body.kynS.kynImg ${MAPS}{visibility:hidden}
 #kynSecNav button:hover{color:#F3F3ED}
 #kynSecNav button.on{color:#FFFFFF;border-bottom-color:#FFFFFF}
 #kynSecNav i{width:1px;background:#3a3a3a;margin:3px 5px}
-#kynLens{position:fixed;width:280px;height:280px;border-radius:50%;overflow:hidden;border:1px solid #F3F3ED;background:#000;z-index:250;pointer-events:none}
+#kynLens{position:fixed;width:420px;height:420px;border-radius:50%;overflow:hidden;border:1px solid #F3F3ED;background:#000;z-index:250;pointer-events:none}
 #kynLens img{position:absolute;max-width:none}
 body.kynR #scaleLadder,body.kynR #seaLayer,body.kynR #mapReadout>:not(#srcLine){display:none!important}
 body.kynS #mapReadout{display:none!important}
@@ -97,7 +97,7 @@ body.kynS.solo-plan #fsOv,body.kynS.solo-section #fsOv{display:none}
  document.head.appendChild(css);
  const dyn=document.createElement('style');document.head.appendChild(dyn);
  let el=null,sig=null,D=null,asked=false,cur=null,cv=null,cx=null,pat=null,fold=false,tb=null,ov=null;
- let sec='A',sa=.2143,dr=null,pl=null,se=null,nv=null,ln=null,li=null;const PW=1020,PH=666,SW=831;
+ let sec='A',sa=.2143,dr=null,pl=null,se=null,nv=null,ln=null,li=null,lens=false;const PW=1020,PH=666,SW=831;
  let mode='sheet',solo=null,last=null,vsig=null,TG=null,LAY=null,gid=0,gliding=false,camOK=false,busy=false,EDGE=null,askedE=false,spr={},dragK=null;
  // ---------- where we are ----------
  const st=()=>window.SecMenu?.step;
@@ -117,11 +117,12 @@ body.kynS.solo-plan #fsOv,body.kynS.solo-section #fsOv{display:none}
   top=Math.round(top);const bot=Hd-56,o={top,bot,W:Wd,H:Hd};
   if(mode==='context'){o.cell={x:Wd*.04,y:top+8,w:Wd*.6,h:bot-top-40};return o}
   // her order: the axo is the hero (the largest); plan and section share ONE scale, smaller, the section right under the plan
-  const sh=SW*sa,ppm=Math.min(Wd*.43/PW,(bot-top-96)/(PH+sh)),x0=Math.round(Wd*.03);
+  // 08.12 late, her call: the section was far too small. It takes its own, larger scale across the sheet, under the plan and the axo.
+  const x0=Math.round(Wd*.03),sw=Math.min(Wd*.8,(bot-top)*.36/sa),sH=sw*sa,ppm=Math.min(Wd*.43/PW,(bot-top-88-sH)/PH);
   o.plan={x:x0,y:top+8,w:PW*ppm,h:PH*ppm};o.ppm=ppm;
   o.nav={x:x0,y:o.plan.y+o.plan.h+8};
-  o.sec=sec==='cut'?{x:x0,y:o.nav.y+26,w:o.plan.w,h:Math.max(110,sh*ppm)}:{x:x0+(sec==='A'?47:(PW-SW)/2)*ppm,y:o.nav.y+26,w:SW*ppm,h:sh*ppm};
-  const ax=o.plan.x+o.plan.w+Wd*.025;o.axo={x:ax,y:top,w:Wd-ax-Wd*.015,h:bot-top};
+  o.sec=sec==='cut'?{x:x0,y:o.nav.y+26,w:o.plan.w,h:Math.max(110,sH)}:{x:x0,y:o.nav.y+26,w:sw,h:sH};
+  const ax=o.plan.x+o.plan.w+Wd*.025;o.axo={x:ax,y:top,w:Wd-ax-Wd*.015,h:o.sec.y-6-top};
   if(solo==='plan'){const pw=Math.min(Wd*.92,(bot-top-70)*PW/PH);o.plan={x:(Wd-pw)/2,y:top+8,w:pw,h:pw*PH/PW};o.ppm=pw/PW;o.sec=o.nav=o.axo=null}
   else if(solo==='section'){const sw=Wd*.94,h=sec==='cut'?Math.min(bot-top-120,360):sw*sa;o.nav={x:Wd*.03,y:top+10};o.sec={x:Wd*.03,y:Math.max(top+44,(top+bot-h)/2),w:sw,h};o.ppm=sw/SW;o.axo=null}
   else if(solo==='axo'){o.axo={x:Wd*.04,y:top,w:Wd*.92,h:bot-top};o.sec=o.nav=null}
@@ -132,18 +133,22 @@ body.kynS.solo-plan #fsOv,body.kynS.solo-section #fsOv{display:none}
   if(!dr){if(s!=='S')return;dr=document.createElement('div');dr.id='kynDraw';dr.innerHTML='<img id="kynPlan" alt="" draggable="false"><nav id="kynSecNav"></nav><img id="kynSec" alt="" draggable="false">';document.body.appendChild(dr);
    pl=dr.querySelector('#kynPlan');se=dr.querySelector('#kynSec');nv=dr.querySelector('#kynSecNav');ln=document.createElement('div');ln.id='kynLens';ln.hidden=true;ln.innerHTML='<img alt="">';document.body.appendChild(ln);li=ln.firstChild;
    se.addEventListener('load',()=>{if(se.naturalWidth){const a=se.naturalHeight/se.naturalWidth;if(Math.abs(a-sa)>.002){sa=a;apply(true)}}});
-   nv.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation();sec=b.dataset.k;ln.hidden=true;apply(true);words();draw()});
-   const mv=e=>{const im=e.target;if(im!==pl&&im!==se){ln.hidden=true;return}const r=im.getBoundingClientRect(),Z=im===se?(solo==='section'?3:6):(solo==='plan'?2.4:3.4),R=140;
+   nv.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation();ln.hidden=true;if(b.dataset.k==='lens'){lens=!lens;place();return}sec=b.dataset.k;apply(true);words();draw()});
+   const mv=e=>{const im=e.target;if(!lens||(im!==pl&&im!==se)){ln.hidden=true;return}const r=im.getBoundingClientRect(),Z=im===se?(solo==='section'?3:3.6):(solo==='plan'?2.4:3.4),R=Math.round(Math.min(230,innerHeight*.26));ln.style.width=ln.style.height=2*R+'px';
     if(li.dataset.s!==im.src){li.dataset.s=im.src;li.src=im.src}
     li.style.width=r.width*Z+'px';li.style.height=r.height*Z+'px';li.style.left=(R-(e.clientX-r.left)*Z)+'px';li.style.top=(R-(e.clientY-r.top)*Z)+'px';
-    ln.style.left=(e.clientX-R)+'px';ln.style.top=(e.clientY-R)+'px';ln.hidden=false};
+    // her call: the glass is not on the pointer. Over the section it stands above the drawing; over the plan, beside the pointer.
+    const cl=(v,a,b)=>Math.max(a,Math.min(b,v));let lx,ly;
+    if(im===se){lx=cl(e.clientX-R,6,innerWidth-2*R-6);ly=Math.max(6,r.top-2*R-12)}
+    else{lx=e.clientX+36;if(lx+2*R>innerWidth-6)lx=e.clientX-36-2*R;ly=cl(e.clientY-R,6,innerHeight-2*R-6)}
+    ln.style.left=lx+'px';ln.style.top=ly+'px';ln.hidden=false};
    dr.addEventListener('mousemove',mv);dr.addEventListener('mouseleave',()=>{ln.hidden=true});addEventListener('mousemove',e=>{if(!ln.hidden&&e.target!==pl&&e.target!==se)ln.hidden=true})}
   dr.hidden=s!=='S';if(s!=='S'||!o){ln.hidden=true;return}
   const box=(el,c)=>{el.style.left=c.x.toFixed(1)+'px';el.style.top=c.y.toFixed(1)+'px';el.style.width=c.w.toFixed(1)+'px';el.style.height=c.h.toFixed(1)+'px'};
   const pOn=imgPlan()&&solo!=='section'&&solo!=='axo';pl.hidden=!pOn;if(pOn){if(!pl.dataset.s){pl.dataset.s=1;pl.src='data/kyn_plan.svg?v=1'}box(pl,o.plan)}
   const sOn=!!o.sec&&sec!=='cut';se.hidden=!sOn;if(sOn){if(se.dataset.s!==sec){se.dataset.s=sec;se.src='data/kyn_sec_'+sec+'.svg?v=1'}box(se,o.sec)}
-  nv.hidden=!o.nav;if(o.nav){nv.style.left=o.nav.x+'px';nv.style.top=o.nav.y+'px';const g=sec+document.documentElement.lang;
-   if(nv.dataset.g!==g){nv.dataset.g=g;nv.innerHTML=[['A','A–A′'],['B','B–B′']].map(([k,t])=>`<button type="button" data-k="${k}"${sec===k?' class="on"':''}>${t}</button>`).join('')+`<i></i><button type="button" data-k="cut"${sec==='cut'?' class="on"':''}>${L('قطع حر','cut')}</button>`}}}
+  nv.hidden=!o.nav;if(o.nav){nv.style.left=o.nav.x+'px';nv.style.top=o.nav.y+'px';const g=sec+lens+document.documentElement.lang;
+   if(nv.dataset.g!==g){nv.dataset.g=g;nv.innerHTML=[['A','A–A′'],['B','B–B′']].map(([k,t])=>`<button type="button" data-k="${k}"${sec===k?' class="on"':''}>${t}</button>`).join('')+`<i></i><button type="button" data-k="cut"${sec==='cut'?' class="on"':''}>${L('قطع حر','cut')}</button><i></i><button type="button" data-k="lens"${lens?' class="on"':''}>${L('عدسة','lens')}</button>`}}}
  // the view the map must take, and the rectangle the turned frame then covers on screen
  function target(o){const f=fdim(mode==='context'?'district':'karyan');if(!f)return null;const c=mode==='context'?o.cell:(o.plan||{x:0,y:o.top,w:o.W*.4,h:o.H*.4});
   const s=Math.min(c.w/f.w,c.h/f.h,o.W/f.bw,o.H/f.bh)*.98,rw=f.w*s,rh=f.h*s;
@@ -216,7 +221,8 @@ body.kynS.solo-plan #fsOv,body.kynS.solo-section #fsOv{display:none}
   if(s==='S'){const o=LAY,img=imgPlan(),cv_=!img&&solo!=='section';   // the drawn plan carries its own marks; the map's plan gets the frame line (and the cut's marks)
    let h=cv_?`<rect x="${t.rx.toFixed(1)}" y="${t.ry.toFixed(1)}" width="${t.rw.toFixed(1)}" height="${t.rh.toFixed(1)}" fill="none" stroke="${W}" stroke-width="1"/>`+(sec==='cut'?marks(t):''):'';
    const lo=o.sec||o.plan,y=lo.y+lo.h+(sec==='cut'&&o.sec?14:0),pp=solo==='section'||img?o.ppm:t.s;
-   h+=(solo==='section'?'':needle(o.plan.x+10,y+30))+bar((o.plan?o.plan.x+44:lo.x+6),y+32,pp,200,['100','200 m']);ov.innerHTML=h;return}
+   if(!solo&&sec!=='cut'&&o.sec&&o.plan){const px=o.plan.x+o.plan.w-200*pp-14,py=o.nav.y+9;h+=needle(px-24,py+1)+bar(px,py,pp,200,['100','200 m'])+bar(o.sec.x+6,y+20,o.sec.w/SW,100,['50','100 m'])}
+   else h+=(solo==='section'?'':needle(o.plan.x+10,y+30))+bar((o.plan?o.plan.x+44:lo.x+6),y+32,pp,200,['100','200 m']);ov.innerHTML=h;return}
   let h=`<rect x="${t.rx.toFixed(1)}" y="${t.ry.toFixed(1)}" width="${t.rw.toFixed(1)}" height="${t.rh.toFixed(1)}" fill="none" stroke="${W}" stroke-width="1"/>`;
   if(s==='C'){const y=t.ry+t.rh,x=t.rx;   // the lower edge has thickness: the square as a piece cut out of the city's ground
    h+=`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${t.rw.toFixed(1)}" height="10" fill="#0A0A0A" stroke="${W}" stroke-width="1"/>`+[3.2,5.8,8].map(d=>`<path d="M${(x+1).toFixed(1)},${(y+d).toFixed(1)}H${(x+t.rw-1).toFixed(1)}" stroke="${G1}" stroke-width=".6"/>`).join('');

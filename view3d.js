@@ -618,7 +618,7 @@ function setNight(on){night=on;hemi.intensity=on?.12:1;hemi.color.set(on?0x9b9b9
 function size(){if(!R||!cv.parentNode)return;const w=innerWidth,h=innerHeight;R.setSize(w,h,false);camP.aspect=w/h;camP.updateProjectionMatrix();const s=camO.userData.span||1900;camO.left=-s*w/h/2;camO.right=s*w/h/2;camO.top=s/2;camO.bottom=-s/2;camO.updateProjectionMatrix();fatMats.forEach(m=>m.resolution.set(w,h));need=true}
 function cityFade(){if(legend&&!legend.classList.contains('far'))legend.classList.add('far')}   /* the city is always there, dim (no map layer any more) */
 function loop(){if(!active&&!anim)return;requestAnimationFrame(loop);const ch=ctrl.update();if(anim)step();if(zoomS)zoomStep();if(xpA!==xpGoal)xpStep();if(moOn&&moT!==moGoal)moStep();
- if(Math.abs(ex-exGoal)>.002){ex+=(exGoal-ex)*.07;if(Math.abs(ex-exGoal)<=.002)ex=exGoal;applyEx()}cityFade();if(axo&&schemeOn)placeTrack();if(moOn)placeMo();if(ch||need||anim||zoomS){R.render(scene,cam);need=false}}
+ if(Math.abs(ex-exGoal)>.002){ex+=(exGoal-ex)*.07;if(Math.abs(ex-exGoal)<=.002)ex=exGoal;applyEx()}cityFade();if(axo&&schemeOn)placeTrack();if(moOn)placeMo();if(ch||need||anim||zoomS){sheetClip();R.render(scene,cam);need=false}}
 function clampTarget(){const D=M.dis,c=M.c,t=ctrl.target;t.x=Math.min(Math.max(t.x,D[0]-c[0]),D[2]-c[0]);t.z=Math.min(Math.max(t.z,-(D[3]-c[1])),-(D[1]-c[1]))}
 // the camera exactly at the map's view, from straight above, north up (so the change of mode keeps every line where it was)
 function mapPose(){const v=typeof view!=='undefined'?view:null,Hh=innerHeight;if(!v)return pose('district');const ax=v.x-7590,ay=v.y-17400,fx=C33*ax+S33*ay+515,fy=-S33*ax+C33*ay+305;
@@ -634,7 +634,7 @@ function setAxo(on){if(on){viewK=0;secAx={axis:'z',s:1}}if(!on&&xpOn){xpOn=false
 // the wheel: a smooth glide toward the point under the cursor (like the map)
 const ray=new THREE.Raycaster(),pl=new THREE.Plane(new THREE.Vector3(0,1,0),0),v2=new THREE.Vector2(),hit=new THREE.Vector3();
 function onWheel(e){if(!ready||!active)return;e.preventDefault();e.stopPropagation();anim=null;const dy=e.deltaMode===1?e.deltaY*33:e.deltaMode===2?e.deltaY*400:e.deltaY,f=Math.exp(dy*.0011);
- if(axo){camO.zoom=Math.min(40,Math.max(.25,camO.zoom/f));camO.updateProjectionMatrix();need=true;return}
+ if(axo){const zs=sheetOn&&sheetZ;camO.zoom=Math.min(zs?sheetZ*1.5:40,Math.max(zs?sheetZ*.6:.25,camO.zoom/f));camO.updateProjectionMatrix();need=true;return}
  const d=cam.position.distanceTo(ctrl.target),goal=Math.min(ctrl.maxDistance,Math.max(ctrl.minDistance,(zoomS?zoomS.goal:d)*f));let p=ctrl.target.clone();
  if(dy<0){const r=cv.getBoundingClientRect();v2.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(v2,cam);pl.constant=-ctrl.target.y;if(ray.ray.intersectPlane(pl,hit)&&hit.distanceTo(ctrl.target)<d*1.5)p=hit.clone()}
  zoomS={goal,p};need=true}
@@ -689,14 +689,16 @@ addEventListener('keydown',e=>{if(!active||!(schemeOn&&schemeKind==='res')||!ste
 /* 08.12.2026 (3rd), her sheet: the karyan alone, with no context, as an axonometric she turns with the mouse (left drag turns, right drag
    moves); the plan and the section are drawn beside it by whyhere.js and freesec.js. o = the cell of the screen (px) the block fills.
    Nothing of the model changes: the context is only switched off while the sheet is on. */
-let sheetOn=false;
+let sheetOn=false,sheetZ=0,sheetO=null;
+// the sheet's axo never runs under the plan or the section: it is drawn inside its own cell only, and the wheel stops at 1.5 x the fit
+function sheetClip(){if(sheetOn&&sheetO){const w=innerWidth,h=innerHeight,o=sheetO,x=Math.max(0,Math.round(o.x-w*.012)),b=Math.min(h,Math.round(o.y+o.h+4));R.setScissorTest(false);R.setClearColor(0x000000,1);R.clear();R.setScissor(x,h-b,w-x,b);R.setScissorTest(true)}else R.setScissorTest(false)}
 function ctl(){if(!ctrl){ctrl=new OrbitControls(camP,cv);Object.assign(ctrl,{enableDamping:true,dampingFactor:.08,rotateSpeed:.55,panSpeed:.9,screenSpacePanning:false,minDistance:120,maxDistance:7000,maxPolarAngle:80*DEG,
    mouseButtons:{LEFT:THREE.MOUSE.PAN,MIDDLE:THREE.MOUSE.DOLLY,RIGHT:THREE.MOUSE.ROTATE},touches:{ONE:THREE.TOUCH.PAN,TWO:THREE.TOUCH.DOLLY_ROTATE}});ctrl.addEventListener('change',()=>{clampTarget();need=true})}}
 function sheetCam(o){const w=innerWidth,h=innerHeight;if(!axo)setAxo(true);ex=exGoal=0;applyEx();anim=null;zoomS=null;
  const t=mid.clone(),dir=new THREE.Vector3(-Math.cos(45*DEG)*C33+Math.sin(45*DEG)*S33,Math.tan(35.26*DEG),Math.cos(45*DEG)*S33+Math.sin(45*DEG)*C33).normalize();
  camO.userData.span=1650;size();camO.position.copy(t).addScaledVector(dir,6000);ctrl.target.copy(t);
  const K=M.kar,kw=K[2]-K[0],kh=K[3]-K[1],bw=(kw+kh)*.7072,bh=(kw+kh)*.7072*.5774+95,k=Math.min(o.w/bw,o.h/bh)*1.05;
- camO.zoom=k*1650/h;camO.setViewOffset(w,h,-(o.x+o.w/2-w/2),-(o.y+o.h/2-h/2),w,h);camO.updateProjectionMatrix();ctrl.update();need=true}
+ camO.zoom=k*1650/h;sheetZ=camO.zoom;sheetO=o;camO.setViewOffset(w,h,-(o.x+o.w/2-w/2),-(o.y+o.h/2-h/2),w,h);camO.updateProjectionMatrix();ctrl.update();need=true}
 async function sheet(on,o){
  if(!on){if(!sheetOn)return true;sheetOn=false;scene.children.forEach(c=>{if('_sv' in c.userData){c.visible=c.userData._sv;delete c.userData._sv}});
   if(ctrl){ctrl.mouseButtons.LEFT=THREE.MOUSE.PAN;ctrl.mouseButtons.RIGHT=THREE.MOUSE.ROTATE}camO.clearViewOffset();scene.background.set(sky);sheetSkin(false);ui?.classList.remove('sheet');need=true;return true}
