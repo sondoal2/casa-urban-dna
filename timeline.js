@@ -171,8 +171,30 @@ window.Timeline13=(()=>{
  const ZWORD=[['eu',[-4300,16900],20],['eu',[-300,17700],16],['eu',[-3000,14200],16],['mu',[-2300,18700],14],['mu',[-550,15300],18],['mu',[1900,13300],18],['pr',[3350,17950],16],['pr',[1500,15550],16]];
  const ZW={eu:['أوروبيون','Europeans','אירופים'],mu:['مغاربة','Moroccans','מרוקאים'],pr:['صفيح','shantytown','פחונים']},ZC={eu:'#E9E9E3',mu:'#7c7c78',pr:'#FFC20E'};
  const splitOn=()=>year>=1946&&year<1956;
- // icons where it happened: ✕ violence or war, ◆ politics or a building; yellow when it is the karyan's story
- const EVP=[[1907,-683,18436,'✕',0],[1942,-1052,19228,'✕',0],[1943,-6886,16544,'◆',0],[1952,3261,16845,'✕',1],[1993,-3152,19586,'◆',0]];
+ /* 08.12.2026 her note: «ايقونات لمباني او احداث مميزة تعرف على الخريطة لما يظهر زي ايموجي الكنيسة». Icons, like an emoji you read at once,
+    stand on the map where it happened and stay there; the ones of the era on screen are big and carry their name. Line pictograms in a
+    24 box, white (yellow = the karyan's story). Places: buildings from data/history_buildings.json (Wikidata, retrieved 03.11.2026, its
+    year = Wikidata's inception); events as for the scenes; the old town's stories (no finer place in the source) on the old medina. */
+ const ICN={yaz:'M12 5v14M7 6q0 4 5 4t5-4M7 18q0-4 5-4t5 4',col:'M7 7h10M8 9h8M9 9v8M12 9v8M15 9v8M7 18h10',
+  blast:'M12 5l1.5 4 4-1.5-2 3.5 3.5 2-4 .5.5 4-3-2.5-2.5 3-.5-4-4 .5 3-3-2.5-3 4 1z',fort:'M6 18V9h2v2h2V9h4v2h2V9h2v9zM11 18v-3h2v3',
+  quake:'M5 12h3l1.5-4 3 8 2.5-6 1.5 2h3',gate:'M6 18V8h12v10M10 18v-4a2 2 0 0 1 4 0v4M6 8l1-2h10l1 2',
+  mosque:'M6 18v-4a4 4 0 0 1 8 0v4M10 10V8.5M5 18h14M16.5 18V8M15.8 8h1.4',church:'M12 5v4M10.5 6.5h3M8 18v-6l4-3 4 3v6zM11 18v-3h2v3',
+  ship:'M6 15h12l-2 3H8zM12 6v9M12 7l4 6h-4',light:'M10.5 18l.8-9h1.4l.8 9zM10.5 9h3M12 6v3M7 7l2 1M17 7l-2 1',
+  train:'M8 6h8v9H8zM8 11h8M9 18l1-3M15 18l-1-3',flag:'M8 18V6M8 7h8l-2 2.5L16 12H8',hut:'M6 18v-6l6-4 6 4v6zM6 12h12',
+  star6:'M12 6l5 8.5H7zM12 18l-5-8.5h10z',tower:'M8 18V8h3v10M13 18V8h3v10M8 8l1.5-2L11 8M13 8l1.5-2L16 8'},ICP={};
+ const MI=[ // [year, x, y, icon, yellow, ar, en, he]
+  [-1000,-2350,18950,'yaz',0,'الأمازيغ','Amazigh','אמזיגים'],[-15,-1650,19050,'col',0,'ميناء أنفا','Port of Anfa','נמל אנפה'],
+  [1468,-2150,18450,'blast',0,'تدمير أنفا','Anfa destroyed','חורבן אנפה'],[1515,-1950,18700,'fort',0,'الحصن البرتغالي','Portuguese fort','המבצר הפורטוגלי'],
+  [1755,-2400,18600,'quake',0,'الزلزال','Earthquake','רעידת האדמה'],[1770,-2050,18250,'gate',0,'الدار البيضاء','Dar al-Bayda','דאר אל-בידא'],
+  [1789,-1809,18828,'mosque',0,'مسجد ولد الحمراء','Ould al-Hamra Mosque','מסגד אולד אל-חמרא'],[1850,-1200,19050,'ship',0,'تجارة الصوف','Wool trade','סחר הצמר'],
+  [1907,-683,18436,'blast',0,'القصف','Bombardment','ההפגזה'],[1914,-5192,19717,'light',0,'منارة العنق','El Hank lighthouse','מגדלור אל-האנק'],
+  [1916,-550,15300,'gate',0,'الحبوس','Habous','החבוס'],[1923,764,17532,'train',0,'محطة المسافرين','Casa-Voyageurs','תחנת קזה-וואיאז׳ר'],
+  [1930,-2360,17668,'church',0,'كنيسة القلب المقدس','Sacré-Cœur','כנסיית הלב הקדוש'],[1936,-632,16050,'mosque',0,'المسجد المحمدي','Al-Mohammedi Mosque','מסגד אל-מוחמדי'],
+  [1942,-1052,19228,'ship',0,'إنزال الحلفاء','Allied landing','נחיתת בעלות הברית'],[1943,-6886,16544,'flag',0,'مؤتمر أنفا','Anfa Conference','ועידת אנפה'],
+  [1946,3261,16845,'hut',1,'كاريان سنطرال','Carrières Centrales','קרייר סנטרל'],[1952,3650,17150,'flag',1,'انتفاضة 1952','1952 uprising','ההתקוממות של 1952'],
+  [1958,-2177,16663,'church',0,'الكنيسة الروسية','Russian Orthodox church','הכנסייה הרוסית'],[1993,-3152,19586,'mosque',0,'مسجد الحسن الثاني','Hassan II Mosque','מסגד חסן השני'],
+  [1997,-3971,13717,'star6',0,'المتحف اليهودي','Jewish Museum','המוזיאון היהודי'],[1999,-3049,17105,'tower',0,'التوأمان','Twin Center','טווין סנטר'],
+  [2003,8200,17600,'blast',1,'كاريان طوما','Karyan Thomas','קריאן תומא'],[2004,8550,17300,'hut',1,'مدن بدون صفيح','Villes sans bidonvilles','ערים ללא פחונים']];
  let karr=null;fetch('data/kasmi_arrows.json?v=1').then(r=>r.ok?r.json():null).then(j=>{karr=j}).catch(()=>{});
  function paintSplit(ctx,s){if(!splitOn())return;ctx.save();ctx.globalAlpha=.8;ctx.fillStyle='#161616';ctx.fillRect(-60000,-60000,120000,120000);ctx.restore();
   for(const z of ZONES){const p=z.p||(z.p=pathFromRings([z.r]));ctx.fillStyle=ZC[z.t];ctx.fill(p);ctx.strokeStyle='#161616';ctx.lineWidth=1/s;ctx.stroke(p)}
@@ -181,11 +203,14 @@ window.Timeline13=(()=>{
    ctx.beginPath();ctx.moveTo(x1,-y1);ctx.lineTo(x1-h*Math.cos(a-.45),-(y1-h*Math.sin(a-.45)));ctx.lineTo(x1-h*Math.cos(a+.45),-(y1-h*Math.sin(a+.45)));ctx.closePath();ctx.fill()}
   ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';
   for(const [t,[x,y],fs] of ZWORD){ctx.font=`700 ${fs/s}px 'Readex Pro','Noto Kufi Arabic',Arial,sans-serif`;ctx.lineWidth=5/s;ctx.strokeStyle='#0A0A0A';const w=T(...ZW[t]);ctx.strokeText(w,x,-y);ctx.fillStyle=t==='pr'?'#FFC20E':'#F3F3ED';ctx.fillText(w,x,-y)}}
- function paintEvents(ctx,s){const p0=perOf(year).y0;ctx.textBaseline='middle';
-  for(const [y,x,yy,ic,k] of EVP){if(y>year)continue;const cur=y>=p0,r=(cur?12:6)/s,col=k?'#FFC20E':'#F3F3ED';ctx.save();ctx.translate(x,-yy);ctx.globalAlpha=cur?1:.55;
-   ctx.beginPath();ctx.arc(0,0,r,0,7);ctx.fillStyle='#0A0A0A';ctx.fill();ctx.strokeStyle=col;ctx.lineWidth=1.5/s;ctx.stroke();
-   if(cur){ctx.fillStyle=col;ctx.textAlign='center';ctx.font=`700 ${12/s}px Arial,sans-serif`;ctx.fillText(ic,0,.5/s);ctx.textAlign='left';ctx.font=`700 ${13/s}px Arial,sans-serif`;ctx.lineWidth=4/s;ctx.strokeStyle='#0A0A0A';ctx.strokeText(y,r+5/s,0);ctx.fillText(y,r+5/s,0)}
-   ctx.restore()}}
+ function paintEvents(ctx,s){const pro=doc.pro,lim=pro??year,p0=perOf(year).y0;ctx.textBaseline='middle';ctx.lineJoin=ctx.lineCap='round';
+  for(const [y,x,yy,ic,k,...nm] of MI){if(y>lim)continue;const cur=pro!=null?y===pro:y>=p0&&year>=1880,sz=cur?30:17,col=k?'#FFC20E':'#F3F3ED',q=sz/24/s;
+   ctx.save();ctx.translate(x,-yy);ctx.globalAlpha=cur?1:.6;ctx.scale(q,q);ctx.translate(-12,-12);
+   ctx.beginPath();ctx.arc(12,12,13,0,7);ctx.fillStyle='#0A0A0A';ctx.fill();ctx.strokeStyle=col;ctx.lineWidth=(cur?1.4:1.8)*24/sz;ctx.stroke(ICP[ic]||(ICP[ic]=new Path2D(ICN[ic])));
+   ctx.restore();
+   if(cur){ctx.save();ctx.textAlign=Locale.language==='en'?'left':'right';const dx=(sz/2+7)/s*(ctx.textAlign==='left'?1:-1);
+    ctx.font=`600 ${14/s}px 'Readex Pro','Noto Kufi Arabic',Arial,sans-serif`;ctx.lineWidth=5/s;ctx.strokeStyle='#0A0A0A';const w=T(...nm);
+    ctx.strokeText(w,x+dx,-yy);ctx.fillStyle=col;ctx.fillText(w,x+dx,-yy);ctx.restore()}}}
  // the one sentence over the map while the split shows
  function headline(){let h=document.getElementById('tlHead');if(!rail||!splitOn()){h?.remove();return}
   if(!h){h=document.createElement('div');h.id='tlHead';document.body.appendChild(h)}
@@ -200,7 +225,7 @@ window.Timeline13=(()=>{
  // Rings: every record up to the year, the largest first so the older ones sit on top. Oldest = darkest grey, newer = lighter,
  // the newest one = white (it fades in). A thin dark edge between rings keeps them apart.
  let glowY=null,glowT=0;
- function paintExtents(ctx,s){const E=extents().filter(e=>e.y<=year);if(!E.length)return;const n=E.length,cur=E.at(-1),P=e=>e.f.p||(e.f.p=pathFromRings(e.f.r));
+ function paintExtents(ctx,s){const E=extents().filter(e=>e.y<=year);if(!E.length){paintEvents(ctx,s);return}const n=E.length,cur=E.at(-1),P=e=>e.f.p||(e.f.p=pathFromRings(e.f.r));
   if(cur.y!==glowY){glowY=cur.y;glowT=performance.now()}const g=Math.min(1,(performance.now()-glowT)/700);if(g<1)requestAnimationFrame(()=>onChange());
   for(let i=n-1;i>=0;i--){const e=E[i];let col;
    if(i===n-1){const v=Math.round(110+(243-110)*g);col=`rgb(${v},${v},${Math.round(v*.98)})`}
@@ -287,6 +312,7 @@ body.tlDoc #tlCard{opacity:0!important;pointer-events:none}
 #tlCap.sc{max-width:380px}
 #tlCap.sc p{margin:0}
 #tlCap.sc.k p{color:#FFC20E}
+#tlCap .dl{display:block;margin-bottom:6px;font:700 26px/1.1 'Readex Pro','Noto Kufi Arabic',Arial,sans-serif}
 #tlCap small{display:block;margin-top:8px;font:400 11px/1.4 'Readex Pro','Noto Kufi Arabic',Arial,sans-serif;color:#a6a7ab}
 #tlCap.ch{left:50%!important;top:42%!important;transform:translate(-50%,-50%);text-align:center;width:min(720px,80vw)}
 #tlCap.ch .fl{display:flex;gap:12px;justify-content:center;margin-bottom:18px}
@@ -338,24 +364,40 @@ body.tlOpen #moment13,body.tlOpen #drawer13,body.tlOpen #timeline13,body.tlOpen 
     for Muslims), Michel Écochard (head of urban planning 1946–1952; the 8×8 m model for the rural exodus; Carrières Centrales late 1940s –
     early 1950s); Kasmi 1994 for the 1955 split. Places: as for the icons above; the medina = the 1955 map's "Ancienne médina"; Karyan
     Thomas = demolition_v4 D0061. */
+ /* 08.12.2026 her second note: «انساك من التعداد والحشو», and start earlier («لما نتحدث عن غزو البرتغال لما نتحدث عن الامازيغ»).
+    So each sentence is short and carries no counts; the film opens with a prologue before the map's first year (1880), told on the old
+    town, from English Wikipedia "History of Casablanca" (read 08.12.2026): Berbers settle the area (c. 10th century BC; the Casablanca
+    page says 7th century BC, so only "long before our era"); the Romans make the port later known as Anfa (15 BC); the Barghawata kingdom
+    at Tamasna (c. 744); Portugal captures and destroys the town (1468); a Portuguese fortress on the ruins, the village around it
+    "Casa Branca" (1515); the 1755 earthquake, the Portuguese leave; Muhammad III founds the medina, Dar el Beida (1770); the 19th-century
+    wool trade with Britain. Ould al-Hamra Mosque 1789 = Wikidata. The 6th item of a scene is its own date line (prologue only). */
  const SC=[
-  [1900,[-2300,18600],0,['هذه هي المدينة سنة 1900: المدينة القديمة عند الميناء، حوالي 10,000 نسمة أواخر ثمانينيات القرن التاسع عشر.','This is the whole city in 1900: the old medina by the port, about 10,000 people at the end of the 1880s.','זו כל העיר ב-1900: העיר העתיקה ליד הנמל, כ-10,000 תושבים בסוף שנות ה-80 של המאה ה-19.'],['Cas']],
-  [1907,[-683,18436],0,['هنا، على شاطئ سيدي بليوط، تنزل القوات الفرنسية في غشت 1907 بعد أن تقصف السفن المدينة. يموت ما بين 1,500 و7,000 مغربي.','Here, on Sidi Belyout beach, French troops land in August 1907 after ships bombard the city. Between 1,500 and 7,000 Moroccans die.','כאן, בחוף סידי בליוט, נוחתים חיילים צרפתים באוגוסט 1907, אחרי שספינות מפגיזות את העיר. בין 1,500 ל-7,000 מרוקאים נהרגים.'],['Bomb']],
-  [1912,null,0,['30 مارس 1912، معاهدة فاس: يصير المغرب محمية فرنسية.','30 March 1912, the Treaty of Fez: Morocco becomes a French protectorate.','30 במרץ 1912, הסכם פאס: מרוקו הופכת לחסות צרפתית.'],['Fes','FP']],
-  [1916,[-550,15300],0,['منذ 1916 يبني فريق المخطِّط هنري بروست حي الحبوس هنا: «مدينة أهلية جديدة» للمسلمين.','From 1916 the planner Henri Prost\'s team builds the Habous here: a "new native town" for Muslims.','מ-1916 הצוות של המתכנן אנרי פרוסט בונה כאן את החבוס: "עיר ילידית חדשה" למוסלמים.'],['Hub']],
-  [1917,[-1000,17400],0,['دعا ليوطي بروست سنة 1913؛ ومخططه لتنمية الدار البيضاء وتوسيعها يعود إلى 1917.','Lyautey invited Prost in 1913; his development and extension plan for Casablanca dates from 1917.','ליוטה הזמין את פרוסט ב-1913; תוכנית הפיתוח וההרחבה שלו לקזבלנקה היא מ-1917.'],['Prost']],
-  [1942,[-1052,19228],0,['8 نونبر 1942: ينزل الحلفاء (عملية الشعلة)، وتدور معركة بحرية أمام الميناء.','8 November 1942: the Allies land (Operation Torch) and a sea battle is fought off the port.','8 בנובמבר 1942: בעלות הברית נוחתות (מבצע לפיד) וקרב ימי מתנהל מול הנמל.'],['Nav']],
-  [1943,[-6886,16544],0,['يناير 1943، أنفا: يلتقي روزفلت وتشرشل هنا، ويحضر السلطان محمد الخامس أيضًا.','January 1943, Anfa: Roosevelt and Churchill meet here; Sultan Muhammad V also attends.','ינואר 1943, אנפה: רוזוולט וצ׳רצ׳יל נפגשים כאן; גם הסולטן מוחמד החמישי נוכח.'],['Conf']],
-  [1946,[3261,16845],1,['من 1946 إلى 1952 يدير ميشيل إيكوشار التخطيط العمراني. نموذجه للسكن 8×8 م جواب على الهجرة القروية، ويُبنى هنا في كاريان سنطرال.','1946–1952: Michel Écochard heads urban planning. His 8×8 m housing model answers the rural exodus; it is built here, at Carrières Centrales.','מ-1946 עד 1952 מישל אקושאר עומד בראש תכנון הערים. מודל הדיור שלו, 8×8 מ׳, עונה להגירה מהכפר; הוא נבנה כאן, בקרייר סנטרל.'],['Eco']],
-  [1952,[3261,16845],1,['7 و8 دجنبر 1952: تنتفض كاريان سنطرال بعد اغتيال النقابي فرحات حشاد في تونس.','7–8 December 1952: Carrières Centrales rises after the trade unionist Farhat Hached is killed in Tunis.','7–8 בדצמבר 1952: קרייר סנטרל מתקוממת אחרי שאיש האיגודים פרחאת חשאד נרצח בתוניס.'],['U52']],
-  [1955,null,1,['1955: الأوروبيون في المركز والغرب (أبيض)، والمغاربة في المدن القديمة والأحياء الجديدة (رمادي)، والصفيح على الأطراف (أصفر).','1955: Europeans in the centre and the west (white), Moroccans in the medinas and new estates (grey), shantytowns at the edges (yellow).','1955: האירופים במרכז ובמערב (לבן), המרוקאים בערים העתיקות ובשכונות החדשות (אפור), הפחונים בשוליים (צהוב).'],['K94']],
-  [1956,null,0,['2 مارس 1956: الاستقلال. تعيد إسبانيا الشمال في 7 أبريل، وتعود طنجة في 29 أكتوبر.','2 March 1956: independence. Spain returns the north on 7 April; Tangier returns on 29 October.','2 במרץ 1956: עצמאות. ספרד מחזירה את הצפון ב-7 באפריל; טנג׳יר חוזרת ב-29 באוקטובר.'],['FP','Sp','Tan']],
-  [1965,null,0,['مارس 1965 ويونيو 1981: انتفاضات في شوارع المدينة، الثانية على أسعار الغذاء.','March 1965 and June 1981: riots in the city\'s streets, the second over the price of food.','מרץ 1965 ויוני 1981: מהומות ברחובות העיר, השנייה על מחירי המזון.'],['R65','R81']],
-  [1993,[-3152,19586],0,['30 غشت 1993: يُدشَّن مسجد الحسن الثاني هنا على الساحل.','30 August 1993: the Hassan II Mosque is inaugurated, here on the coast.','30 באוגוסט 1993: מסגד חסן השני נחנך, כאן על החוף.'],['Mos']],
-  [2003,[8200,17600],1,['16 ماي 2003: تفجيرات انتحارية تقتل 45 شخصًا في الدار البيضاء. المهاجمون جاؤوا من هنا: كاريان طوما، سيدي مومن.','16 May 2003: suicide bombings kill 45 people in Casablanca. The attackers came from here: Karyan Thomas, Sidi Moumen.','16 במאי 2003: פיגועי התאבדות הורגים 45 בני אדם בקזבלנקה. המפגעים באו מכאן: קריאן תומא, סידי מומן.'],['B03','TZ']],
-  [2004,[8200,17600],1,['سنة 2004 يطلق المغرب البرنامج الوطني «مدن بدون صفيح».','In 2004 Morocco launches the national programme "Villes sans bidonvilles".','ב-2004 מרוקו משיקה את התוכנית הלאומית "ערים ללא שכונות פחונים".'],['TZ']]];
+  [-1000,[-2350,18950],0,['قبل الميلاد بزمن طويل: يستقر الأمازيغ على هذا الساحل.','Long before our era, the Amazigh settle on this coast.','הרבה לפני הספירה מתיישבים האמזיגים בחוף הזה.'],['H'],['قبل الميلاد','Before our era','לפני הספירה']],
+  [-15,[-1650,19050],0,['الرومان يبنون ميناءً هنا. اسمه: أنفا.','The Romans build a port here. Its name: Anfa.','הרומאים בונים כאן נמל. שמו: אנפה.'],['H'],['15 ق.م','15 BC','15 לפנה״ס']],
+  [744,null,0,['مملكة أمازيغية، برغواطة، تحكم هذا السهل: تامسنا.','An Amazigh kingdom, the Barghawata, rules this plain: Tamasna.','ממלכה אמזיגית, הברגוואטה, שולטת במישור הזה: תמסנה.'],['H'],['حوالي 744','c. 744','בערך 744']],
+  [1468,[-2150,18450],0,['البرتغاليون يهاجمون أنفا ويدمّرونها.','The Portuguese attack Anfa and destroy it.','הפורטוגלים תוקפים את אנפה ומחריבים אותה.'],['H'],['1468','1468','1468']],
+  [1515,[-1950,18700],0,['يبنون حصنًا على الأنقاض. القرية حوله: «كازا برانكا»، البيت الأبيض.','They build a fort on the ruins. The village around it: "Casa Branca", the white house.','הם בונים מבצר על ההריסות. הכפר סביבו: "קזה בראנקה", הבית הלבן.'],['H'],['1515','1515','1515']],
+  [1755,[-2400,18600],0,['زلزال يدمّر المدينة، والبرتغاليون يرحلون.','An earthquake destroys the town; the Portuguese leave.','רעידת אדמה הורסת את העיר; הפורטוגלים עוזבים.'],['H'],['1755','1755','1755']],
+  [1770,[-2050,18250],0,['السلطان محمد بن عبد الله يبني المدينة من جديد: «الدار البيضاء».','Sultan Mohammed ben Abdallah builds the town again: "Dar al-Bayda".','הסולטן מוחמד בן עבדאללה בונה את העיר מחדש: "דאר אל-בידא".'],['H'],['1770','1770','1770']],
+  [1850,[-1200,19050],0,['في القرن التاسع عشر تحمل السفن صوف السهل إلى بريطانيا.','In the 19th century ships carry the plain\'s wool to Britain.','במאה ה-19 ספינות נושאות את צמר המישור לבריטניה.'],['H'],['القرن التاسع عشر','19th century','המאה ה-19']],
+  [1900,[-2300,18600],0,['هذه كل المدينة: المدينة القديمة عند الميناء.','This is the whole city: the old medina by the port.','זו כל העיר: העיר העתיקה ליד הנמל.'],['Cas']],
+  [1907,[-683,18436],0,['السفن الفرنسية تقصف المدينة، والجنود ينزلون هنا. يُقتل كثير من المغاربة.','French ships bombard the city; troops land here. Many Moroccans are killed.','ספינות צרפתיות מפגיזות את העיר; חיילים נוחתים כאן. מרוקאים רבים נהרגים.'],['Bomb']],
+  [1912,null,0,['معاهدة فاس: المغرب تحت الحماية الفرنسية.','Treaty of Fez: Morocco becomes a French protectorate.','הסכם פאס: מרוקו תחת חסות צרפתית.'],['Fes','FP']],
+  [1916,[-550,15300],0,['فريق بروست يبني الحبوس هنا: مدينة جديدة للمسلمين.','Prost\'s team builds the Habous here: a new town for Muslims.','הצוות של פרוסט בונה כאן את החבוס: עיר חדשה למוסלמים.'],['Hub']],
+  [1917,[-1000,17400],0,['مخطط بروست يرسم المدينة الأوروبية الجديدة.','Prost\'s plan lays out the new European city.','התוכנית של פרוסט משרטטת את העיר האירופית החדשה.'],['Prost']],
+  [1942,[-1052,19228],0,['الحلفاء ينزلون، ومعركة بحرية أمام الميناء.','The Allies land; a sea battle off the port.','בעלות הברית נוחתות; קרב ימי מול הנמל.'],['Nav']],
+  [1943,[-6886,16544],0,['أنفا: روزفلت وتشرشل يلتقيان هنا، ومعهما السلطان محمد الخامس.','Anfa: Roosevelt and Churchill meet here, with Sultan Muhammad V.','אנפה: רוזוולט וצ׳רצ׳יל נפגשים כאן, עם הסולטן מוחמד החמישי.'],['Conf']],
+  [1946,[3261,16845],1,['إيكوشار يجيب على الهجرة من القرى ببيت 8×8 م، ويبنيه هنا في كاريان سنطرال.','Écochard answers the rural exodus with an 8×8 m house, built here at Carrières Centrales.','אקושאר עונה להגירה מהכפר בבית של 8×8 מ׳, שנבנה כאן בקרייר סנטרל.'],['Eco']],
+  [1952,[3650,17150],1,['كاريان سنطرال تنتفض بعد اغتيال النقابي فرحات حشاد في تونس.','Carrières Centrales rises after the unionist Farhat Hached is killed in Tunis.','קרייר סנטרל מתקוממת אחרי שאיש האיגודים פרחאת חשאד נרצח בתוניס.'],['U52']],
+  [1955,null,1,['الأوروبيون في المركز والغرب (أبيض)، والمغاربة في المدن القديمة والأحياء الجديدة (رمادي)، والصفيح على الأطراف (أصفر).','Europeans in the centre and the west (white), Moroccans in the medinas and new estates (grey), shantytowns at the edges (yellow).','האירופים במרכז ובמערב (לבן), המרוקאים בערים העתיקות ובשכונות החדשות (אפור), הפחונים בשוליים (צהוב).'],['K94']],
+  [1956,null,0,['الاستقلال. ويعود الشمال وطنجة في السنة نفسها.','Independence. The north and Tangier return the same year.','עצמאות. הצפון וטנג׳יר חוזרים באותה שנה.'],['FP','Sp','Tan']],
+  [1965,null,0,['انتفاضات في الشوارع، ومرة أخرى سنة 1981 على أسعار الغذاء.','Riots in the streets, and again in 1981 over the price of food.','מהומות ברחובות, ושוב ב-1981 על מחירי המזון.'],['R65','R81']],
+  [1993,[-3152,19586],0,['مسجد الحسن الثاني يُفتتح على الساحل.','The Hassan II Mosque opens on the coast.','מסגד חסן השני נפתח על החוף.'],['Mos']],
+  [2003,[8200,17600],1,['تفجيرات انتحارية في المدينة. المهاجمون جاؤوا من هنا: كاريان طوما.','Suicide bombings in the city. The attackers came from here: Karyan Thomas.','פיגועי התאבדות בעיר. המפגעים באו מכאן: קריאן תומא.'],['B03','TZ']],
+  [2004,[8550,17300],1,['المغرب يطلق «مدن بدون صفيح».','Morocco launches "Villes sans bidonvilles".','מרוקו משיקה את "ערים ללא פחונים".'],['TZ']]];
  Object.assign(SRC,{Prost:['هنري بروست','Henri Prost','אנרי פרוסט','Henri_Prost'],Eco:['ميشيل إيكوشار','Michel Écochard','מישל אקושאר','Michel_%C3%89cochard'],
-  Hub:['الحبوس','Hubous','החבוס','Hubous'],K94:['قاسمي 1994 (المخطط المديري 1975)','Kasmi 1994 (Schéma directeur 1975)','קסמי 1994 (Schéma directeur 1975)',null]});
+  Hub:['الحبوس','Hubous','החבוס','Hubous'],K94:['قاسمي 1994 (المخطط المديري 1975)','Kasmi 1994 (Schéma directeur 1975)','קסמי 1994 (Schéma directeur 1975)',null],
+  H:['تاريخ الدار البيضاء','History of Casablanca','ההיסטוריה של קזבלנקה','History_of_Casablanca']});
  function capEl(){let c=document.getElementById('tlCap');if(!c){c=document.createElement('div');c.id='tlCap';document.body.appendChild(c)}return c}
  function capOff(){const c=document.getElementById('tlCap');if(c){c.classList.remove('on')}cancelAnimationFrame(doc.raf2);const ln=document.getElementById('tlLink');if(ln&&!doc.b)ln.innerHTML=''}
  // a chapter: the flag(s) and the era's name in the middle of the screen
@@ -363,9 +405,9 @@ body.tlOpen #moment13,body.tlOpen #drawer13,body.tlOpen #timeline13,body.tlOpen 
   c.innerHTML=`<div class="fl">${p.fl(p.y0).map(([k,a])=>`<svg viewBox="0 0 54 36" style="opacity:${a}">${FLAG[k]}</svg>`).join('')}</div><h2>${esc(T(...p.t))}</h2><span class="yr"><bdi dir="ltr">${p.y0} – ${p.y1>2026?'':p.y1-(p.y1===2003?1:0)}</bdi></span>`;
   void c.offsetWidth;c.classList.add('on');await sleep(2300,t);capOff();await sleep(350,t)}
  // a scene: one or two sentences on the map, a line and a ring on the place
- async function scene(sc,t){const [y,at,k,txt,src]=sc;if(at){const d=3200;await fly([at[0]-d*1.7,at[1]-d,at[0]+d*1.7,at[1]+d],900,t)}else await fly(HOME,800,t);
+ async function scene(sc,t){const [y,at,k,txt,src,dl]=sc;if(y<1880){doc.pro=y;onChange()}if(at){const d=3200;await fly([at[0]-d*1.7,at[1]-d,at[0]+d*1.7,at[1]+d],900,t)}else await fly(HOME,800,t);
   const c=capEl(),s=T(...txt),col=k?'#FFC20E':'#F3F3ED';c.className=k?'sc k':'sc';
-  c.innerHTML=`<p>${esc(s)}</p><small>${src.map(q=>{const r=SRC[q];return (r[3]?T('ويكيبيديا: ','Wikipedia: ','ויקיפדיה: '):'')+T(r[0],r[1],r[2])}).map(esc).join(' · ')}</small>`;
+  c.innerHTML=`${dl?`<b class="dl">${esc(T(...dl))}</b>`:''}<p>${esc(s)}</p><small>${src.map(q=>{const r=SRC[q];return (r[3]?T('ويكيبيديا: ','Wikipedia: ','ויקיפדיה: '):'')+T(r[0],r[1],r[2])}).map(esc).join(' · ')}</small>`;
   let ln=document.getElementById('tlLink');if(!ln){ln=document.createElementNS('http://www.w3.org/2000/svg','svg');ln.id='tlLink';document.body.appendChild(ln)}
   const place=()=>{const w=c.offsetWidth,h=c.offsetHeight;
    if(!at){c.style.left=(innerWidth-w)/2+'px';c.style.top=(innerHeight-h-130)+'px';ln.innerHTML='';return}
@@ -377,7 +419,7 @@ body.tlOpen #moment13,body.tlOpen #drawer13,body.tlOpen #timeline13,body.tlOpen 
  async function fly(box,ms,t){if(window.Ex13?.fly)Ex13.fly(box,ms);await sleep(ms+80,t)}
  function steps(){const S=[];for(const e of extents())if(e.y>=1900)S.push({y:e.y,k:0,ring:e});
   for(const p of PLANS)S.push({y:p[0],k:1,plan:p});for(const p of PER)if(p.y0>1900)S.push({y:p.y0,k:-1,per:p});
-  for(const sc of SC)if(sc[0]>1900)S.push({y:sc[0],k:2,sc});
+  for(const sc of SC)if(sc[0]>1900)S.push({y:sc[0],k:2,sc});   // the scenes before 1900 are the prologue, played before the rail
   for(const e of EV)if(!SC.some(sc=>sc[0]===e[0]))S.push({y:e[0],k:2.5,ev:e});   // events with no scene pass as a line on the rail
   // the photos: one landmark per era, so the film keeps moving
   const seen=new Set();for(const b of marks()){const p=perOf(b.year).y0;if(seen.has(p))continue;seen.add(p);S.push({y:b.year,k:3,b})}
@@ -397,7 +439,8 @@ body.tlOpen #moment13,body.tlOpen #drawer13,body.tlOpen #timeline13,body.tlOpen 
   if(!b){b=document.createElement('button');b.id='tlStop';b.onclick=()=>stopDoc();document.body.appendChild(b)}
   b.innerHTML=`■ ${L('إيقاف','STOP')}<small>Esc</small>`}
  async function play(){stopDoc();const t=++doc.tok;doc.run=true;document.body.classList.add('tlDoc');stopBtn(true);plan=null;playBtn();
-  try{if(year>=2020)setYear(1900);await fly(year<1912?WIDE:HOME,700,t);await chapter(perOf(year),t);if(year<=1900)await scene(SC[0],t);
+  try{if(year>=2020)setYear(1900);await fly(year<1912?WIDE:HOME,700,t);if(year<=1900){await fly(HOME,700,t);for(const sc of SC.filter(q=>q[0]<1880))await scene(sc,t);doc.pro=null;onChange()}
+   await chapter(perOf(year),t);if(year<=1900)await scene(SC.find(q=>q[0]===1900),t);
    for(const st of steps().filter(q=>q.y>=year)){await yearTo(st.y,t);
     if(st.ring){line=L(`المدينة المبنية ≈${fmt(st.ring.km2,st.ring.km2<10?1:0)} كم²`,`built city ≈${fmt(st.ring.km2,st.ring.km2<10?1:0)} km²`);head();await sleep(700,t)}
     else if(st.plan){plan=st.plan;line='';head();axis();onChange();await sleep(1700,t);plan=null;axis();onChange()}
@@ -410,7 +453,7 @@ body.tlOpen #moment13,body.tlOpen #drawer13,body.tlOpen #timeline13,body.tlOpen 
     line='';head()}
    await yearTo(Y1,t);line=L('كل الحلقات معًا: خريطة النمو','All the rings together: the growth map');head();await sleep(3000,t);stopDoc()}
   catch(e){if(e!=='stop')console.error(e)}}
- function stopDoc(){doc.tok++;doc.run=false;doc.b=null;line='';capOff();photo(null);document.body.classList.remove('tlDoc');stopBtn(false);playBtn();if(rail){head();onChange()}}
+ function stopDoc(){doc.tok++;doc.pro=null;doc.run=false;doc.b=null;line='';capOff();photo(null);document.body.classList.remove('tlDoc');stopBtn(false);playBtn();if(rail){head();onChange()}}
  function playBtn(){const b=rail?.querySelector('.play');if(b)b.textContent=doc.run?'■ '+L('إيقاف','Stop'):'▶ '+L('وثائقي','Documentary')}
  const onKey=e=>{if(e.key==='Escape'&&doc.run){e.preventDefault();e.stopPropagation();stopDoc()}
   else if(rail&&!doc.run&&(e.key==='ArrowDown'||e.key==='ArrowUp')&&!e.target.closest('input,textarea')){e.preventDefault();setYear(year+(e.key==='ArrowDown'?1:-1)*(e.shiftKey?10:1))}};
