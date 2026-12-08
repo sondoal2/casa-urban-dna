@@ -66,7 +66,7 @@ window.SecMenu = (() => {
     rh: (() => { const S = RH(), L = [], seen = {}, NAME = {
         3: [T('الكاريان · 1:2 000', 'The karyan · 1:2 000', 'הקריאן · 1:2 000'), T('اليوم، ما كان، ما تريده الدولة، وما يحدث الآن: أربع محطات بالأسهم.', 'Today, what was, what the State wants, what is happening now: four stops, with the arrows.', 'היום, מה היה, מה המדינה רוצה, מה קורה עכשיו: ארבע תחנות, עם החיצים.')],
         4: [T('المجسّم', 'The model', 'המודל'), T('الشمس والريح بين البيوت، ثم الدخول بينها.', 'Sun and wind between the houses, then the walk in.', 'שמש ורוח בין הבתים, ואז הכניסה ביניהם.')] };
-      S.forEach((st, i) => { const n = st[3]; if (n === 1 || seen[n]) return;   /* 08.12 her call: «why here» is the title of the district sheet (whyhere.js), not a line of the list */ seen[n] = 1; const nm = NAME[n] || [st[0], st[1]]; L.push([nm[0], nm[1], () => rhGo(i)]) });
+      S.forEach((st, i) => { const n = st[3]; if (n === 1 || n === 2 || seen[n]) return;   /* 08.12 (2nd): the district is not a line either, it is the zoom-out of the karyan sheet */   /* 08.12 her call: «why here» is the title of the district sheet (whyhere.js), not a line of the list */ seen[n] = 1; const nm = NAME[n] || [st[0], st[1]]; L.push([nm[0], nm[1], () => rhGo(i)]) });
       return L })()
   });
 
@@ -154,9 +154,9 @@ window.SecMenu = (() => {
     const S = RH(), n = S.length, last = rhStep === n - 1, rtl = document.documentElement.dir === 'rtl', num = S[rhStep][3] || rhStep + 1;
     // 04.12 her order «اللوحات بدون المقاطعة»: at the karyan levels the step's drawn sheet hangs behind «اللوحة» (sheets.js)
     const STEP_LEVEL = { 2: 'karyan', 3: 'karyan', 4: 'karyan', 5: 'karyan', 8: 's1000', 9: 's250' }, sk = window.Sheets && STEP_LEVEL[rhStep];
-    nx.innerHTML = `<span class="rn" dir="ltr">${Math.max(1, num - 1)} / 6</span><b>${S[rhStep][0]}</b><span class="rs">${S[rhStep][1]}</span>` +
+    nx.innerHTML = `<span class="rn" dir="ltr">${Math.max(1, num - 2)} / 5</span><b>${S[rhStep][0]}</b><span class="rs">${S[rhStep][1]}</span>` +
       (sk ? `<button class="rsheet" data-sheet="${sk}" type="button">${sk === 'karyan' ? T('اللوحات', 'the sheets', 'הגיליונות') : T('اللوحة', 'the sheet', 'הגיליון')}</button>` : '') +
-      (rhStep > 1 ? `<button data-g="-1" aria-label="${T('السابق', 'back', 'הקודם')}">${rtl ? '→' : '←'}</button>` : '') +
+      (rhStep > 2 ? `<button data-g="-1" aria-label="${T('السابق', 'back', 'הקודם')}">${rtl ? '→' : '←'}</button>` : '') +
       (last ? '' : `<button data-g="1" class="nn" aria-label="${T('التالي', 'next', 'הבא')}">${rtl ? '←' : '→'}</button>`) +
       `<button data-g="x" aria-label="${T('إغلاق', 'close', 'סגירה')}">×</button>`;
     nx.querySelectorAll('[data-g]').forEach(b => b.onclick = e => { e.stopPropagation(); const g = b.dataset.g; if (g === 'x') { rhStep = null; stopYears(); drawNext() } else rhGo(rhStep + +g) });
@@ -175,7 +175,7 @@ window.SecMenu = (() => {
     if (e.target.closest('#d17sec [data-s=map],#d17sec [data-s=city]')) { rhStep = null; stopYears(); drawNext() }
     if (e.target.closest('#archiveBar .arRuler')) stopYears();
     /* 08.12 her call: the first press on KARYAN opens on the district, the karyan inside it */
-    if (e.target.closest('#d17sec [data-s=rh]') && rhStep === null) setTimeout(() => { if (rhStep === null) { closeMenu(); rhGo(1) } }, 650);
+    if (e.target.closest('#d17sec [data-s=rh]') && rhStep === null) setTimeout(() => { if (rhStep === null) { closeMenu(); rhGo(2) } }, 650);   /* 08.12 (2nd): straight onto the karyan, no flight out and in */
   }, true);
 
   const css = document.createElement('style');

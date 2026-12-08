@@ -16,7 +16,7 @@ window.WhyHere=(()=>{
   'Industry holds {a} ha of the {c} ha sheet; green and open land {b} ha (OSM).':'התעשייה תופסת {a} הקטר מתוך {c} הקטר של הגיליון; שטח ירוק ופתוח {b} הקטר (OSM).',
   'buses a day: under {a} · {a} to {b} · over {b}':'אוטובוסים ביום: פחות מ-{a} · {a} עד {b} · מעל {b}',
   'tram':'רכבת קלה','railway':'מסילת רכבת','bus stop':'תחנת אוטובוס','tram stop':'תחנת רכבת קלה','mosque':'מסגד','school':'בית ספר','market':'שוק','health':'בריאות',
-  'civic':'מוסד ציבורי','green and open land':'שטח ירוק ופתוח','industry':'תעשייה'});
+  'civic':'מוסד ציבורי','green and open land':'שטח ירוק ופתוח','industry':'תעשייה','plan':'תוכנית','axo':'אקסונומטריה','section':'חתך'});
  const fill=(s,o)=>s.replace(/\{(\w)\}/g,(m,k)=>o[k]);
  const sv=b=>`<svg viewBox="0 0 22 12" aria-hidden="true">${b}</svg>`;
  const LAYERS=[
@@ -40,7 +40,7 @@ window.WhyHere=(()=>{
     [sv(`<rect x="1.5" y="1" width="19" height="10" fill="none" stroke="${G1}" stroke-width=".8"/><g fill="${G2}"><circle cx="5" cy="4" r=".9"/><circle cx="11" cy="4" r=".9"/><circle cx="17" cy="4" r=".9"/><circle cx="8" cy="8" r=".9"/><circle cx="14" cy="8" r=".9"/></g>`),L('أرض خضراء ومفتوحة','green and open land')]]}];
  const css=document.createElement('style');
  css.textContent=`#districtCanvas{position:fixed;inset:0;width:100vw;height:100vh;z-index:3;pointer-events:none}
-#whyHere{position:fixed;left:26px;top:104px;z-index:40;display:flex;align-items:flex-start;gap:11px;direction:ltr;pointer-events:none}
+#whyHere{position:fixed;right:26px;top:104px;z-index:40;display:flex;align-items:flex-start;gap:11px;direction:ltr;pointer-events:none}
 #whyHere[hidden]{display:none}
 #whyHere>b{background:#FFC20E;color:#0A0A0A;writing-mode:vertical-rl;transform:rotate(180deg);font:700 11px/1 Arial,sans-serif;letter-spacing:.22em;text-transform:uppercase;padding:11px 5px;white-space:nowrap}
 html[dir=rtl] #whyHere>b{font:700 13px/1 'Noto Kufi Arabic','Readex Pro',Arial,sans-serif;letter-spacing:0;padding:11px 4px}
@@ -54,21 +54,51 @@ html[dir=rtl] #whyHere>b{font:700 13px/1 'Noto Kufi Arabic','Readex Pro',Arial,s
 #whyHere .wg{display:flex;flex-direction:column;gap:3px;margin:0 0 10px;color:#A6A7AB;font:400 11px/1.5 'Readex Pro','Noto Kufi Arabic',Arial,sans-serif}
 #whyHere .wg span{display:flex;align-items:center;gap:8px}
 #whyHere .wg svg{width:22px;height:12px;flex:none;overflow:visible}
-@media(max-width:760px){#whyHere{left:12px;top:92px}#whyHere .wc{max-width:200px}#whyHere p{font-size:11.5px}}`;
+#whyHere .wf{pointer-events:auto;background:none;border:0;color:#FFC20E;font:400 13px/1 Arial,sans-serif;cursor:pointer;padding:3px 1px;margin:0 -4px 0 -6px}
+#whyHere>b{pointer-events:auto;cursor:pointer}
+#whyHere.fold .wc{display:none}
+body.kyn #drwTab{display:none!important}
+#titleBlk{position:fixed;left:22px;bottom:50px;z-index:240;display:flex;gap:2px;direction:ltr;text-shadow:0 0 3px #161616,0 0 6px #161616,0 0 10px #161616}
+#titleBlk[hidden]{display:none}
+#titleBlk button{background:none;border:0;color:#A6A7AB;font:500 13px 'Readex Pro','Noto Kufi Arabic',Arial,sans-serif;padding:3px 7px;cursor:pointer;border-bottom:1px solid transparent;text-shadow:inherit}
+#titleBlk button:hover{color:#F3F3ED}
+#titleBlk button.on{color:#FFFFFF;border-bottom-color:#FFFFFF}
+@media(max-width:760px){#whyHere{right:12px}#whyHere .wc{max-width:200px}#whyHere p{font-size:11.5px}}`;
  document.head.appendChild(css);
- let el=null,sig=null,D=null,asked=false,cur=null,cv=null,cx=null,pat=null;
- const want=()=>window.District17?.state==='corner'&&!window.View3D?.active&&!window.Ex13?.active&&window.SecMenu?.level==='rh'&&window.SecMenu?.sub==='district'&&window.Plan2D?.level==='district';
+ let el=null,sig=null,D=null,asked=false,cur=null,cv=null,cx=null,pat=null,fold=false,tb=null;
+ /* 08.12.2026 (2nd), her flow: there is no separate district sheet. KARYAN opens on the karyan with its context around it; the district is
+    where the zoom-out stops (minS / bounds, read by app.js) and everything outside it is dimmed, on every 2D step of the walk. */
+ const kyn=()=>window.District17?.state==='corner'&&window.SecMenu?.level==='rh'&&!window.Ex13?.active&&!window.Ex13World;
+ const want=()=>kyn()&&!window.View3D?.active;
+ const fbox=()=>{const a=window.Scales?.frames?.district?.atlas;if(!a)return null;const xs=a.map(p=>p[0]),ys=a.map(p=>p[1]);return[Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys)]};
  const repaint=()=>{if(typeof render==='function')render();else draw()};
  function load(){if(asked)return;asked=true;fetch('data/district_layers.json?v=1').then(r=>r.ok?r.json():null).then(d=>{if(!d)return;D=d;sig=null;sync();repaint()}).catch(()=>{})}
  function sync(){const v=!!want();
   if(!el){if(!v)return;el=document.createElement('aside');el.id='whyHere';document.body.appendChild(el);
-   el.addEventListener('click',e=>{const b=e.target.closest('nav button');if(!b)return;e.stopPropagation();cur=cur===b.dataset.k?null:b.dataset.k;sig=null;sync();repaint()})}
+   el.addEventListener('click',e=>{if(e.target.closest('.wf,#whyHere>b')){e.stopPropagation();fold=!fold;sig=null;sync();return}const b=e.target.closest('nav button');if(!b)return;e.stopPropagation();cur=cur===b.dataset.k?null:b.dataset.k;sig=null;sync();repaint()})}
   if(v)load();
-  const s=document.documentElement.lang+document.documentElement.dir+(D?1:0)+cur;
+  const s=document.documentElement.lang+document.documentElement.dir+(D?1:0)+cur+fold;
   if(v&&s!==sig){sig=s;const dir=document.documentElement.dir||'ltr';
-   el.innerHTML=`<b>${L('لماذا هنا؟','Why here?')}</b><div class="wc" dir="${dir}"><p>${L(WHY_AR,WHY_EN)}</p>`+(D?`<nav>`+LAYERS.map(l=>`<button type="button" data-k="${l.k}"${l.k===cur?' class="on"':''}>${l.name()}</button>`+
+   el.classList.toggle('fold',fold);el.innerHTML=`<b>${L('لماذا هنا؟','Why here?')}</b><button class="wf" type="button" aria-label="fold">${fold?'▸':'▾'}</button><div class="wc" dir="${dir}"><p>${L(WHY_AR,WHY_EN)}</p>`+(D?`<nav>`+LAYERS.map(l=>`<button type="button" data-k="${l.k}"${l.k===cur?' class="on"':''}>${l.name()}</button>`+
     (l.k===cur?`<div class="ws">${l.say(D.n)}</div><div class="wg">${l.leg(D.n,D.bus_thirds).map(g=>`<span>${g[0]}${g[1]}</span>`).join('')}</div>`:'')).join('')+`</nav>`:'')+`</div>`}
+  if(v){const nav=document.querySelector('#d17sec'),nx=document.querySelector('#rhNext');let top=104,right=26;
+   if(nav){const r=nav.getBoundingClientRect();if(r.width){top=r.bottom+10;right=Math.max(12,innerWidth-r.right)}}
+   if(nx&&!nx.hidden){const r=nx.getBoundingClientRect();if(r.height)top=Math.max(top,r.bottom+10)}
+   el.style.top=top+'px';el.style.right=right+'px'}
   el.hidden=!v}
+ // ---------- the title block, bottom-left: the kind of drawing (plan / axo / section), above the scale and the north ----------
+ function goView(k){const V=window.View3D,F=window.FreeSec;
+  if(k==='plan'){F?.close?.();if(V?.active)V.close();return}
+  const axo=then=>{if(!V)return;if(!V.active){const b=document.getElementById('go3d');b?b.click():V.open()}let n=0;(function w(){if(V.ready&&V.active){try{V.setAxo(true)}catch(e){}if(then)setTimeout(then,1200)}else if(++n<120)setTimeout(w,250)})()};
+  if(k==='axo'){F?.close?.();axo()}else if(k==='section')axo(()=>window.FreeSec?.open?.('a'))}
+ let lastV=null;
+ function shell(){const k=kyn();document.body.classList.toggle('kyn',!!k);{const v=!!want();if(v!==lastV){lastV=v;sync();draw()}}
+  if(!tb){if(!k)return;tb=document.createElement('nav');tb.id='titleBlk';document.body.appendChild(tb);
+   tb.addEventListener('click',e=>{const b=e.target.closest('button');if(b){e.stopPropagation();goView(b.dataset.k);setTimeout(shell,300)}})}
+  tb.hidden=!k;if(!k)return;
+  const now=window.FreeSec?.on?'section':window.View3D?.active?'axo':'plan',g=now+document.documentElement.lang;
+  if(tb.dataset.g!==g){tb.dataset.g=g;tb.innerHTML=[['plan',L('بلان','plan')],['axo',L('أكزو','axo')],['section',L('سكشن','section')]].map(([q,t])=>`<button type="button" data-k="${q}"${q===now?' class="on"':''}>${t}</button>`).join('')}}
+ setInterval(shell,400);
  // ---------- the drawing ----------
  const poly=a=>{a.forEach((q,i)=>i?cx.lineTo(q[0],q[1]):cx.moveTo(q[0],q[1]));cx.closePath()};
  const run=(a,i0)=>{for(let i=i0;i<a.length;i+=2){const q=screen(a[i],a[i+1]);i===i0?cx.moveTo(q[0],q[1]):cx.lineTo(q[0],q[1])}};
@@ -113,5 +143,5 @@ html[dir=rtl] #whyHere>b{font:700 13px/1 'Noto Kufi Arabic','Readex Pro',Arial,s
  if(typeof paint==='function'){const _p=paint;paint=function(){_p.apply(this,arguments);sync();draw()}}
  addEventListener('resize',()=>{sync();draw()});addEventListener('casa:lang',()=>{sig=null;setTimeout(()=>{sync();draw()},0)});
  document.addEventListener('click',e=>{if(e.target.closest('#langMenu [data-lang]')){sig=null;setTimeout(()=>{sync();draw()},0)}else setTimeout(()=>{sync();draw()},400)});
- return{sync,draw,get layer(){return cur},set layer(k){cur=k||null;sig=null;sync();repaint()}};
+ return{sync,draw,minS(){if(!want())return 0;const b=fbox();return b?Math.min(innerWidth/(b[2]-b[0]),innerHeight/(b[3]-b[1]))*.9:0},bounds(){return want()?fbox():null},get layer(){return cur},set layer(k){cur=k||null;sig=null;sync();repaint()}};
 })();

@@ -17,7 +17,7 @@
 #fsPanel{position:fixed;left:0;right:0;bottom:0;height:34vh;z-index:42;background:#000;border-top:1px solid #2a2a2a}#fsPanel[hidden]{display:none}
 #fsPanel svg{position:absolute;inset:14px 56px 14px 14px;width:calc(100% - 70px);height:calc(100% - 28px)}
 #fsPanel button{position:absolute;right:10px;background:#000;color:#c9cacd;border:1px solid #3a3a3a;width:36px;height:30px;cursor:pointer;font:500 13px Arial}
-#fsPanel button:hover{color:#fff;border-color:#fff}#fsPanel [data-x]{top:10px}#fsPanel [data-d]{top:46px}`;
+#fsPanel button:hover{color:#fff;border-color:#fff}#fsPanel .fsS{position:absolute;inset:30px 56px 10px 14px;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;scrollbar-color:#3a3a3a #000}#fsPanel .fsS svg{position:static;inset:auto;display:block;height:100%;width:100%}body.kyn #fsBtn{display:none}#fsPanel .fsN{position:absolute;left:14px;top:8px;display:flex;gap:2px;z-index:1}#fsPanel .fsN button{position:static;width:auto;height:auto;border:0;border-bottom:1px solid transparent;background:none;color:#A6A7AB;font:500 12px/1.2 'Readex Pro','Noto Kufi Arabic',Arial,sans-serif;padding:3px 7px}#fsPanel .fsN button.on{color:#fff;border-bottom-color:#fff}#fsPanel [data-x]{top:10px}#fsPanel [data-d]{top:46px}`;
   document.head.appendChild(css);
 
   function mount() {
@@ -35,14 +35,42 @@
     }
     if (!panel) {
       panel = document.createElement('div'); panel.id = 'fsPanel'; panel.hidden = true;
-      panel.innerHTML = `<svg preserveAspectRatio="xMidYMax meet"></svg><button data-x title="×">×</button><button data-d title="${L('تحميل لإليستريتور (SVG)', 'download for Illustrator (SVG)', 'הורדה לאילוסטרייטור (SVG)')}">↓</button>`;
-      panel.querySelector('[data-x]').onclick = () => { A = B = prof = null; showPanel(false); draw() };
+      panel.innerHTML = `<div class="fsS"><svg preserveAspectRatio="xMidYMax meet"></svg></div><div class="fsN"></div><button data-x title="×">×</button><button data-d title="${L('تحميل لإليستريتور (SVG)', 'download for Illustrator (SVG)', 'הורדה לאילוסטרייטור (SVG)')}">↓</button>`;
+      panel.querySelector('[data-x]').onclick = () => { which = null; A = B = prof = null; showPanel(false); draw() };
+      panel.querySelector('.fsN').onclick = e => { const b = e.target.closest('button'); if (b) nameClick(b) };
       panel.querySelector('[data-d]').onclick = download;
       document.body.appendChild(panel);
     }
   }
   function setOn(v) { on = v; if (on) { A = B = prof = null; showPanel(false) } ov && ov.classList.toggle('draw', on); mount(); draw() }
   function showPanel(v) { if (panel) panel.hidden = !v }
+  /* 08.12.2026 (her decisions): two fixed cuts cross the karyan like a +, A-A along the model's x and B-B across it. Each slides: drag its
+     round end mark on the plan and the section below follows; the panel shows the cut moved last. A cut can be saved under a name (this
+     browser only) and called back to the same place. The two-click free line stays, as the second mode. Nothing of the old tool is removed. */
+  let SL = { a: .5, b: .5 }, which = null, dragK = null, cutT = 0, kb = null;
+  const KEY = 'casa.sections.v1', saved = () => { try { return JSON.parse(localStorage.getItem(KEY) || '[]') } catch (e) { return [] } };
+  const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  function kbox() { const d = D(); if (!d) return null; const g = glassOf(d); if (!g) return null; kb = new window.__THREE.Box3().setFromObject(g); return kb }
+  function lineOf(k, t) { const b = kbox(); if (!b) return null; const y = b.max.y, m = 12;
+    if (k === 'a') { const z = b.min.z + t * (b.max.z - b.min.z); return [{ x: b.min.x - m, y, z }, { x: b.max.x + m, y, z }] }
+    const x = b.min.x + t * (b.max.x - b.min.x); return [{ x, y, z: b.min.z - m }, { x, y, z: b.max.z + m }] }
+  function slide(k, t, now) { t = Math.max(0, Math.min(1, t)); const l = lineOf(k, t); if (!l) return false; SL[k] = t; which = k; on = false; ov && ov.classList.remove('draw'); mount(); A = l[0]; B = l[1]; hover = null; draw();
+    clearTimeout(cutT); if (now) cut(); else cutT = setTimeout(cut, 90); return true }
+  function names() { const n = panel && panel.querySelector('.fsN'); if (!n) return;
+    n.innerHTML = `<button type="button" data-s="a"${which === 'a' ? ' class="on"' : ''}>A–A</button><button type="button" data-s="b"${which === 'b' ? ' class="on"' : ''}>B–B</button>` +
+      saved().map((s, i) => `<button type="button" data-n="${i}">${esc(s.n)}</button>`).join('') +
+      `<button type="button" data-save title="${L('احفظي هذا القطع باسم', 'save this cut under a name', 'שמרי את החתך בשם')}">+</button><button type="button" data-free>${L('ارسمي', 'draw', 'ציירי')}</button>` }
+  function nameClick(b) { const S = saved();
+    if (b.dataset.s) return slide(b.dataset.s, SL[b.dataset.s], true);
+    if (b.dataset.n !== undefined) { const s = S[+b.dataset.n]; if (!s) return; if (s.k) return slide(s.k, s.t, true); which = null; A = s.A; B = s.B; cut(); draw(); return }
+    if ('save' in b.dataset) { if (!A || !B) return; const nm = prompt(L('اسم القطع', 'name of the cut', 'שם החתך')); if (!nm) return;
+      S.push(which ? { n: nm, k: which, t: SL[which] } : { n: nm, A, B }); try { localStorage.setItem(KEY, JSON.stringify(S)) } catch (e) {} names(); return }
+    if ('free' in b.dataset) { which = null; setOn(true) } }
+  addEventListener('pointerdown', e => { const k = e.target && e.target.dataset && e.target.dataset.h; if (!k) return; e.preventDefault(); e.stopPropagation(); dragK = k }, true);
+  addEventListener('pointermove', e => { if (!dragK) return; const p = pick(e), b = kb || kbox(); if (!p || !b) return;
+    slide(dragK, dragK === 'a' ? (p.z - b.min.z) / (b.max.z - b.min.z) : (p.x - b.min.x) / (b.max.x - b.min.x)) }, true);
+  addEventListener('pointerup', () => { if (dragK) { const k = dragK; dragK = null; slide(k, SL[k], true) } }, true);
+  window.FreeSec = { open(k) { k = k || which || 'a'; return slide(k, SL[k], true) }, close() { which = null; A = B = prof = null; showPanel(false); draw() }, get on() { return !!(panel && !panel.hidden) }, get which() { return which }, get ms() { return prof ? prof.ms : null }, slide };
 
   // the point under the mouse: the first visible surface (roof or ground), world coordinates
   function solids(d) {
@@ -156,6 +184,11 @@
       `<path d="${g.houses}" fill="none" stroke="#fff" stroke-width="1"${ve}/>` +
       `<path d="${g.ground}" fill="none" stroke="#fff" stroke-width="1"${ve}/>` +
       prof.trees.map(t => treeSvg(t, '#8c8c89', .7, true)).join('');
+    /* 08.12.2026: a long cut (the sliding A-A is ~900 m) was a sliver 45 px high; the drawing now keeps a readable scale (up to 8 px a metre,
+       never smaller than the fit) and the band scrolls sideways along the cut */
+    showPanel(true); const box = svg.parentElement, k = Math.max(box.clientWidth / (prof.len + 4), Math.min(box.clientHeight / H, 8));
+    svg.style.width = Math.round(k * (prof.len + 4)) + 'px'; if (box.dataset.w !== String(which)) { box.dataset.w = String(which); box.scrollLeft = (box.scrollWidth - box.clientWidth) / 2 }
+    names();
   }
   function download() {
     if (!prof) return; const g = geo(), MM = mmOf(prof.len), SC = Math.round(1000 / MM), W = (prof.len + 4) * MM, H = (g.top - g.base + 4) * MM, thin = (.25 / MM).toFixed(3), cutw = (.4 / MM).toFixed(3);
@@ -175,6 +208,9 @@
     const b = B || hover; let h = '';
     if (A) { const [ax, ay] = P(A); h += `<circle cx="${ax}" cy="${ay}" r="4" fill="#fff" stroke="#000"/>`;
       if (b) { const [bx, by] = P(b); h = `<line x1="${ax}" y1="${ay}" x2="${bx}" y2="${by}" stroke="#000" stroke-width="5"/><line x1="${ax}" y1="${ay}" x2="${bx}" y2="${by}" stroke="#fff" stroke-width="2"${B ? '' : ' stroke-dasharray="6 4"'}/>` + h + `<circle cx="${bx}" cy="${by}" r="4" fill="#fff" stroke="#000"/>` } }
+    if (which) for (const k of ['a', 'b']) { const act = k === which, l = act && A && B ? [A, B] : lineOf(k, SL[k]); if (!l) continue; const [x1, y1] = P(l[0]), [x2, y2] = P(l[1]), col = act ? '#fff' : '#8c8d91';
+      if (!act) h += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#8c8d91" stroke-width="1" stroke-dasharray="2 6"/>`;
+      for (const [x, y] of [[x1, y1], [x2, y2]]) h += `<circle data-h="${k}" cx="${x}" cy="${y}" r="10" fill="#0a0a0a" stroke="${col}" stroke-width="1.4" style="pointer-events:auto;cursor:grab"/><text x="${x}" y="${y + 3.6}" text-anchor="middle" fill="${col}" style="font:600 10px Arial,sans-serif;pointer-events:none">${k === 'a' ? 'A' : 'B'}</text>` }
     ov.innerHTML = h;
   }
   function tick() { raf = requestAnimationFrame(tick); const act = !!(window.View3D && View3D.active && window.__THREE);
