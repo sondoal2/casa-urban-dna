@@ -132,7 +132,7 @@ async function make(){
  mid=new THREE.Vector3(0,groundY(c[0],c[1]),0);
  {const P=arr('houses');let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(let i=0;i<P.length;i+=3){const x=P[i],z=P[i+2];if(x<x0)x0=x;if(x>x1)x1=x;if(z<z0)z0=z;if(z>z1)z1=z}hmid=new THREE.Vector3((x0+x1)/2,groundY((x0+x1)/2+c[0],-(z0+z1)/2+c[1]),(z0+z1)/2)}
  applyEx();ready=true;need=true;
- (window.requestIdleCallback||setTimeout)(()=>{try{camP.position.set(-600,900,1200);camP.lookAt(0,30,0);R.setSize(64,64,false);R.render(scene,camP)}catch(e){}},{timeout:6000})}
+ (window.requestIdleCallback||setTimeout)(()=>{if(active)return;try{camP.position.set(-600,900,1200);camP.lookAt(0,30,0);R.setSize(64,64,false);R.render(scene,camP)}catch(e){}},{timeout:6000})}
 // the district's ground under the square steps down while the block sits in it (else the coarse ground pokes through), back up when it lifts
 function sink(k){if(!disGeo)return;const p=disGeo.attributes.position;for(let i=0;i<disInner.length;i+=2)p.setY(disInner[i],disInner[i+1]-20*k);p.needsUpdate=true;disGeo.computeVertexNormals()}
 // her trees, drawn leaves (an old one, twice the size, here and there)
@@ -695,7 +695,7 @@ function ctl(){if(!ctrl){ctrl=new OrbitControls(camP,cv);Object.assign(ctrl,{ena
 function sheetCam(o){const w=innerWidth,h=innerHeight;if(!axo)setAxo(true);ex=exGoal=0;applyEx();anim=null;zoomS=null;
  const t=mid.clone(),dir=new THREE.Vector3(-Math.cos(45*DEG)*C33+Math.sin(45*DEG)*S33,Math.tan(35.26*DEG),Math.cos(45*DEG)*S33+Math.sin(45*DEG)*C33).normalize();
  camO.userData.span=1650;size();camO.position.copy(t).addScaledVector(dir,6000);ctrl.target.copy(t);
- const K=M.kar,kw=K[2]-K[0],kh=K[3]-K[1],bw=(kw+kh)*.7072,bh=(kw+kh)*.7072*.5774+95,k=Math.min(o.w/bw,o.h/bh)*1.12;
+ const K=M.kar,kw=K[2]-K[0],kh=K[3]-K[1],bw=(kw+kh)*.7072,bh=(kw+kh)*.7072*.5774+95,k=Math.min(o.w/bw,o.h/bh)*1.05;
  camO.zoom=k*1650/h;camO.setViewOffset(w,h,-(o.x+o.w/2-w/2),-(o.y+o.h/2-h/2),w,h);camO.updateProjectionMatrix();ctrl.update();need=true}
 async function sheet(on,o){
  if(!on){if(!sheetOn)return true;sheetOn=false;scene.children.forEach(c=>{if('_sv' in c.userData){c.visible=c.userData._sv;delete c.userData._sv}});
