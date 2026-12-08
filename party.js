@@ -115,7 +115,7 @@ body #secMenu button.sm_kid[hidden]{display:none!important}
     res: [[['أكزو', 'axo'], 'res250_axo'], [['بلان', 'plan'], 'res250_plan'], [['سكشن', 'section'], 'res250_sec']]
   };
   let con = null, conI = -1, conL = CON, conZ = false, conE = null;
-  const conSrc = i => 'data/' + conL[i][1] + '.svg?v=4';
+  const conSrc = i => 'data/' + conL[i][1] + '.svg?v=5';
   function conDraw() {
     con.querySelector('img').src = conSrc(conI); conZ = false; conLens();
     const x = `<i></i><button type="button" data-c="x">${L('رجوع', 'back')} ✕</button>`;
