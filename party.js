@@ -7,14 +7,14 @@
 window.Party = (() => {
   const L = (ar, en) => window.Locale ? Locale.L(ar, en) : en;
   const CFG = {
-    inv: { plan: { img: 'data/inv_plan.svg?v=1' }, sec: { img: 'data/inv_sec_A.svg?v=1', a: 39.5 / 491, m: 491 }, pm: 400, close: () => window.Drawer && Drawer.show('inv_250') },
-    res: { plan: { vb: '97 30 400 400' }, sec: { vb: '40 436 514 60', a: 60 / 514, m: 514 }, pm: 400, close: () => window.Drawn && Drawn.open('250') }
+    inv: { plan: { img: 'data/inv_plan.svg?v=1' }, sec: { img: 'data/inv_sec_A.svg?v=1', a: 39.5 / 491, m: 491 }, pm: 400, close: () => viewOpen(C250.inv, 0) },
+    res: { plan: { vb: '97 30 400 400' }, sec: { vb: '40 436 514 60', a: 60 / 514, m: 514 }, pm: 400, close: () => viewOpen(C250.res, 0) }
   };
   let kind = null, dr = null, pl, se, nv, ov, ln, lens = false, LAY = null, camOK = false, busy = false, tick = null, resSvg = null, resP = null, lsrc = null, cssDone = false;
   const css = document.createElement('style'); css.textContent = `
 #ptDraw{position:fixed;inset:0;z-index:24;pointer-events:none;direction:ltr}
 #ptDraw[hidden],#ptLens[hidden]{display:none}
-#ptPlan,#ptSec{position:absolute;pointer-events:auto;cursor:crosshair;overflow:hidden}
+#ptPlan,#ptSec{position:absolute;pointer-events:auto;cursor:zoom-in;overflow:hidden}
 #ptPlan>*,#ptSec>*{display:block;width:100%;height:100%;user-select:none;-webkit-user-drag:none}
 #ptNav{position:absolute;display:flex;gap:2px;align-items:center;pointer-events:auto;white-space:nowrap}
 #ptNav b{color:#F3F3ED;font:600 12px 'Readex Pro',Arial,sans-serif;padding:2px 6px 2px 0}
@@ -30,7 +30,9 @@ body #secMenu button.sm_kid[hidden]{display:none!important}
 #drawnView:not(.print){background:#000}
 #ptCon{position:fixed;inset:0;z-index:900;background:#000;display:flex;flex-direction:column;direction:ltr}
 #ptCon[hidden]{display:none}
-#ptCon .cf{flex:1;min-height:0;padding:10px 2vw 0}
+#ptCon .cf{flex:1;min-height:0;padding:10px 2vw 0;cursor:zoom-in}#ptCon .cf.z{cursor:zoom-out}
+#ptCon .cl{position:fixed;border-radius:50%;border:1px solid #F3F3ED;background:#000 no-repeat;pointer-events:none;z-index:2}#ptCon .cl[hidden]{display:none}
+#ptCon nav b{color:#F3F3ED;font:600 13px 'Readex Pro',Arial,sans-serif;padding:0 8px 0 0}
 #ptCon .cf img{display:block;width:100%;height:100%;object-fit:contain;user-select:none;-webkit-user-drag:none}
 #ptCon nav{display:flex;gap:2px;align-items:center;justify-content:center;padding:8px 0 14px;white-space:nowrap}
 #ptCon nav button{background:none;border:0;color:#8C8D91;font:500 13px 'Readex Pro',Arial,sans-serif;padding:3px 8px;cursor:pointer;border-bottom:1px solid transparent}
@@ -39,15 +41,15 @@ body #secMenu button.sm_kid[hidden]{display:none!important}
 #ptCon nav span{color:#5c5d60;font:500 11px 'Readex Pro',Arial,sans-serif;padding:0 4px 0 2px;letter-spacing:.06em}`;
   document.head.appendChild(css);
   /* the residents' sheet is drawn by classes (drawn.js); its rules are copied for this page, then the page's own tones:
-     pure black, the cut and the names in the sheet's white, no yellow (yellow = what is erased, and nothing is erased on this drawing) */
-  const TONES = 'svg{--paper:#000000;--ink:#F3F3ED;--soft:#8C8D91;--cut:#F3F3ED;--room:#2A2A29;--strip:#F3F3ED;--striptx:#000000;--exc:#C9CACD;--onexc:#000000}';
+     pure black, the cut in the sheet's white; the sheet's own yellow stays (09.12, her word) */
+  const TONES = 'svg{--paper:#000000;--ink:#F3F3ED;--soft:#8C8D91;--cut:#F3F3ED;--room:#2A2A29;--onexc:#000000;--striptx:#000000}';
   function copyCss() {
     if (cssDone) return; let out = '';
     for (const st of document.querySelectorAll('style')) {
       if (!st.textContent.includes('#drawnView svg')) continue; let rules; try { rules = st.sheet.cssRules } catch (e) { continue }
       for (const r of rules) if (r.selectorText && r.selectorText.includes('#drawnView svg')) out += r.cssText.replaceAll('#drawnView', ':is(#ptDraw,#ptLens)') + '\n';
     }
-    if (out) { const s = document.createElement('style'); s.textContent = out + ':is(#ptDraw,#ptLens) ' + TONES + '\n#drawnView svg:not(.print){--paper:#000000;--strip:#F3F3ED;--striptx:#000000}'; document.head.appendChild(s); cssDone = true }
+    if (out) { const s = document.createElement('style'); s.textContent = out + ':is(#ptDraw,#ptLens) ' + TONES + '\n#drawnView svg:not(.print){--paper:#000000}'; document.head.appendChild(s); cssDone = true }
   }
   function resLoad() {
     if (resSvg) return Promise.resolve(resSvg); if (resP) return resP;
@@ -86,6 +88,7 @@ body #secMenu button.sm_kid[hidden]{display:none!important}
       else { lx = e.clientX + 36; if (lx + 2 * R > innerWidth - 6) lx = e.clientX - 36 - 2 * R; ly = cl(e.clientY - R, 6, innerHeight - 2 * R - 6) }
       ln.style.left = lx + 'px'; ln.style.top = ly + 'px'; ln.hidden = false;
     };
+    dr.addEventListener('click', e => { const box = hit(e); if (!box) return; e.stopPropagation(); lens = !lens; navDraw(); if (lens) mv(e); else ln.hidden = true });
     dr.addEventListener('mousemove', mv); dr.addEventListener('mouseleave', () => { ln.hidden = true }); addEventListener('mousemove', e => { if (!ln.hidden && !hit(e)) ln.hidden = true });
   }
   function fill() {
@@ -103,26 +106,53 @@ body #secMenu button.sm_kid[hidden]{display:none!important}
   const CON = [['01', 'res_frame_1', 'the land'], ['02', 'res_frame_2', 'the measure'], ['03', 'res_frame_3', 'the State takes'], ['04', 'res_frame_4', 'our rules carve'],
     ['1', 'res_rule_1', 'a square at every mosque'], ['2', 'res_rule_2', 'the park in the hollow'], ['3', 'res_rule_3', 'the alley breaks'], ['4', 'res_rule_4', 'a derb for every deep room'],
     ['05', 'res_frame_5', 'people return'], ['06', 'res_frame_6', 'the ground floor works'], ['07', 'res_frame_7', 'time']];
-  let con = null, conI = -1;
+  /* the close up 1:250 (09.12): the detailed drawings of 06.12 in the site's tones (prep/closeup250_site.py), axo first, then plan and section.
+     The investor's are the colleague's own drawings (her furniture, people, cars and her yellow kept); the residents' are ours. */
+  const C250 = {
+    inv: [[['أكزو', 'axo'], 'inv250_axo'], [['بلان', 'plan'], 'inv250_plan'], [['سكشن', 'section'], 'inv250_sec']],
+    res: [[['أكزو', 'axo'], 'res250_axo'], [['بلان', 'plan'], 'res250_plan'], [['سكشن', 'section'], 'res250_sec']]
+  };
+  let con = null, conI = -1, conL = CON, conZ = false, conE = null;
+  const conSrc = i => 'data/' + conL[i][1] + '.svg?v=2';
   function conDraw() {
-    con.querySelector('img').src = 'data/' + CON[conI][1] + '.svg?v=1';
-    con.querySelector('nav').innerHTML = `<button type="button" data-c="p">‹</button>` + CON.map((c, i) => (i === 4 ? `<i></i><span>${L('القواعد', 'rules')}</span>` : i === 8 ? '<i></i>' : '') + `<button type="button" data-c="${i}" title="${c[2]}"${i === conI ? ' class="on"' : ''}>${c[0]}</button>`).join('') + `<button type="button" data-c="n">›</button><i></i><button type="button" data-c="x">${L('رجوع', 'back')} ✕</button>`;
-    for (const d of [1, -1]) { const n = CON[conI + d]; if (n) new Image().src = 'data/' + n[1] + '.svg?v=1' }
+    con.querySelector('img').src = conSrc(conI); conZ = false; conLens();
+    const x = `<i></i><button type="button" data-c="x">${L('رجوع', 'back')} ✕</button>`;
+    con.querySelector('nav').innerHTML = conL === CON
+      ? `<button type="button" data-c="p">‹</button>` + CON.map((c, i) => (i === 4 ? `<i></i><span>${L('القواعد', 'rules')}</span>` : i === 8 ? '<i></i>' : '') + `<button type="button" data-c="${i}" title="${c[2]}"${i === conI ? ' class="on"' : ''}>${c[0]}</button>`).join('') + `<button type="button" data-c="n">›</button>` + x
+      : `<b>${kind === 'inv' ? L('المستثمر والدولة', 'the investor and the State') : L('السكان', 'the residents')} · 1:250</b>` + conL.map((c, i) => `<button type="button" data-c="${i}"${i === conI ? ' class="on"' : ''}>${L(c[0][0], c[0][1])}</button>`).join('') + `<i></i><span>${L('كليك = تكبير', 'click = zoom')}</span>` + x;
+    for (const d of [1, -1]) { const n = conL[conI + d]; if (n) new Image().src = conSrc(conI + d) }
   }
-  function conOpen(i) {
+  // the big bubble: a left click on the drawing turns it on, it follows the pointer, a second click turns it off
+  function conLens(e) {
+    const g = con.querySelector('.cl'), cf = con.querySelector('.cf'), im = con.querySelector('img'); if (e) conE = e; cf.classList.toggle('z', conZ);
+    if (!conZ || !conE || !im.naturalWidth) { g.hidden = true; return }
+    const r = im.getBoundingClientRect(), a = im.naturalWidth / im.naturalHeight, dw = Math.min(r.width, r.height * a), dh = dw / a, ox = r.left + (r.width - dw) / 2, oy = r.top + (r.height - dh) / 2;
+    const Z = conL === CON ? 2.6 : 4, R = Math.round(Math.min(300, innerHeight * .34)), x = conE.clientX, y = conE.clientY;
+    if (x < ox || x > ox + dw || y < oy || y > oy + dh) { g.hidden = true; return }
+    let lx = x + 40; if (lx + 2 * R > innerWidth - 6) lx = x - 40 - 2 * R; const ly = Math.max(6, Math.min(innerHeight - 2 * R - 6, y - R));
+    g.style.cssText = `width:${2 * R}px;height:${2 * R}px;left:${lx}px;top:${ly}px;background-image:url("${im.src}");background-size:${dw * Z}px ${dh * Z}px;background-position:${R - (x - ox) * Z}px ${R - (y - oy) * Z}px`; g.hidden = false;
+  }
+  function viewOpen(list, i) {
     if (!con) {
-      con = document.createElement('div'); con.id = 'ptCon'; con.innerHTML = '<div class="cf"><img alt="" draggable="false"></div><nav></nav>'; document.body.appendChild(con);
-      con.addEventListener('click', e => { const b = e.target.closest('button'); e.stopPropagation(); if (!b) return; const c = b.dataset.c; if (c === 'x') conClose(); else conGo(c === 'p' ? conI - 1 : c === 'n' ? conI + 1 : +c) });
+      con = document.createElement('div'); con.id = 'ptCon'; con.innerHTML = '<div class="cf"><img alt="" draggable="false"></div><div class="cl" hidden></div><nav></nav>'; document.body.appendChild(con);
+      con.addEventListener('click', e => {
+        const b = e.target.closest('button'); e.stopPropagation();
+        if (!b) { if (e.target.closest('.cf')) { conZ = !conZ; conLens(e) } return }
+        const c = b.dataset.c; if (c === 'x') conClose(); else conGo(c === 'p' ? conI - 1 : c === 'n' ? conI + 1 : +c)
+      });
+      con.addEventListener('mousemove', e => { if (conZ) conLens(e) });
+      con.querySelector('img').addEventListener('load', () => conLens());
       addEventListener('keydown', e => {
         if (!con || con.hidden) return; const k = e.key;
-        if (k === 'Escape') conClose(); else if (k === 'ArrowRight' || k === ' ' || k === 'PageDown') conGo(conI + 1); else if (k === 'ArrowLeft' || k === 'PageUp') conGo(conI - 1); else return;
+        if (k === 'Escape') { if (conZ) { conZ = false; conLens() } else conClose() } else if (k === 'ArrowRight' || k === ' ' || k === 'PageDown') conGo(conI + 1); else if (k === 'ArrowLeft' || k === 'PageUp') conGo(conI - 1); else return;
         e.preventDefault(); e.stopImmediatePropagation();
       }, true);
     }
-    con.hidden = false; conI = -1; conGo(i);
+    conL = list; con.hidden = false; conI = -1; conGo(i);
   }
-  function conGo(i) { i = Math.max(0, Math.min(CON.length - 1, i)); if (i === conI) return; conI = i; conDraw() }
-  function conClose() { if (con) con.hidden = true }
+  const conOpen = i => viewOpen(CON, i);
+  function conGo(i) { i = Math.max(0, Math.min(conL.length - 1, i)); if (i === conI) return; conI = i; conDraw() }
+  function conClose() { if (con) { con.hidden = true; conZ = false; con.querySelector('.cl').hidden = true } }
   function navDraw() {
     const g = kind + lens + document.documentElement.lang; if (nv.dataset.g === g) return; nv.dataset.g = g;
     nv.innerHTML = `<b>${kind === 'inv' ? L('المستثمر والدولة', 'the investor and the State') : L('السكان', 'the residents')} · 1:1 000</b><i></i><button type="button" data-k="lens"${lens ? ' class="on"' : ''}>${L('عدسة', 'lens')}</button><i></i><button type="button" data-k="250">${L('عن قرب 1:250', 'close up 1:250')} ↗</button>` + (kind === 'res' ? `<i></i><button type="button" data-k="con">${L('الفكرة', 'the concept')} ↗</button>` : '');

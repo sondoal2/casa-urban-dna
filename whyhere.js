@@ -68,7 +68,7 @@ body.kynR{background:#000}
 body.kynS.kynImg ${MAPS}{visibility:hidden}
 #kynDraw{position:fixed;inset:0;z-index:24;pointer-events:none;direction:ltr}
 #kynDraw[hidden],#kynDraw [hidden],#kynLens[hidden]{display:none}
-#kynDraw img{position:absolute;pointer-events:auto;user-select:none;-webkit-user-drag:none;cursor:crosshair}
+#kynDraw img{position:absolute;pointer-events:auto;user-select:none;-webkit-user-drag:none;cursor:zoom-in}
 #kynSecNav{position:absolute;display:flex;gap:2px;pointer-events:auto}
 #kynSecNav button{background:none;border:0;color:#8C8D91;font:500 12px 'Readex Pro',Arial,sans-serif;padding:2px 6px;cursor:pointer;border-bottom:1px solid transparent}
 #kynSecNav button:hover{color:#F3F3ED}
@@ -142,11 +142,12 @@ body.kynS.solo-plan #fsOv,body.kynS.solo-section #fsOv{display:none}
     if(im===se){lx=cl(e.clientX-R,6,innerWidth-2*R-6);ly=Math.max(6,r.top-2*R-12)}
     else{lx=e.clientX+36;if(lx+2*R>innerWidth-6)lx=e.clientX-36-2*R;ly=cl(e.clientY-R,6,innerHeight-2*R-6)}
     ln.style.left=lx+'px';ln.style.top=ly+'px';ln.hidden=false};
+   dr.addEventListener('click',e=>{if(e.target!==pl&&e.target!==se)return;e.stopPropagation();lens=!lens;nv.dataset.g='';place();if(lens)mv(e);else ln.hidden=true});
    dr.addEventListener('mousemove',mv);dr.addEventListener('mouseleave',()=>{ln.hidden=true});addEventListener('mousemove',e=>{if(!ln.hidden&&e.target!==pl&&e.target!==se)ln.hidden=true})}
   dr.hidden=s!=='S';if(s!=='S'||!o){ln.hidden=true;return}
   const box=(el,c)=>{el.style.left=c.x.toFixed(1)+'px';el.style.top=c.y.toFixed(1)+'px';el.style.width=c.w.toFixed(1)+'px';el.style.height=c.h.toFixed(1)+'px'};
   const pOn=imgPlan()&&solo!=='section'&&solo!=='axo';pl.hidden=!pOn;if(pOn){if(!pl.dataset.s){pl.dataset.s=1;pl.src='data/kyn_plan.svg?v=2'}box(pl,o.plan)}
-  const sOn=!!o.sec&&sec!=='cut';se.hidden=!sOn;if(sOn){if(se.dataset.s!==sec){se.dataset.s=sec;se.src='data/kyn_sec_'+sec+'.svg?v=1'}box(se,o.sec)}
+  const sOn=!!o.sec&&sec!=='cut';se.hidden=!sOn;if(sOn){if(se.dataset.s!==sec){se.dataset.s=sec;se.src='data/kyn_sec_'+sec+'.svg?v=2'}box(se,o.sec)}
   nv.hidden=!o.nav;if(o.nav){nv.style.left=o.nav.x+'px';nv.style.top=o.nav.y+'px';const g=sec+lens+document.documentElement.lang;
    if(nv.dataset.g!==g){nv.dataset.g=g;nv.innerHTML=[['A','A–A′'],['B','B–B′']].map(([k,t])=>`<button type="button" data-k="${k}"${sec===k?' class="on"':''}>${t}</button>`).join('')+`<i></i><button type="button" data-k="cut"${sec==='cut'?' class="on"':''}>${L('قطع حر','cut')}</button><i></i><button type="button" data-k="lens"${lens?' class="on"':''}>${L('عدسة','lens')}</button>`}}}
  // the view the map must take, and the rectangle the turned frame then covers on screen
