@@ -717,11 +717,13 @@ async function party(kind,o){
  if(!axo)setAxo(true);partyK=kind;ui.classList.add('sheet');scene.background.set(0x000000);ex=exGoal=0;applyEx();anim=null;zoomS=null;
  // lifted over the State's plan, steady (no turning, no drift: the hero stands still), with its life (cars, the trees in line)
  liftH=PARTY_LIFT;lifeBuild();if(lifeG)lifeG.visible=true;if(pitG?.userData.state){pitG.userData.state.visible=true;pitG.userData.grid.forEach(q=>q.visible=false)}liftScheme(1);ctrl.enableRotate=false;ctrl.enableDamping=false;
- const w=innerWidth,h=innerHeight,t=new THREE.Vector3(SC.center[0],SC.center[1]+PARTY_LIFT*.5,SC.center[2]),dir=new THREE.Vector3(-Math.cos(45*DEG)*C33+Math.sin(45*DEG)*S33,Math.tan(35.26*DEG),Math.cos(45*DEG)*S33+Math.sin(45*DEG)*C33).normalize();
+ // the residents: the exploded axo is the hero (her 09.12: bring the residents' exploded axo back): shared ground, ground floor, homes, growth, each layer on its own, named at its side
+ const XPH=kind==='res'&&PG?XP[3]:0;if(XPH){if(!progOn)setProg(true);xpOn=true;xpA=xpGoal=1;if(laterG)laterG.visible=true;if(!XG)xpBuild();applyXp()}else if(xpOn){xpOn=false;xpA=xpGoal=0;applyXp();if(progOn)setProg(false)}
+ const w=innerWidth,h=innerHeight,t=new THREE.Vector3(SC.center[0],SC.center[1]+(PARTY_LIFT+XPH)*.5,SC.center[2]),dir=new THREE.Vector3(-Math.cos(45*DEG)*C33+Math.sin(45*DEG)*S33,Math.tan(35.26*DEG),Math.cos(45*DEG)*S33+Math.sin(45*DEG)*C33).normalize();
  camO.userData.span=1650;size();camO.position.copy(t).addScaledVector(dir,6000);ctrl.target.copy(t);
- const bw=800*.7072,bh=bw*.5774+90+PARTY_LIFT*.8165,k=Math.min(o.w/bw,o.h/bh)*.97;
+ const bw=800*.7072,bh=bw*.5774+90+(PARTY_LIFT+XPH)*.8165,k=Math.min(o.w/bw,o.h/bh)*.97;
  camO.zoom=k*1650/h;sheetZ=camO.zoom;sheetO=o;camO.setViewOffset(w,h,-(o.x+o.w/2-w/2),-(o.y+o.h/2-h/2),w,h);camO.updateProjectionMatrix();ctrl.update();need=true;return true}
-function partyOff(){liftH=SCH_LIFT;if(pitG?.userData.state){pitG.userData.state.visible=false;pitG.userData.grid.forEach(q=>q.visible=true)}if(lifeG)lifeG.visible=false;if(ctrl){ctrl.enableRotate=!planOn;ctrl.enableDamping=true}liftScheme(ease(Math.min(1,Math.max(0,ex))))}
+function partyOff(){liftH=SCH_LIFT;if(xpOn){xpOn=false;xpA=xpGoal=0;applyXp();if(progOn)setProg(false)}if(pitG?.userData.state){pitG.userData.state.visible=false;pitG.userData.grid.forEach(q=>q.visible=true)}if(lifeG)lifeG.visible=false;if(ctrl){ctrl.enableRotate=!planOn;ctrl.enableDamping=true}liftScheme(ease(Math.min(1,Math.max(0,ex))))}
 // the life of the lifted piece (09.12, her references: line axos full of life): cars along the lane lines of the boulevard and of the State's roads,
 // and every tree of the scheme again as a line crown; all of it the white transparent fill + the white line, placed by rule (seeded), lifted with the piece
 function lifeBuild(){if(lifeG||!sqBlock||!PV.lanes)return;lifeG=new THREE.Group();const E=[],Fc=[],rnd=(()=>{let s=7;return()=>(s=(s*16807)%2147483647)/2147483647})();
