@@ -64,7 +64,18 @@ html[dir=rtl] #whyHere>b{font:700 13px/1 'Noto Kufi Arabic','Readex Pro',Arial,s
 body.kyn #drwTab{display:none!important}
 body.kyn #archiveBar{opacity:0!important;pointer-events:none!important}
 body.kynS:has(#view3d.on) #archiveBar:not([hidden]){display:flex!important}
-body.kynR{background:#161616}
+body.kynR{background:#000}
+body.kynS.kynImg ${MAPS}{visibility:hidden}
+#kynDraw{position:fixed;inset:0;z-index:24;pointer-events:none;direction:ltr}
+#kynDraw[hidden],#kynDraw [hidden],#kynLens[hidden]{display:none}
+#kynDraw img{position:absolute;pointer-events:auto;user-select:none;-webkit-user-drag:none;cursor:crosshair}
+#kynSecNav{position:absolute;display:flex;gap:2px;pointer-events:auto}
+#kynSecNav button{background:none;border:0;color:#8C8D91;font:500 12px 'Readex Pro',Arial,sans-serif;padding:2px 6px;cursor:pointer;border-bottom:1px solid transparent}
+#kynSecNav button:hover{color:#F3F3ED}
+#kynSecNav button.on{color:#FFFFFF;border-bottom-color:#FFFFFF}
+#kynSecNav i{width:1px;background:#3a3a3a;margin:3px 5px}
+#kynLens{position:fixed;width:280px;height:280px;border-radius:50%;overflow:hidden;border:1px solid #F3F3ED;background:#000;z-index:250;pointer-events:none}
+#kynLens img{position:absolute;max-width:none}
 body.kynR #scaleLadder,body.kynR #seaLayer,body.kynR #mapReadout>:not(#srcLine){display:none!important}
 body.kynS #mapReadout{display:none!important}
 body.kynR ${MAPS}{rotate:${DEG}deg;clip-path:var(--kclip,none);pointer-events:none!important}
@@ -86,6 +97,7 @@ body.kynS.solo-plan #fsOv,body.kynS.solo-section #fsOv{display:none}
  document.head.appendChild(css);
  const dyn=document.createElement('style');document.head.appendChild(dyn);
  let el=null,sig=null,D=null,asked=false,cur=null,cv=null,cx=null,pat=null,fold=false,tb=null,ov=null;
+ let sec='A',sa=.2143,dr=null,pl=null,se=null,nv=null,ln=null,li=null;const PW=1020,PH=666,SW=831;
  let mode='sheet',solo=null,last=null,vsig=null,TG=null,LAY=null,gid=0,gliding=false,camOK=false,busy=false,EDGE=null,askedE=false,spr={},dragK=null;
  // ---------- where we are ----------
  const st=()=>window.SecMenu?.step;
@@ -104,12 +116,36 @@ body.kynS.solo-plan #fsOv,body.kynS.solo-section #fsOv{display:none}
   if(nx&&!nx.hidden){const r=nx.getBoundingClientRect();if(r.height)top=Math.max(top,r.bottom+10)}
   top=Math.round(top);const bot=Hd-56,o={top,bot,W:Wd,H:Hd};
   if(mode==='context'){o.cell={x:Wd*.04,y:top+8,w:Wd*.6,h:bot-top-40};return o}
-  const bh=solo==='section'?Math.round((bot-top)*.62):Math.max(150,Math.round(Hd*.22)),y0=solo==='plan'||solo==='axo'?top+6:top+bh+16;
-  o.band={y:top,h:bh};
-  o.plan=solo==='plan'?{x:Wd*.08,y:y0+14,w:Wd*.84,h:bot-y0-60}:{x:Wd*.03,y:y0+22,w:Wd*.31,h:bot-y0-84};
-  o.axo=solo==='axo'?{x:Wd*.05,y:y0,w:Wd*.9,h:bot-y0}:{x:Wd*.36,y:y0,w:Wd*.62,h:bot-y0};return o}
+  // her order: the axo is the hero (the largest); plan and section share ONE scale, smaller, the section right under the plan
+  const sh=SW*sa,ppm=Math.min(Wd*.43/PW,(bot-top-96)/(PH+sh)),x0=Math.round(Wd*.03);
+  o.plan={x:x0,y:top+8,w:PW*ppm,h:PH*ppm};o.ppm=ppm;
+  o.nav={x:x0,y:o.plan.y+o.plan.h+8};
+  o.sec=sec==='cut'?{x:x0,y:o.nav.y+26,w:o.plan.w,h:Math.max(110,sh*ppm)}:{x:x0+(sec==='A'?47:(PW-SW)/2)*ppm,y:o.nav.y+26,w:SW*ppm,h:sh*ppm};
+  const ax=o.plan.x+o.plan.w+Wd*.025;o.axo={x:ax,y:top,w:Wd-ax-Wd*.015,h:bot-top};
+  if(solo==='plan'){const pw=Math.min(Wd*.92,(bot-top-70)*PW/PH);o.plan={x:(Wd-pw)/2,y:top+8,w:pw,h:pw*PH/PW};o.ppm=pw/PW;o.sec=o.nav=o.axo=null}
+  else if(solo==='section'){const sw=Wd*.94,h=sec==='cut'?Math.min(bot-top-120,360):sw*sa;o.nav={x:Wd*.03,y:top+10};o.sec={x:Wd*.03,y:Math.max(top+44,(top+bot-h)/2),w:sw,h};o.ppm=sw/SW;o.axo=null}
+  else if(solo==='axo'){o.axo={x:Wd*.04,y:top,w:Wd*.92,h:bot-top};o.sec=o.nav=null}
+  return o}
+ // the drawn plan and the colleague's sections are placed as drawings (vector), the map's canvases only where a step needs them
+ const imgPlan=()=>{const s=st();return sec!=='cut'&&(s==null||s<=2)};
+ function place(){const s=last,o=LAY;
+  if(!dr){if(s!=='S')return;dr=document.createElement('div');dr.id='kynDraw';dr.innerHTML='<img id="kynPlan" alt="" draggable="false"><nav id="kynSecNav"></nav><img id="kynSec" alt="" draggable="false">';document.body.appendChild(dr);
+   pl=dr.querySelector('#kynPlan');se=dr.querySelector('#kynSec');nv=dr.querySelector('#kynSecNav');ln=document.createElement('div');ln.id='kynLens';ln.hidden=true;ln.innerHTML='<img alt="">';document.body.appendChild(ln);li=ln.firstChild;
+   se.addEventListener('load',()=>{if(se.naturalWidth){const a=se.naturalHeight/se.naturalWidth;if(Math.abs(a-sa)>.002){sa=a;apply(true)}}});
+   nv.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation();sec=b.dataset.k;ln.hidden=true;apply(true);words();draw()});
+   const mv=e=>{const im=e.target;if(im!==pl&&im!==se){ln.hidden=true;return}const r=im.getBoundingClientRect(),Z=im===se?(solo==='section'?3:6):(solo==='plan'?2.4:3.4),R=140;
+    if(li.dataset.s!==im.src){li.dataset.s=im.src;li.src=im.src}
+    li.style.width=r.width*Z+'px';li.style.height=r.height*Z+'px';li.style.left=(R-(e.clientX-r.left)*Z)+'px';li.style.top=(R-(e.clientY-r.top)*Z)+'px';
+    ln.style.left=(e.clientX-R)+'px';ln.style.top=(e.clientY-R)+'px';ln.hidden=false};
+   dr.addEventListener('mousemove',mv);dr.addEventListener('mouseleave',()=>{ln.hidden=true});addEventListener('mousemove',e=>{if(!ln.hidden&&e.target!==pl&&e.target!==se)ln.hidden=true})}
+  dr.hidden=s!=='S';if(s!=='S'||!o){ln.hidden=true;return}
+  const box=(el,c)=>{el.style.left=c.x.toFixed(1)+'px';el.style.top=c.y.toFixed(1)+'px';el.style.width=c.w.toFixed(1)+'px';el.style.height=c.h.toFixed(1)+'px'};
+  const pOn=imgPlan()&&solo!=='section'&&solo!=='axo';pl.hidden=!pOn;if(pOn){if(!pl.dataset.s){pl.dataset.s=1;pl.src='data/kyn_plan.svg?v=1'}box(pl,o.plan)}
+  const sOn=!!o.sec&&sec!=='cut';se.hidden=!sOn;if(sOn){if(se.dataset.s!==sec){se.dataset.s=sec;se.src='data/kyn_sec_'+sec+'.svg?v=1'}box(se,o.sec)}
+  nv.hidden=!o.nav;if(o.nav){nv.style.left=o.nav.x+'px';nv.style.top=o.nav.y+'px';const g=sec+document.documentElement.lang;
+   if(nv.dataset.g!==g){nv.dataset.g=g;nv.innerHTML=[['A','A–A′'],['B','B–B′']].map(([k,t])=>`<button type="button" data-k="${k}"${sec===k?' class="on"':''}>${t}</button>`).join('')+`<i></i><button type="button" data-k="cut"${sec==='cut'?' class="on"':''}>${L('قطع حر','cut')}</button>`}}}
  // the view the map must take, and the rectangle the turned frame then covers on screen
- function target(o){const f=fdim(mode==='context'?'district':'karyan');if(!f)return null;const c=mode==='context'?o.cell:o.plan;
+ function target(o){const f=fdim(mode==='context'?'district':'karyan');if(!f)return null;const c=mode==='context'?o.cell:(o.plan||{x:0,y:o.top,w:o.W*.4,h:o.H*.4});
   const s=Math.min(c.w/f.w,c.h/f.h,o.W/f.bw,o.H/f.bh)*.98,rw=f.w*s,rh=f.h*s;
   return{x:f.cx,y:f.cy,s,rw,rh,rx:c.x+(c.w-rw)/2,ry:mode==='context'?c.y+(c.h-rh)/2:c.y}}
  // the straight zoom in (her call: no flight out and back in): the scale only rises, the karyan glides to its place
@@ -123,21 +159,23 @@ body.kynS.solo-plan #fsOv,body.kynS.solo-section #fsOv{display:none}
    if(V?.active){const s=st();if(n==='C'||!kynAll()||s===6||s>8)V.hide?.();else{V.sheet?.(false);try{V.setAxo(false);const d=V.debug;d.fly(d.pose('karyan'),900)}catch(e){}}}}
   if(!n){mode='sheet';solo=null;vsig=null;TG=null;dyn.textContent='';document.body.style.removeProperty('--kclip')}}
  function apply(force){const s=state(),b=document.body.classList;
-  b.toggle('kyn',!!kynAll());b.toggle('kynR',!!s);b.toggle('kynS',s==='S');b.toggle('kynC',s==='C');for(const k of ['plan','axo','section'])b.toggle('solo-'+k,s==='S'&&solo===k);
+  b.toggle('kyn',!!kynAll());b.toggle('kynR',!!s);b.toggle('kynS',s==='S');b.toggle('kynC',s==='C');b.toggle('kynImg',s==='S'&&imgPlan());for(const k of ['plan','axo','section'])b.toggle('solo-'+k,s==='S'&&solo===k);
   const from=last;if(s!==last){leave(last,s);last=s;force=true;camOK=false}
-  if(!s){over();return}
+  if(!s){over();place();return}
   loadEdge();const o=lay(),t=target(o);if(!t){over();return}LAY=o;
-  const sg=[s,solo,o.W,o.H,o.top,Math.round(t.s*1e4)].join();
+  const sg=[s,solo,sec,imgPlan(),o.W,o.H,o.top,Math.round(t.s*1e4),Math.round(sa*1e3)].join();
   if(sg!==vsig||force){vsig=sg;TG=t;camOK=false;
    dyn.textContent=`body.kynR ${MAPS}{translate:${Math.round(t.rx+t.rw/2-o.W/2)}px ${Math.round(t.ry+t.rh/2-o.H/2)}px}`;
-   if(o.band){document.body.style.setProperty('--kbt',o.band.y+'px');document.body.style.setProperty('--kbh',o.band.h+'px')}
+   if(o.sec){const q=document.body.style;q.setProperty('--kbt',Math.round(o.sec.y)+'px');q.setProperty('--kbh',Math.round(o.sec.h)+'px');q.setProperty('--kbl',Math.round(o.sec.x)+'px');q.setProperty('--kbw',Math.round(o.sec.w)+'px')}
    if(typeof view!=='undefined'){if(gliding)glide(t,420);else if(from===null&&view.s<t.s*.7)glide(t,750);else setView(t)}
    if(s==='S'&&window.FreeSec?.on)setTimeout(()=>{try{FreeSec.open(FreeSec.which||'a')}catch(e){}},120)}
-  keep();over()}
+  keep();over();place()}
  // the axo and the section follow the sheet: asked again until the model is built
  function keep(){if(last!=='S'||!LAY?.axo)return;const V=window.View3D;if(!V?.sheet)return;
   if(!camOK&&!busy){busy=true;const cell=LAY.axo,g=vsig;Promise.resolve(V.sheet(true,cell)).then(ok=>{busy=false;if(ok&&g===vsig&&last==='S')camOK=true;else if(last!=='S'&&V.sheetOn)V.hide?.()}).catch(()=>{busy=false})}
-  if(camOK&&V.active&&V.ready&&window.FreeSec&&!FreeSec.on&&!gliding){try{FreeSec.open('a')}catch(e){}setTimeout(over,200)}}
+  // the sliding cut is a tool of its own now (the word "cut"); the sections shown are the colleague's drawings
+  if(camOK&&V.active&&V.ready&&window.FreeSec&&!gliding){const want=sec==='cut'&&solo!=='plan'&&solo!=='axo';
+   if(want&&!FreeSec.on){try{FreeSec.open('a')}catch(e){}setTimeout(over,200)}else if(!want&&FreeSec.on){try{FreeSec.close()}catch(e){}setTimeout(over,60)}}}
  // ---------- "Why here?" beside the district square ----------
  function sync(){const v=state()==='C';
   if(!el){if(!v)return;el=document.createElement('aside');el.id='whyHere';document.body.appendChild(el);
@@ -174,12 +212,15 @@ body.kynS.solo-plan #fsOv,body.kynS.solo-section #fsOv{display:none}
   h+=A(t.rx,-1)+A(t.rx+t.rw,1)+Bm(t.ry,-1)+Bm(t.ry+t.rh,1);return h}
  function over(){const s=last,t=TG;
   if(!ov){if(!s)return;ov=document.createElementNS('http://www.w3.org/2000/svg','svg');ov.id='kynOv';document.body.appendChild(ov)}
-  const show=s&&t&&!gliding&&!(s==='S'&&(solo==='axo'||solo==='section'));ov.toggleAttribute('hidden',!show);if(!show){ov.innerHTML='';return}
+  const show=s&&t&&!gliding&&!(s==='S'&&solo==='axo');ov.toggleAttribute('hidden',!show);if(!show){ov.innerHTML='';return}
+  if(s==='S'){const o=LAY,img=imgPlan(),cv_=!img&&solo!=='section';   // the drawn plan carries its own marks; the map's plan gets the frame line (and the cut's marks)
+   let h=cv_?`<rect x="${t.rx.toFixed(1)}" y="${t.ry.toFixed(1)}" width="${t.rw.toFixed(1)}" height="${t.rh.toFixed(1)}" fill="none" stroke="${W}" stroke-width="1"/>`+(sec==='cut'?marks(t):''):'';
+   const lo=o.sec||o.plan,y=lo.y+lo.h+(sec==='cut'&&o.sec?14:0),pp=solo==='section'||img?o.ppm:t.s;
+   h+=(solo==='section'?'':needle(o.plan.x+10,y+30))+bar((o.plan?o.plan.x+44:lo.x+6),y+32,pp,200,['100','200 m']);ov.innerHTML=h;return}
   let h=`<rect x="${t.rx.toFixed(1)}" y="${t.ry.toFixed(1)}" width="${t.rw.toFixed(1)}" height="${t.rh.toFixed(1)}" fill="none" stroke="${W}" stroke-width="1"/>`;
   if(s==='C'){const y=t.ry+t.rh,x=t.rx;   // the lower edge has thickness: the square as a piece cut out of the city's ground
    h+=`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${t.rw.toFixed(1)}" height="10" fill="#0A0A0A" stroke="${W}" stroke-width="1"/>`+[3.2,5.8,8].map(d=>`<path d="M${(x+1).toFixed(1)},${(y+d).toFixed(1)}H${(x+t.rw-1).toFixed(1)}" stroke="${G1}" stroke-width=".6"/>`).join('');
    h+=needle(x+10,y+38)+bar(x+44,y+40,t.s,2000,['1','2 km'])}
-  else{const y=t.ry+t.rh;h+=marks(t)+needle(t.rx+10,y+44)+bar(t.rx+44,y+46,t.s,200,['100','200 m'])}
   ov.innerHTML=h}
  addEventListener('pointerdown',e=>{const k=e.target?.dataset?.kh;if(!k)return;e.preventDefault();e.stopPropagation();dragK=k;try{FreeSec.slide(k,FreeSec.t[k],true)}catch(_){}over()},true);
  addEventListener('pointermove',e=>{if(!dragK||!TG)return;let d,b;try{d=View3D.debug;b=FreeSec.box()}catch(_){return}if(!d?.M||!b)return;const K=d.M.kar,c=d.M.c,t=TG;
@@ -234,7 +275,7 @@ body.kynS.solo-plan #fsOv,body.kynS.solo-section #fsOv{display:none}
    const kr=F.karyan?F.karyan.atlas.map(p=>screen(p[0],p[1])):null;cx.beginPath();poly(fr);if(kr)poly(kr);cx.fillStyle='rgba(22,22,22,.55)';cx.fill('evenodd');
    cx.save();cx.beginPath();poly(fr);cx.clip();DRAW[cur]();cx.restore()}}
  if(typeof paint==='function'){const _p=paint;paint=function(){_p.apply(this,arguments);sync();draw()}}
- function tick(){apply();words();sync();if(last)draw()}
+ function tick(){apply();words();sync();place();if(last)draw()}
  setInterval(tick,350);
  addEventListener('resize',()=>{apply(true);sync();draw()});addEventListener('casa:lang',()=>{sig=null;setTimeout(()=>{words();sync();draw()},0)});
  document.addEventListener('click',e=>{if(e.target.closest('#langMenu [data-lang]')){sig=null;setTimeout(()=>{words();sync();draw()},0)}else setTimeout(tick,60)});

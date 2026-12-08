@@ -17,7 +17,8 @@
 #fsPanel{position:fixed;left:0;right:0;bottom:0;height:34vh;z-index:42;background:#000;border-top:1px solid #2a2a2a}#fsPanel[hidden]{display:none}
 #fsPanel svg{position:absolute;inset:14px 56px 14px 14px;width:calc(100% - 70px);height:calc(100% - 28px)}
 #fsPanel button{position:absolute;right:10px;background:#000;color:#c9cacd;border:1px solid #3a3a3a;width:36px;height:30px;cursor:pointer;font:500 13px Arial}
-#fsPanel button:hover{color:#fff;border-color:#fff}#fsPanel .fsS{position:absolute;inset:30px 56px 10px 14px;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;scrollbar-color:#3a3a3a #000}#fsPanel .fsS svg{position:static;inset:auto;display:block;height:100%;width:100%}body.kyn #fsBtn{display:none}#fsPanel .fsN{position:absolute;left:14px;top:8px;display:flex;gap:2px;z-index:1}#fsPanel .fsN button{position:static;width:auto;height:auto;border:0;border-bottom:1px solid transparent;background:none;color:#A6A7AB;font:500 12px/1.2 'Readex Pro','Noto Kufi Arabic',Arial,sans-serif;padding:3px 7px}#fsPanel .fsN button.on{color:#fff;border-bottom-color:#fff}#fsPanel [data-x]{top:10px}#fsPanel [data-d]{top:46px}body.kynS #fsPanel{top:var(--kbt,90px);bottom:auto;height:var(--kbh,22vh);background:#F3F3ED;border:0;z-index:26}body.kynS #fsPanel .fsS{inset:24px 0 0 0;scrollbar-color:#A6A7AB #161616}body.kynS #fsPanel .fsN button{color:#5E6062}body.kynS #fsPanel .fsN button:hover{color:#161616}body.kynS #fsPanel .fsN button.on{color:#161616;border-bottom-color:#161616}body.kynS #fsPanel [data-x]{display:none}body.kynS #fsPanel [data-d]{top:1px;right:8px;background:none;border:0;color:#5E6062;height:22px;width:26px}body.kynS #fsPanel [data-d]:hover{color:#161616}body.kynS.solo-plan #fsPanel,body.kynS.solo-axo #fsPanel{display:none}`;
+#fsPanel button:hover{color:#fff;border-color:#fff}#fsPanel .fsS{position:absolute;inset:30px 56px 10px 14px;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;scrollbar-color:#3a3a3a #000}#fsPanel .fsS svg{position:static;inset:auto;display:block;height:100%;width:100%}body.kyn #fsBtn{display:none}#fsPanel .fsN{position:absolute;left:14px;top:8px;display:flex;gap:2px;z-index:1}#fsPanel .fsN button{position:static;width:auto;height:auto;border:0;border-bottom:1px solid transparent;background:none;color:#A6A7AB;font:500 12px/1.2 'Readex Pro','Noto Kufi Arabic',Arial,sans-serif;padding:3px 7px}#fsPanel .fsN button.on{color:#fff;border-bottom-color:#fff}#fsPanel [data-x]{top:10px}#fsPanel [data-d]{top:46px}body.kynS #fsPanel{left:var(--kbl,3vw);right:auto;width:var(--kbw,43vw);top:var(--kbt,90px);bottom:auto;height:var(--kbh,22vh);background:#000;border:0;z-index:26}body.kynS #fsPanel .fsS{inset:0;scrollbar-color:#3a3a3a #000}
+body.kynS #fsPanel .fsN{display:none}body.kynS #fsPanel .fsN button{color:#5E6062}body.kynS #fsPanel .fsN button:hover{color:#161616}body.kynS #fsPanel .fsN button.on{color:#161616;border-bottom-color:#161616}body.kynS #fsPanel [data-x]{display:none}body.kynS #fsPanel [data-d]{display:none}body.kynS #fsPanel [data-d]:hover{color:#161616}body.kynS.solo-plan #fsPanel,body.kynS.solo-axo #fsPanel{display:none}`;
   document.head.appendChild(css);
 
   function mount() {
@@ -114,7 +115,7 @@
     return out;
   }
   // the karyan houses: one merged glass mesh in the model (view3d builds it from the 'houses' array)
-  function glassOf(d) { let g = null; d.model.traverse(o => { if (!g && o.isMesh && !o.isInstancedMesh && o.material?.transparent && o.material.color?.getHex?.() === 0xf5f7f9) g = o }); return g }
+  function glassOf(d) { let g = null; d.model.traverse(o => { const m = o.userData._sk || o.material;   /* the sheet's skin swaps the material; the mesh is known by its own one */ if (!g && o.isMesh && !o.isInstancedMesh && m?.transparent && m.color?.getHex?.() === 0xf5f7f9) g = o }); return g }
   // one mesh against the plane: M takes its vertices into the model's own space, AL the line's start there, u along the line, n across it
   function slice(o, M, AL, u, n, len, out) {
     const g = o.geometry, pa = g.attributes.position, idx = g.index, cnt = idx ? idx.count : pa.count; if (!pa || cnt < 3) return;
@@ -183,14 +184,14 @@
     const groundFill = `${g.ground} L${prof.len.toFixed(2)},${(-g.base).toFixed(2)} L0,${(-g.base).toFixed(2)} Z`, ve = ' vector-effect="non-scaling-stroke"';
     /* 08.12.2026 (3rd), her reference: on the karyan sheet the section is the band with the white sky. Ink on white there (a drawing on
        white paper is not the negative of one on black): the ground is the dark sheet itself with three strata lines, its line the heaviest. */
-    const ink = document.body.classList.contains('kynS'), lay = dy => 'M' + prof.pts.map(([s, q]) => `${s.toFixed(2)},${(-(q - dy)).toFixed(2)}`).join(' L');
+    const ink = false, lay = dy => 'M' + prof.pts.map(([s, q]) => `${s.toFixed(2)},${(-(q - dy)).toFixed(2)}`).join(' L');
     if (ink) svg.innerHTML = `<path d="${groundFill}" fill="#161616"/>` + [2, 4.5, 8].map(dy => `<path d="${lay(dy)}" fill="none" stroke="#8C8D91" stroke-width=".6"${ve}/>`).join('') +
       `<path d="${g.bld}" fill="none" stroke="#8C8D91" stroke-width=".8"${ve}/>` + `<path d="${g.houses}" fill="none" stroke="#161616" stroke-width="1"${ve}/>` +
       `<path d="${g.ground}" fill="none" stroke="#161616" stroke-width="3" stroke-linecap="butt"${ve}/>` + prof.trees.map(t => treeSvg(t, '#161616', .8, true, 'rgba(22,22,22,.08)')).join('');
     else svg.innerHTML = `<path d="${groundFill}" fill="#2a2a2a"/>` +
       `<path d="${g.bld}" fill="none" stroke="#8c8c89" stroke-width=".7"${ve}/>` +
       `<path d="${g.houses}" fill="none" stroke="#fff" stroke-width="1"${ve}/>` +
-      `<path d="${g.ground}" fill="none" stroke="#fff" stroke-width="1"${ve}/>` +
+      `<path d="${g.ground}" fill="none" stroke="#fff" stroke-width="${document.body.classList.contains('kynS') ? 2.4 : 1}"${ve}/>` +
       prof.trees.map(t => treeSvg(t, '#8c8c89', .7, true)).join('');
     /* 08.12.2026: a long cut (the sliding A-A is ~900 m) was a sliver 45 px high; the drawing now keeps a readable scale (up to 8 px a metre,
        never smaller than the fit) and the band scrolls sideways along the cut */

@@ -695,18 +695,39 @@ function ctl(){if(!ctrl){ctrl=new OrbitControls(camP,cv);Object.assign(ctrl,{ena
 function sheetCam(o){const w=innerWidth,h=innerHeight;if(!axo)setAxo(true);ex=exGoal=0;applyEx();anim=null;zoomS=null;
  const t=mid.clone(),dir=new THREE.Vector3(-Math.cos(45*DEG)*C33+Math.sin(45*DEG)*S33,Math.tan(35.26*DEG),Math.cos(45*DEG)*S33+Math.sin(45*DEG)*C33).normalize();
  camO.userData.span=1650;size();camO.position.copy(t).addScaledVector(dir,6000);ctrl.target.copy(t);
- const K=M.kar,kw=K[2]-K[0],kh=K[3]-K[1],bw=(kw+kh)*.7072,bh=(kw+kh)*.7072*.5774+95,k=Math.min(o.w/bw,o.h/bh)*.94;
+ const K=M.kar,kw=K[2]-K[0],kh=K[3]-K[1],bw=(kw+kh)*.7072,bh=(kw+kh)*.7072*.5774+95,k=Math.min(o.w/bw,o.h/bh)*1.12;
  camO.zoom=k*1650/h;camO.setViewOffset(w,h,-(o.x+o.w/2-w/2),-(o.y+o.h/2-h/2),w,h);camO.updateProjectionMatrix();ctrl.update();need=true}
 async function sheet(on,o){
  if(!on){if(!sheetOn)return true;sheetOn=false;scene.children.forEach(c=>{if('_sv' in c.userData){c.visible=c.userData._sv;delete c.userData._sv}});
-  if(ctrl){ctrl.mouseButtons.LEFT=THREE.MOUSE.PAN;ctrl.mouseButtons.RIGHT=THREE.MOUSE.ROTATE}camO.clearViewOffset();scene.background.set(sky);ui?.classList.remove('sheet');need=true;return true}
+  if(ctrl){ctrl.mouseButtons.LEFT=THREE.MOUSE.PAN;ctrl.mouseButtons.RIGHT=THREE.MOUSE.ROTATE}camO.clearViewOffset();scene.background.set(sky);sheetSkin(false);ui?.classList.remove('sheet');need=true;return true}
  if(!active){active=true;door(true);mountUI();ui.hidden=false;if(!ready){ui.classList.add('on','wait');ui.dataset.wait=L('يبني المشهد…','building the scene…')}
   try{await build()}catch(e){console.warn('3D',e);active=false;door(false);ui.hidden=true;return false}
   ui.classList.remove('on','wait');mountUI();if(!active)return false;ctl();size();addEventListener('resize',size);requestAnimationFrame(()=>ui.classList.add('on'));loop()}
  else if(!ctrl||!ready)return false;
  if(moOn)await moSet(false);if(schemeOn)await setScheme(false);
  if(!sheetOn){sheetOn=true;scene.children.forEach(c=>{if(c!==model&&!c.isLight&&c.type!=='Object3D'){c.userData._sv=c.visible;c.visible=false}});
-  ctrl.mouseButtons.LEFT=THREE.MOUSE.ROTATE;ctrl.mouseButtons.RIGHT=THREE.MOUSE.PAN;scene.background.set(0x161616);ui.classList.add('sheet')}
+  ctrl.mouseButtons.LEFT=THREE.MOUSE.ROTATE;ctrl.mouseButtons.RIGHT=THREE.MOUSE.PAN;scene.background.set(0x000000);sheetSkin(true);ui.classList.add('sheet')}
  if(o)sheetCam(o);return true}
+/* the sheet's skin (her references, 08.12 night): frosted matt houses, a quiet city, ghost trees, faint lamps. A swap of materials on the way in,
+   the originals put back on the way out. */
+let SKM=null,skSave=null;
+function skKind(x){const m=x.material,h=m.color?m.color.getHex():-1;if(x===glass)return'frost';if(x===glassEdge)return'frostE';if(x===groundMesh)return'ground';
+ if(x.isInstancedMesh){if(m.alphaTest>0)return'leaf';if(h===0x3a3a3a)return'trunk';return null}
+ if(x.isLineSegments||x.isLine){return h===0x5c5c5c?'ctxE':h===0xb8b8b4?'mosE':null}
+ if(!x.isMesh)return null;if(h===0x232323)return'ctx';if(h===0x8f8f8b)return'mos';if(h===0xa9a9a5||h===0x6e6e6b)return'plate';if(m.map&&m.polygonOffset&&m.isMeshLambertMaterial&&!m.transparent)return'grass';return null}
+function skMat(k,m){if(!SKM)SKM={frost:new THREE.MeshLambertMaterial({color:0xd6d5cf,emissive:0xffffff,emissiveIntensity:.16,transparent:true,opacity:.92}),
+  frostE:new THREE.LineBasicMaterial({color:0x6f6f6c,transparent:true,opacity:.55,depthWrite:false}),
+  ctx:new THREE.MeshLambertMaterial({color:0x242424}),ctxE:new THREE.LineBasicMaterial({color:0x565656}),plate:new THREE.MeshLambertMaterial({color:0x2e2e2d,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2}),
+  mos:new THREE.MeshLambertMaterial({color:0xffffff,emissive:0xffffff,emissiveIntensity:.6}),mosE:new THREE.LineBasicMaterial({color:0xffffff}),
+  trunk:new THREE.MeshLambertMaterial({color:0xffffff,emissive:0xffffff,emissiveIntensity:.4,transparent:true,opacity:.3,depthWrite:false})};
+ if(SKM[k])return SKM[k];const c=m.clone();
+ if(k==='ground')c.color.setHex(c.map?0x626260:0x2a2a29);else if(k==='grass')c.color.setHex(0x3a3a39);
+ else if(k==='leaf'){c.color.setHex(0xffffff);c.emissive&&c.emissive.setHex(0xffffff);c.emissiveIntensity=.5;c.transparent=true;c.opacity=.16;c.depthWrite=false;c.alphaToCoverage=false}
+ return c}
+function sheetSkin(on){if(!model)return;model.traverse(x=>{const m=x.material;if(!m||Array.isArray(m))return;
+  if(on){if(x.userData._sk)return;const k=skKind(x);if(!k)return;x.userData._sk=m;x.material=skMat(k,m);if(k==='leaf'||k==='trunk'){x.userData._cs=x.castShadow;x.castShadow=false}}
+  else if(x.userData._sk){x.material=x.userData._sk;delete x.userData._sk;if('_cs' in x.userData){x.castShadow=x.userData._cs;delete x.userData._cs}}});
+ if(on){if(!skSave)skSave=[haloMat?haloMat.opacity:0,poolMat?poolMat.opacity:0];if(haloMat)haloMat.opacity=.3;if(poolMat)poolMat.opacity=.14}
+ else if(skSave){if(haloMat)haloMat.opacity=skSave[0];if(poolMat)poolMat.opacity=skSave[1];skSave=null}need=true}
 function hide(){if(!active)return;if(sheetOn)sheet(false);if(axo){setAxo(false);ex=exGoal=0;applyEx()}anim=null;zoomS=null;active=false;door(false);ui.classList.remove('on');ui.hidden=true;removeEventListener('resize',size)}
 window.View3D={open:enter,close:exit,sheet,hide,get sheetOn(){return sheetOn},setNight,setAxo,setScheme,setLater,get ready(){return ready},get active(){return active},get debug(){return{setStep,get step(){return stepK},setView,setSection,setProg,setXp,get xp(){return xpA},moSet,moNow:v=>{moT=moGoal=v;moVals();moApply()},moVal:(k,v)=>{MOV[k]=v;moVals();moApply()},get moCounts(){return MO&&IP?moCount(moState(moY())):null},get MO(){return MO},moAxo,xpNow:v=>{xpA=xpGoal=v;applyXp()},get PV(){return PV},get HG(){return HG},get PG(){return PG},get laterG(){return laterG},setLater,placeTrack,get pitG(){return pitG},SCU,get scheme(){return scheme},scene,cam,camP,camO,ctrl,R,fly,pose,mapPose,setAxo,setNight,cityFade,applyEx,setEx:v=>{ex=exGoal=v;applyEx()},fatMats,labels,paintLabel,/* Rhamna anatomy (rhamna.js, 02.12.2026) reads these, nothing else */get model(){return model},get sun(){return sun},get hemi(){return hemi},get M(){return M},groundY,get axo(){return axo},get night(){return night},render(){need=true}}}};
