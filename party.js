@@ -3,12 +3,14 @@
    beside it, the lens is on demand, the 1:250 opens from the page itself. Nothing is drawn here:
    the investor = data/inv_plan.svg + data/inv_sec_A.svg (prep/investor_site.py); the residents = the dressed sheet of drawn.js
    (data/sq_sheet_1000.svg: plan window 97,30 400x400; section strip 40,436 514x60), in the page's colours. Steps 8 and 9 of the walk (secmenu.js).
-   09.12: the residents' page also opens their concept (seven frames + four rule cards, data/res_frame_N.svg, data/res_rule_N.svg). */
+   09.12: the residents' page also opens their concept (seven frames + four rule cards, data/res_frame_N.svg, data/res_rule_N.svg).
+   09.12 later: the two sections in one language (prep/sections1000_site.py): the residents' section is now data/res_sec_A.svg (the 08.12 section A-A,
+   the same L line as the investor's), both furnished with the colleague's pieces; the residents' plan stays the window of the dressed sheet. */
 window.Party = (() => {
   const L = (ar, en) => window.Locale ? Locale.L(ar, en) : en;
   const CFG = {
-    inv: { plan: { img: 'data/inv_plan.svg?v=1' }, sec: { img: 'data/inv_sec_A.svg?v=1', a: 39.5 / 491, m: 491 }, pm: 400, close: () => viewOpen(C250.inv, 0) },
-    res: { plan: { vb: '97 30 400 400' }, sec: { vb: '40 436 514 60', a: 60 / 514, m: 514 }, pm: 400, close: () => viewOpen(C250.res, 0) }
+    inv: { plan: { img: 'data/inv_plan.svg?v=1' }, sec: { img: 'data/inv_sec_A.svg?v=2', a: 39.5 / 491, m: 491 }, pm: 400, close: () => viewOpen(C250.inv, 0) },
+    res: { plan: { vb: '97 30 400 400' }, sec: { img: 'data/res_sec_A.svg?v=1', a: 32.5 / 491, m: 491 }, pm: 400, close: () => viewOpen(C250.res, 0) }
   };
   let kind = null, dr = null, pl, se, nv, ov, ln, lens = false, LAY = null, camOK = false, busy = false, tick = null, resSvg = null, resP = null, lsrc = null, cssDone = false;
   const css = document.createElement('style'); css.textContent = `
@@ -80,7 +82,7 @@ body #secMenu button.sm_kid[hidden]{display:none!important}
     const hit = e => e.target.closest ? e.target.closest('#ptPlan,#ptSec') : null;
     const mv = e => {
       const box = hit(e); if (!lens || !box || !box.firstElementChild) { ln.hidden = true; return }
-      const r = box.getBoundingClientRect(), Z = box === se ? 3 : 3.2, R = Math.round(Math.min(230, innerHeight * .26)); ln.style.width = ln.style.height = 2 * R + 'px';
+      const r = box.getBoundingClientRect(), Z = box === se ? 5 : 3.2, R = Math.round(Math.min(230, innerHeight * .26)); ln.style.width = ln.style.height = 2 * R + 'px';
       if (lsrc !== box || !ln.firstChild) { lsrc = box; ln.innerHTML = ''; ln.appendChild(box.firstElementChild.cloneNode(true)) }
       const c = ln.firstChild; c.style.width = r.width * Z + 'px'; c.style.height = r.height * Z + 'px'; c.style.left = (R - (e.clientX - r.left) * Z) + 'px'; c.style.top = (R - (e.clientY - r.top) * Z) + 'px';
       const cl = (v, a, b) => Math.max(a, Math.min(b, v)); let lx, ly;   // the glass is not on the pointer: above the section, beside the pointer on the plan
@@ -93,12 +95,12 @@ body #secMenu button.sm_kid[hidden]{display:none!important}
   }
   function fill() {
     const c = CFG[kind]; if (pl.dataset.k === kind) return; pl.dataset.k = kind; lsrc = null; ln.innerHTML = ''; ln.hidden = true;
-    if (c.plan.img) { pl.innerHTML = `<img alt="" draggable="false" src="${c.plan.img}">`; se.innerHTML = `<img alt="" draggable="false" src="${c.sec.img}">`; return }
-    pl.innerHTML = se.innerHTML = '';
+    const im = s => s ? `<img alt="" draggable="false" src="${s}">` : '';   // each of the two is a drawn file (img) or a window of the residents' dressed sheet (vb)
+    pl.innerHTML = im(c.plan.img); se.innerHTML = im(c.sec.img); if (c.plan.img && c.sec.img) return;
     resLoad().then(svg => {
       if (kind !== 'res' || !svg) return;
       const mk = vb => { const s = svg.cloneNode(true); s.setAttribute('viewBox', vb); s.removeAttribute('width'); s.removeAttribute('height'); s.removeAttribute('style'); s.setAttribute('preserveAspectRatio', 'xMidYMid meet'); return s };
-      pl.innerHTML = se.innerHTML = ''; pl.appendChild(mk(c.plan.vb)); se.appendChild(mk(c.sec.vb)); lsrc = null;
+      if (!c.plan.img) { pl.innerHTML = ''; pl.appendChild(mk(c.plan.vb)) } if (!c.sec.img) { se.innerHTML = ''; se.appendChild(mk(c.sec.vb)) } lsrc = null;
     });
   }
   /* the residents' concept: seven frames of the square and the four rule cards (prep/residents_concept_site.py, the site's tones),
