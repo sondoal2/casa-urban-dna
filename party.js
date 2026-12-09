@@ -78,7 +78,7 @@ body #secMenu button.sm_kid[hidden]{display:none!important}
     dr = document.createElement('div'); dr.id = 'ptDraw'; dr.innerHTML = '<div id="ptPlan"></div><nav id="ptNav"></nav><div id="ptSec"></div><svg id="ptOv"></svg>'; document.body.appendChild(dr);
     pl = dr.querySelector('#ptPlan'); se = dr.querySelector('#ptSec'); nv = dr.querySelector('#ptNav'); ov = dr.querySelector('#ptOv');
     ln = document.createElement('div'); ln.id = 'ptLens'; ln.hidden = true; document.body.appendChild(ln);
-    nv.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; e.stopPropagation(); ln.hidden = true; if (b.dataset.k === 'lens') { lens = !lens; navDraw() } else if (b.dataset.k === '250') { try { CFG[kind].close() } catch (_) { } } else if (b.dataset.k === 'con') conOpen(0) });
+    nv.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; e.stopPropagation(); ln.hidden = true; if (b.dataset.k === 'lens') { lens = !lens; navDraw() } else if (b.dataset.k === '250') { try { CFG[kind].close() } catch (_) { } } else if (b.dataset.k === 'con') conOpen(0); else if (b.dataset.k === 'rules') viewOpen(RULES, 0) });
     const hit = e => e.target.closest ? e.target.closest('#ptPlan,#ptSec') : null;
     const mv = e => {
       const box = hit(e); if (!lens || !box || !box.firstElementChild) { ln.hidden = true; return }
@@ -116,6 +116,8 @@ body #secMenu button.sm_kid[hidden]{display:none!important}
     inv: [[['أكزو', 'axo'], 'inv250_axo'], [['بلان', 'plan'], 'inv250_plan'], [['سكشن', 'section'], 'inv250_sec']],
     res: [[['أكزو', 'axo'], 'res250_axo'], [['بلان', 'plan'], 'res250_plan'], [['سكشن', 'section'], 'res250_sec']]
   };
+  /* 09.12, her word: the State's rules stand on the investor-and-State page. The print strip of 08.12 in the site's tones, laid for a screen (prep/state_rules_site.py). */
+  const RULES = [[['قوانين الدولة', 'the State’s rules'], 'inv_state_rules']];
   let con = null, conI = -1, conL = CON, conZ = false, conE = null;
   const conSrc = i => 'data/' + conL[i][1] + (conL[i][1].includes('.') ? '?v=1' : '.svg?v=5');
   function conDraw() {
@@ -123,6 +125,7 @@ body #secMenu button.sm_kid[hidden]{display:none!important}
     const x = `<i></i><button type="button" data-c="x">${L('رجوع', 'back')} ✕</button>`;
     con.querySelector('nav').innerHTML = conL === CON
       ? `<button type="button" data-c="p">‹</button>` + CON.map((c, i) => (i === 1 ? '<i></i>' : i === 5 ? `<i></i><span>${L('القواعد', 'rules')}</span>` : i === 9 ? '<i></i>' : '') + `<button type="button" data-c="${i}" title="${c[2]}"${i === conI ? ' class="on"' : ''}>${c[0]}</button>`).join('') + `<button type="button" data-c="n">›</button>` + x
+      : conL === RULES ? `<b>${L('المستثمر والدولة', 'the investor and the State')} · ${L('قوانين الدولة', 'the State’s rules')}</b><i></i><span>${L('كليك = تكبير', 'click = zoom')}</span>` + x
       : `<b>${kind === 'inv' ? L('المستثمر والدولة', 'the investor and the State') : L('السكان', 'the residents')} · 1:250</b>` + conL.map((c, i) => `<button type="button" data-c="${i}"${i === conI ? ' class="on"' : ''}>${L(c[0][0], c[0][1])}</button>`).join('') + `<i></i><span>${L('كليك = تكبير', 'click = zoom')}</span>` + x;
     for (const d of [1, -1]) { const n = conL[conI + d]; if (n) new Image().src = conSrc(conI + d) }
   }
@@ -159,7 +162,7 @@ body #secMenu button.sm_kid[hidden]{display:none!important}
   function conClose() { if (con) { con.hidden = true; conZ = false; con.querySelector('.cl').hidden = true } }
   function navDraw() {
     const g = kind + lens + document.documentElement.lang; if (nv.dataset.g === g) return; nv.dataset.g = g;
-    nv.innerHTML = `<b>${kind === 'inv' ? L('المستثمر والدولة', 'the investor and the State') : L('السكان', 'the residents')} · 1:1 000</b><i></i><button type="button" data-k="lens"${lens ? ' class="on"' : ''}>${L('عدسة', 'lens')}</button><i></i><button type="button" data-k="250" style="color:#FFC20E">${L('عن قرب 1:250', 'close up 1:250')} ↗</button>` + (kind === 'res' ? `<i></i><button type="button" data-k="con">${L('الفكرة', 'the concept')} ↗</button>` : '');
+    nv.innerHTML = `<b>${kind === 'inv' ? L('المستثمر والدولة', 'the investor and the State') : L('السكان', 'the residents')} · 1:1 000</b><i></i><button type="button" data-k="lens"${lens ? ' class="on"' : ''}>${L('عدسة', 'lens')}</button><i></i><button type="button" data-k="250" style="color:#FFC20E">${L('عن قرب 1:250', 'close up 1:250')} ↗</button>` + (kind === 'res' ? `<i></i><button type="button" data-k="con">${L('الفكرة', 'the concept')} ↗</button>` : `<i></i><button type="button" data-k="rules">${L('قوانين الدولة', 'the State’s rules')} ↗</button>`);
   }
   function over(o) {
     const c = CFG[kind], pp = o.plan.w / c.pm, sp = o.sec.w / c.sec.m, W = '#A6A7AB';
