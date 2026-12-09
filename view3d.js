@@ -334,9 +334,12 @@ async function setScheme(kind){if(kind===true)kind='res';if(moOn)await moSet(fal
 function setLater(v){schemeLater=v;if(laterG)laterG.visible=v&&!progOn;bar?.querySelectorAll('[data-y]').forEach(b=>b.classList.toggle('on',(b.dataset.y==='2')===v));need=true}
 // ---------- the investor's and the State's interest (her 29.11: "the investor like the residents, not the document"): a classmate's scheme for the
 // same square, rebuilt from her axonometric (prep/investor3d.py: her roofs back to plan at the height of her labels), on the same lit piece:
-// the State's housing white (E3s, R+3), the investor grey (FB5, R+4/R+5, shops below), the school dark (E101), the State's roads dark ----------
+// the State's housing white (E3s, R+3), the investor grey (FB5, R+4/R+5, shops below), the school dark (E101), the State's roads dark.
+// 09.12, her word: "the 3D is wrong, correct it by the plan": that reconstruction was her FIRST scheme; the page's plan is her later one. The masses now
+// come from her own model of the later scheme (prep/investor3d_v2.py: her layers and heights, on her plan line on line): the State's blocks white
+// (E3s R+3, B4 R+4), the investor's FB5 front grey (R+5), the schools and the kindergartens dark ----------
 function buildInvestor(){return invP||(invP=(async()=>{await buildScheme();
- const [J,Bs]=await Promise.all([fetch('data/investor3d.json?v=3').then(r=>r.json()),fetch('data/investor3d.bin?v=3').then(r=>r.arrayBuffer())]);
+ const [J,Bs]=await Promise.all([fetch('data/investor3d_v2.json?v=1').then(r=>r.json()),fetch('data/investor3d_v2.bin?v=1').then(r=>r.arrayBuffer())]);
  const a=n=>{const q=J.arrays[n],i=new Int16Array(Bs,q.offset,q.length),f=new Float32Array(q.length);for(let k=0;k<q.length;k++)f[k]=i[k]/10;return f};
  const add=(p_,g_,m_,cs,rc)=>{const o=new THREE.Mesh(g_,m_);o.castShadow=!!cs;o.receiveShadow=!!rc;p_.add(o);return o},po={polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4};
  GI=new THREE.Group();GI.visible=false;
@@ -670,10 +673,10 @@ function mountUI(){if(!ui){ui=document.createElement('section');ui.id='view3d';u
   `<span data-k="souk"><i style="background:#f4f4f0"></i>${L('سوق مسقوف 288 م²','Covered souk 288 m²')}</span>`+
   `<span data-k="hammam"><i style="background:#f4f4f0"></i>${L('حمّام رجال ونساء 192 م²','Hammam, men and women, 192 m²')}</span>`+
   `<span data-k="clinic"><i style="background:#f4f4f0"></i>${L('مستوصف 96 م² على طريق دولة','Clinic 96 m² on a State road')}</span></div>`+
-  `<div class="lgInv"><span><i class="wh"></i>${L('سكن الدولة (E3s، R+3، 14.5 م، دكاكين وروضة)','State housing (E3s, R+3, 14.5 m, shops, kindergarten)')}</span>`+
-  `<span><i style="background:#b6b6b2"></i>${L('المستثمر (FB5، R+4 و R+5، دكاكين بالأرضي)','The investor (FB5, R+4 and R+5, shops on the ground floor)')}</span>`+
-  `<span><i style="background:#8c8c89"></i>${L('مدرسة الدولة E101 (R+2)','The State’s school E101 (R+2)')}</span><span><i style="background:#0b0b0b;outline:1px solid #8a8a8a"></i>${L('طرق الدولة','State roads')}</span>`+
-  `<span class="lgNum">${L('مقترح زميلة، مبني من الأكسو تبعها','A classmate’s scheme, rebuilt from her axonometric')}</span></div>`;legend.classList.toggle('sch',schemeOn&&schemeKind==='res');legend.classList.toggle('inv',schemeOn&&schemeKind==='inv');cityK=-1}
+  `<div class="lgInv"><span><i class="wh"></i>${L('سكن الدولة (E3s R+3 و B4 R+4، دكاكين بالأرضي)','State housing (E3s R+3, B4 R+4, shops on the ground floor)')}</span>`+
+  `<span><i style="background:#b6b6b2"></i>${L('المستثمر (FB5، R+5، 20.5 م، دكاكين بالأرضي)','The investor (FB5, R+5, 20.5 m, shops on the ground floor)')}</span>`+
+  `<span><i style="background:#8c8c89"></i>${L('المدارس E101 و E91، روضة ومركز حي','Schools E101 and E91, kindergarten, community centre')}</span><span><i style="background:#0b0b0b;outline:1px solid #8a8a8a"></i>${L('طرق الدولة','State roads')}</span>`+
+  `<span class="lgNum">${L('مقترح زميلة، من كتل مودلها هي','A classmate’s scheme, from the masses of her own model')}</span></div>`;legend.classList.toggle('sch',schemeOn&&schemeKind==='res');legend.classList.toggle('inv',schemeOn&&schemeKind==='inv');cityK=-1}
 addEventListener("casa:lang",()=>{if(!ui||!ready)return;mountUI();moUI();if(typeof secUI==="function")secUI();door(active);need=true});/* 04.12.2026: the language switch rebuilds the bar, the legend and the slider texts */
 function door(on){const b=document.getElementById('go3d');if(b)b.innerHTML=on?'<b>2D</b><small dir="ltr">'+L('الخريطة','map')+'</small>':'<b>3D</b><small dir="ltr">1:2 000</small>'}
 async function enter(){if(active)return;active=true;door(true);mountUI();ui.hidden=false;if(!ready){ui.classList.add('on','wait');ui.dataset.wait=L('يبني المشهد…','building the scene…')}
