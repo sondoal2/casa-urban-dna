@@ -68,7 +68,10 @@ window.SecMenu = (() => {
         4: [T('المجسّم', 'The model', 'המודל'), T('الشمس والريح بين البيوت، ثم الدخول بينها.', 'Sun and wind between the houses, then the walk in.', 'שמש ורוח בין הבתים, ואז הכניסה ביניהם.')] };
       S.forEach((st, i) => { const n = st[3]; if (n === 1 || n === 2 || seen[n]) return;   /* 08.12 (2nd): the district is not a line either, it is the zoom-out of the karyan sheet */   /* 08.12 her call: «why here» is the title of the district sheet (whyhere.js), not a line of the list */ seen[n] = 1; const nm = NAME[n] || [st[0], st[1]]; L.push([nm[0], nm[1], () => rhGo(i)]) });
       /* 08.12 night, her call: the model is the karyan's own axo (no line); «المصالح» is a list inside the list, the investor and the residents a page each */
+      /* 09.12, her call: before the Interests, the State's rules as a line of their own, and under it the concept (it opens on the GIF); party.js shows both */
       return [L[0],
+        [T('قوانين الدولة', 'The State’s rules', 'חוקי המדינה'), T('المقترحان يبنيان داخلها.', 'Both schemes build inside them.', 'שתי ההצעות בונות בתוכם.'), () => window.Party && Party.rules()],
+        [T('الفكرة', 'The concept', 'הרעיון'), T('الأرض، القياس، الدولة تأخذ، قواعدنا تنحت، الناس يرجعون، الأرضي يشتغل، الزمن.', 'The land, the measure, the State takes, our rules carve, people return, the ground floor works, time.', 'הקרקע, המידה, המדינה לוקחת, הכללים שלנו חוצבים, האנשים חוזרים, קומת הקרקע עובדת, זמן.'), () => window.Party && Party.concept()],
         [T('المصالح · 1:1 000', 'Interests · 1:1 000', 'אינטרסים · 1:1 000'), T('طرفان، لكل طرف صفحته: أكزو، بلان، سكشن، ثم 1:250.', 'Two parties, a page each: axo, plan, section, then 1:250.', 'שני צדדים, עמוד לכל צד: אקסונומטריה, תכנית, חתך, ואז 1:250.'), null, false, false, 'grp'],
         [T('المستثمر والدولة', 'The investor and the State', 'המשקיע והמדינה'), '', () => rhGo(8), false, true, 'kid'],
         [T('السكان', 'The residents', 'התושבים'), '', () => rhGo(9), false, true, 'kid'],
