@@ -118,7 +118,8 @@ body #secMenu button.sm_kid[hidden]{display:none!important}
   };
   /* 09.12, her word: the State's rules stand on the investor-and-State page. The print strip of 08.12 in the site's tones, laid for a screen (prep/state_rules_site.py).
      Later the same day, her word: the State's plan too, as the print shows it: its zone lines and names over the plan of the page. */
-  const RULES = [[['القوانين', 'the rules'], 'inv_state_rules'], [['بلان الدولة', 'the State’s plan'], 'inv_state_plan']];
+  /* 09.12, her word: the State's plan is the colleague's own drawing (her staterules.dwg, tones only: prep/state_rules_colleague_site.py), not the two sheets drawn here */
+  const RULES = [[['بلان الدولة والقوانين', 'the plan and the rules'], 'state_rules_colleague.svg']];
   let con = null, conI = -1, conL = CON, conZ = false, conE = null;
   const conSrc = i => 'data/' + conL[i][1] + (conL[i][1].includes('.') ? '?v=1' : '.svg?v=5');
   function conDraw() {
@@ -126,7 +127,7 @@ body #secMenu button.sm_kid[hidden]{display:none!important}
     const x = `<i></i><button type="button" data-c="x">${L('رجوع', 'back')} ✕</button>`;
     con.querySelector('nav').innerHTML = conL === CON
       ? `<button type="button" data-c="p">‹</button>` + CON.map((c, i) => (i === 1 ? '<i></i>' : i === 5 ? `<i></i><span>${L('القواعد', 'rules')}</span>` : i === 9 ? '<i></i>' : '') + `<button type="button" data-c="${i}" title="${c[2]}"${i === conI ? ' class="on"' : ''}>${c[0]}</button>`).join('') + `<button type="button" data-c="n">›</button>` + x
-      : conL === RULES ? `<b>${L('قوانين الدولة', 'the State’s rules')}</b>` + conL.map((c, i) => `<button type="button" data-c="${i}"${i === conI ? ' class="on"' : ''}>${L(c[0][0], c[0][1])}</button>`).join('') + `<i></i><span>${L('كليك = تكبير', 'click = zoom')}</span>` + x
+      : conL === RULES ? `<b>${L('قوانين الدولة', 'the State’s rules')}</b><i></i><span>${L('كليك = تكبير', 'click = zoom')}</span>` + x
       : `<b>${kind === 'inv' ? L('المستثمر والدولة', 'the investor and the State') : L('السكان', 'the residents')} · 1:250</b>` + conL.map((c, i) => `<button type="button" data-c="${i}"${i === conI ? ' class="on"' : ''}>${L(c[0][0], c[0][1])}</button>`).join('') + `<i></i><span>${L('كليك = تكبير', 'click = zoom')}</span>` + x;
     for (const d of [1, -1]) { const n = conL[conI + d]; if (n) new Image().src = conSrc(conI + d) }
   }

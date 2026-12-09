@@ -70,7 +70,7 @@ window.SecMenu = (() => {
       /* 08.12 night, her call: the model is the karyan's own axo (no line); «المصالح» is a list inside the list, the investor and the residents a page each */
       /* 09.12, her call: before the Interests, the State's rules as a line of their own, and under it the concept (it opens on the GIF); party.js shows both */
       return [L[0],
-        [T('قوانين الدولة', 'The State’s rules', 'חוקי המדינה'), T('المقترحان يبنيان داخلها.', 'Both schemes build inside them.', 'שתי ההצעות בונות בתוכם.'), () => window.Party && Party.rules()],
+        [T('قوانين الدولة', 'The State’s rules', 'חוקי המדינה'), 'E3s · B4 · FB5 · E4 · E101 · E91 · V169–V171 · SP', () => window.Party && Party.rules()],
         [T('الفكرة', 'The concept', 'הרעיון'), T('الأرض، القياس، الدولة تأخذ، قواعدنا تنحت، الناس يرجعون، الأرضي يشتغل، الزمن.', 'The land, the measure, the State takes, our rules carve, people return, the ground floor works, time.', 'הקרקע, המידה, המדינה לוקחת, הכללים שלנו חוצבים, האנשים חוזרים, קומת הקרקע עובדת, זמן.'), () => window.Party && Party.concept()],
         [T('المصالح · 1:1 000', 'Interests · 1:1 000', 'אינטרסים · 1:1 000'), T('طرفان، لكل طرف صفحته: أكزو، بلان، سكشن، ثم 1:250.', 'Two parties, a page each: axo, plan, section, then 1:250.', 'שני צדדים, עמוד לכל צד: אקסונומטריה, תכנית, חתך, ואז 1:250.'), null, false, false, 'grp'],
         [T('المستثمر والدولة', 'The investor and the State', 'המשקיע והמדינה'), '', () => rhGo(8), false, true, 'kid'],
