@@ -105,7 +105,9 @@ body #secMenu button.sm_kid[hidden]{display:none!important}
   }
   /* the residents' concept: seven frames of the square and the four rule cards (prep/residents_concept_site.py, the site's tones),
      stepped by hand on the black page. Order of the telling: land, measure, State, our rules (then each rule), people return, ground floor, time. */
-  const CON = [['01', 'res_frame_1', 'the land'], ['02', 'res_frame_2', 'the measure'], ['03', 'res_frame_3', 'the State takes'], ['04', 'res_frame_4', 'our rules carve'],
+  /* 09.12 later, her word: the diagrams come off the print and stand on the site as a GIF. The concept opens on it: the seven steps in 3D
+     (concept-local/schematic3d.py, the same data, plan and heights at one scale). The flat frames and the rule cards stay after it, none removed. */
+  const CON = [['▶', 'res_concept_3d.gif', 'the concept'], ['01', 'res_frame_1', 'the land'], ['02', 'res_frame_2', 'the measure'], ['03', 'res_frame_3', 'the State takes'], ['04', 'res_frame_4', 'our rules carve'],
     ['1', 'res_rule_1', 'a square at every mosque'], ['2', 'res_rule_2', 'the park in the hollow'], ['3', 'res_rule_3', 'the alley breaks'], ['4', 'res_rule_4', 'a derb for every deep room'],
     ['05', 'res_frame_5', 'people return'], ['06', 'res_frame_6', 'the ground floor works'], ['07', 'res_frame_7', 'time']];
   /* the close up 1:250 (09.12): the detailed drawings of 06.12 in the site's tones (prep/closeup250_site.py), axo first, then plan and section.
@@ -115,12 +117,12 @@ body #secMenu button.sm_kid[hidden]{display:none!important}
     res: [[['أكزو', 'axo'], 'res250_axo'], [['بلان', 'plan'], 'res250_plan'], [['سكشن', 'section'], 'res250_sec']]
   };
   let con = null, conI = -1, conL = CON, conZ = false, conE = null;
-  const conSrc = i => 'data/' + conL[i][1] + '.svg?v=5';
+  const conSrc = i => 'data/' + conL[i][1] + (conL[i][1].includes('.') ? '?v=1' : '.svg?v=5');
   function conDraw() {
     con.querySelector('img').src = conSrc(conI); conZ = false; conLens();
     const x = `<i></i><button type="button" data-c="x">${L('رجوع', 'back')} ✕</button>`;
     con.querySelector('nav').innerHTML = conL === CON
-      ? `<button type="button" data-c="p">‹</button>` + CON.map((c, i) => (i === 4 ? `<i></i><span>${L('القواعد', 'rules')}</span>` : i === 8 ? '<i></i>' : '') + `<button type="button" data-c="${i}" title="${c[2]}"${i === conI ? ' class="on"' : ''}>${c[0]}</button>`).join('') + `<button type="button" data-c="n">›</button>` + x
+      ? `<button type="button" data-c="p">‹</button>` + CON.map((c, i) => (i === 1 ? '<i></i>' : i === 5 ? `<i></i><span>${L('القواعد', 'rules')}</span>` : i === 9 ? '<i></i>' : '') + `<button type="button" data-c="${i}" title="${c[2]}"${i === conI ? ' class="on"' : ''}>${c[0]}</button>`).join('') + `<button type="button" data-c="n">›</button>` + x
       : `<b>${kind === 'inv' ? L('المستثمر والدولة', 'the investor and the State') : L('السكان', 'the residents')} · 1:250</b>` + conL.map((c, i) => `<button type="button" data-c="${i}"${i === conI ? ' class="on"' : ''}>${L(c[0][0], c[0][1])}</button>`).join('') + `<i></i><span>${L('كليك = تكبير', 'click = zoom')}</span>` + x;
     for (const d of [1, -1]) { const n = conL[conI + d]; if (n) new Image().src = conSrc(conI + d) }
   }
