@@ -17,7 +17,7 @@ window.Film=(()=>{
   const wake=()=>{g.classList.add('awake');clearTimeout(idle);idle=setTimeout(()=>g.classList.remove('awake'),2200)};g.addEventListener('pointermove',wake);
   ctl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation();if(b.dataset.fs)v.currentTime=Math.max(0,Math.min(v.duration||0,v.currentTime+ +b.dataset.fs));else v.paused?v.play():v.pause();wake()});
   const sync=()=>{pp.textContent=v.paused?'▶':'❚❚';tt.textContent=v.duration?mm(v.currentTime)+' / '+mm(v.duration):''};['play','pause','timeupdate','loadedmetadata'].forEach(t=>v.addEventListener(t,sync));
-  if(!document.getElementById('filmCss')){const st=document.createElement('style');st.id='filmCss';st.textContent=`#gate .gateFilm{object-fit:cover!important}
+  if(!document.getElementById('filmCss')){const st=document.createElement('style');st.id='filmCss';st.textContent=`#gate .gateFilm{object-fit:contain!important}
 #gate .gateCtl{position:absolute;left:50%;bottom:30px;transform:translateX(-50%);display:flex;gap:6px;align-items:center;opacity:0;transition:opacity .35s;pointer-events:none}
 #gate.playing.awake .gateCtl{opacity:1;pointer-events:auto}
 #gate .gateCtl button{width:40px;height:40px;border-radius:50%;border:1px solid #6A6B6F;background:#16161699;color:#C9C9C4;font:400 12px 'Readex Pro',Arial,sans-serif;cursor:pointer}
