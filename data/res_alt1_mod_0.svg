@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2700" height="1650" viewBox="0 0 2700 1650">
+<rect width="2700" height="1650" fill="#000000"/>
+<polygon points="394.3,982.9 521.5,1027.4 442.0,1098.6 314.8,1054.1" fill="#191918" stroke="#191918" stroke-width="0.8"/>
+<polygon points="521.5,1027.4 648.7,1071.9 569.2,1143.1 442.0,1098.6" fill="#46453F" stroke="#46453F" stroke-width="0.8"/>
+<polygon points="314.8,1054.1 442.0,1098.6 362.5,1169.9 235.3,1125.4" fill="#34463A" stroke="#34463A" stroke-width="0.8"/>
+<polygon points="648.7,1071.9 775.9,1116.4 696.4,1187.7 569.2,1143.1" fill="#46453F" stroke="#46453F" stroke-width="0.8"/>
+<polygon points="442.0,1098.6 569.2,1143.1 489.7,1214.4 362.5,1169.9" fill="#8A867B" stroke="#55534D" stroke-width="1"/>
+<polygon points="775.9,1116.4 903.1,1160.9 823.6,1232.2 696.4,1187.7" fill="#46453F" stroke="#46453F" stroke-width="0.8"/>
+<polygon points="235.3,1125.4 362.5,1169.9 283.0,1241.1 155.8,1196.6" fill="#191918" stroke="#191918" stroke-width="0.8"/>
+<polygon points="569.2,1143.1 696.4,1187.7 617.0,1258.9 489.7,1214.4" fill="#8A867B" stroke="#55534D" stroke-width="1"/>
+<polygon points="362.5,1169.9 489.7,1214.4 410.3,1285.6 283.0,1241.1" fill="#151515" stroke="#55534D" stroke-width="1"/>
+<polygon points="696.4,1187.7 823.6,1232.2 744.2,1303.4 617.0,1258.9" fill="#191918" stroke="#191918" stroke-width="0.8"/>
+<polygon points="155.8,1196.6 283.0,1241.1 203.6,1312.3 76.4,1267.8" fill="#191918" stroke="#191918" stroke-width="0.8"/>
+<polygon points="489.7,1214.4 617.0,1258.9 537.5,1330.1 410.3,1285.6" fill="#8A867B" stroke="#55534D" stroke-width="1"/>
+<polygon points="283.0,1241.1 410.3,1285.6 330.8,1356.9 203.6,1312.3" fill="#8A867B" stroke="#55534D" stroke-width="1"/>
+<polygon points="617.0,1258.9 744.2,1303.4 664.7,1374.6 537.5,1330.1" fill="#191918" stroke="#191918" stroke-width="0.8"/>
+<polygon points="76.4,1267.8 203.6,1312.3 124.1,1383.6 -3.1,1339.1" fill="#191918" stroke="#191918" stroke-width="0.8"/>
+<polygon points="410.3,1285.6 537.5,1330.1 458.0,1401.4 330.8,1356.9" fill="#191918" stroke="#191918" stroke-width="0.8"/>
+<polygon points="203.6,1312.3 330.8,1356.9 251.3,1428.1 124.1,1383.6" fill="#191918" stroke="#191918" stroke-width="0.8"/>
+<polygon points="537.5,1330.1 664.7,1374.6 585.2,1445.9 458.0,1401.4" fill="#191918" stroke="#191918" stroke-width="0.8"/>
+<polygon points="330.8,1356.9 458.0,1401.4 378.5,1472.6 251.3,1428.1" fill="#191918" stroke="#191918" stroke-width="0.8"/>
+<polygon points="458.0,1401.4 585.2,1445.9 505.7,1517.1 378.5,1472.6" fill="#191918" stroke="#191918" stroke-width="0.8"/>
+<line x1="467.5" y1="1107.5" x2="543.8" y2="1134.2" stroke="#FFC20E" stroke-width="8"/>
+<text x="60.0" y="300.0" font-family="Bahnschrift, Arial" font-weight="600" font-size="44" fill="#FFC20E" text-anchor="start" >1</text>
+<text x="100.0" y="300.0" font-family="Bahnschrift, Arial" font-weight="600" font-size="26" fill="#F4F4F0" text-anchor="start" letter-spacing="3">A ROOM OPEN TO THE SKY</text>
+<polygon points="1294.3,982.9 1421.5,1027.4 1342.0,1098.6 1214.8,1054.1" fill="#191918" stroke="#191918" stroke-width="0.8"/>
+<polygon points="1421.5,1027.4 1548.7,1071.9 1469.2,1143.1 1342.0,1098.6" fill="#46453F" stroke="#46453F" stroke-width="0.8"/>
+<polygon points="1214.8,1054.1 1342.0,1098.6 1262.5,1169.9 1135.3,1125.4" fill="#34463A" stroke="#34463A" stroke-width="0.8"/>
+<polygon points="1548.7,1071.9 1675.9,1116.4 1596.4,1187.7 1469.2,1143.1" fill="#46453F" stroke="#46453F" stroke-width="0.8"/>
+<polygon points="1342.0,1098.6 1469.2,1143.1 1389.7,1214.4 1262.5,1169.9" fill="#8A867B" stroke="#55534D" stroke-width="1"/>
+<polygon points="1675.9,1116.4 1803.1,1160.9 1723.6,1232.2 1596.4,1187.7" fill="#46453F" stroke="#46453F" stroke-width="0.8"/>
+<polygon points="1135.3,1125.4 1262.5,1169.9 1183.0,1241.1 1055.8,1196.6" fill="#191918" stroke="#191918" stroke-width="0.8"/>
+<polygon points="1469.2,1143.1 1596.4,1187.7 1517.0,1258.9 1389.7,1214.4" fill="#8A867B" stroke="#55534D" stroke-width="1"/>
+<polygon points="1262.5,1169.9 1389.7,1214.4 1310.3,1285.6 1183.0,1241.1" fill="#151515" stroke="#55534D" stroke-width="1"/>
+<polygon points="1262.5,1169.9 1326.1,1192.1 1246.7,1263.4 1183.0,1241.1" fill="#8A867B" stroke="#55534D" stroke-width="1"/>
+<polygon points="1596.4,1187.7 1723.6,1232.2 1644.2,1303.4 1517.0,1258.9" fill="#191918" stroke="#191918" stroke-width="0.8"/>
+<polygon points="1055.8,1196.6 1183.0,1241.1 1103.6,1312.3 976.4,1267.8" fill="#191918" stroke="#191918" stroke-width="0.8"/>
+<polygon points="1389.7,1214.4 1517.0,1258.9 1437.5,1330.1 1310.3,1285.6" fill="#8A867B" stroke="#55534D" stroke-width="1"/>
+<polygon points="1183.0,1241.1 1310.3,1285.6 1230.8,1356.9 1103.6,1312.3" fill="#8A867B" stroke="#55534D" stroke-width="1"/>
+<polygon points="1517.0,1258.9 1644.2,1303.4 1564.7,1374.6 1437.5,1330.1" fill="#191918" stroke="#191918" stroke-width="0.8"/>
+<polygon points="976.4,1267.8 1103.6,1312.3 1024.1,1383.6 896.9,1339.1" fill="#191918" stroke="#191918" stroke-width="0.8"/>
+<polygon points="1310.3,1285.6 1437.5,1330.1 1358.0,1401.4 1230.8,1356.9" fill="#191918" stroke="#191918" stroke-width="0.8"/>
+<polygon points="1103.6,1312.3 1230.8,1356.9 1151.3,1428.1 1024.1,1383.6" fill="#191918" stroke="#191918" stroke-width="0.8"/>
+<polygon points="1437.5,1330.1 1564.7,1374.6 1485.2,1445.9 1358.0,1401.4" fill="#191918" stroke="#191918" stroke-width="0.8"/>
+<polygon points="1230.8,1356.9 1358.0,1401.4 1278.5,1472.6 1151.3,1428.1" fill="#191918" stroke="#191918" stroke-width="0.8"/>
+<polygon points="1358.0,1401.4 1485.2,1445.9 1405.7,1517.1 1278.5,1472.6" fill="#191918" stroke="#191918" stroke-width="0.8"/>
+<line x1="1367.5" y1="1107.5" x2="1443.8" y2="1134.2" stroke="#FFC20E" stroke-width="8"/>
+<text x="960.0" y="300.0" font-family="Bahnschrift, Arial" font-weight="600" font-size="44" fill="#FFC20E" text-anchor="start" >2</text>
+<text x="1000.0" y="300.0" font-family="Bahnschrift, Arial" font-weight="600" font-size="26" fill="#F4F4F0" text-anchor="start" letter-spacing="3">HALF A ROOM, NO ROOF</text>
+<polygon points="2194.3,982.9 2321.5,1027.4 2242.0,1098.6 2114.8,1054.1" fill="#191918" stroke="#191918" stroke-width="0.8"/>
+<polygon points="2321.5,1027.4 2448.7,1071.9 2369.2,1143.1 2242.0,1098.6" fill="#46453F" stroke="#46453F" stroke-width="0.8"/>
+<polygon points="2114.8,1054.1 2242.0,1098.6 2162.5,1169.9 2035.3,1125.4" fill="#34463A" stroke="#34463A" stroke-width="0.8"/>
+<polygon points="2448.7,1071.9 2575.9,1116.4 2496.4,1187.7 2369.2,1143.1" fill="#46453F" stroke="#46453F" stroke-width="0.8"/>
+<polygon points="2242.0,1098.6 2369.2,1143.1 2289.7,1214.4 2162.5,1169.9" fill="#8A867B" stroke="#55534D" stroke-width="1"/>
+<polygon points="2575.9,1116.4 2703.1,1160.9 2623.6,1232.2 2496.4,1187.7" fill="#46453F" stroke="#46453F" stroke-width="0.8"/>
+<polygon points="2035.3,1125.4 2162.5,1169.9 2083.0,1241.1 1955.8,1196.6" fill="#191918" stroke="#191918" stroke-width="0.8"/>
+<polygon points="2369.2,1143.1 2496.4,1187.7 2417.0,1258.9 2289.7,1214.4" fill="#8A867B" stroke="#55534D" stroke-width="1"/>
+<polygon points="2162.5,1169.9 2289.7,1214.4 2210.3,1285.6 2083.0,1241.1" fill="#8A867B" stroke="#55534D" stroke-width="1"/>
+<polygon points="2496.4,1187.7 2623.6,1232.2 2544.2,1303.4 2417.0,1258.9" fill="#191918" stroke="#191918" stroke-width="0.8"/>
+<polygon points="1955.8,1196.6 2083.0,1241.1 2003.6,1312.3 1876.4,1267.8" fill="#191918" stroke="#191918" stroke-width="0.8"/>
+<polygon points="2289.7,1214.4 2417.0,1258.9 2337.5,1330.1 2210.3,1285.6" fill="#8A867B" stroke="#55534D" stroke-width="1"/>
+<polygon points="2083.0,1241.1 2210.3,1285.6 2130.8,1356.9 2003.6,1312.3" fill="#8A867B" stroke="#55534D" stroke-width="1"/>
+<polygon points="2417.0,1258.9 2544.2,1303.4 2464.7,1374.6 2337.5,1330.1" fill="#191918" stroke="#191918" stroke-width="0.8"/>
+<polygon points="1876.4,1267.8 2003.6,1312.3 1924.1,1383.6 1796.9,1339.1" fill="#191918" stroke="#191918" stroke-width="0.8"/>
+<polygon points="2210.3,1285.6 2337.5,1330.1 2258.0,1401.4 2130.8,1356.9" fill="#191918" stroke="#191918" stroke-width="0.8"/>
+<polygon points="2003.6,1312.3 2130.8,1356.9 2051.3,1428.1 1924.1,1383.6" fill="#191918" stroke="#191918" stroke-width="0.8"/>
+<polygon points="2337.5,1330.1 2464.7,1374.6 2385.2,1445.9 2258.0,1401.4" fill="#191918" stroke="#191918" stroke-width="0.8"/>
+<polygon points="2130.8,1356.9 2258.0,1401.4 2178.5,1472.6 2051.3,1428.1" fill="#191918" stroke="#191918" stroke-width="0.8"/>
+<polygon points="2258.0,1401.4 2385.2,1445.9 2305.7,1517.1 2178.5,1472.6" fill="#191918" stroke="#191918" stroke-width="0.8"/>
+<line x1="2267.5" y1="1107.5" x2="2343.8" y2="1134.2" stroke="#FFC20E" stroke-width="8"/>
+<text x="1860.0" y="300.0" font-family="Bahnschrift, Arial" font-weight="600" font-size="44" fill="#FFC20E" text-anchor="start" >3</text>
+<text x="1900.0" y="300.0" font-family="Bahnschrift, Arial" font-weight="600" font-size="26" fill="#F4F4F0" text-anchor="start" letter-spacing="3">THE ROOF</text>
+<text x="80.0" y="100.0" font-family="Bahnschrift, Arial" font-weight="600" font-size="44" fill="#F4F4F0" text-anchor="start" letter-spacing="6">YEAR 0</text>
+<circle cx="90" cy="150" r="8" fill="#FFC20E"/><circle cx="116" cy="150" r="8" fill="#3A3A37"/><circle cx="142" cy="150" r="8" fill="#3A3A37"/><circle cx="168" cy="150" r="8" fill="#3A3A37"/>
+
+</svg>

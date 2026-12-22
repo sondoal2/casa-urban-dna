@@ -18,7 +18,10 @@
    then «ثم الانقسام». So the row opens with PRINCIPLES, shared by both alternatives: her ten points from the talk with R. Beier, in her
    order and her words (shortened), each with a dashed frame that waits for her own sketch or the photo, and its source under it.
    Nothing is drawn inside a frame here: the sketches are hers.
-   Straight to a sheet: index.html?alt=1 … ?alt=6 */
+   22.12 about 21:30, her words for alternative 2: «اول شي خلينا نجهز ال base … خذ مخطط الكاريان الاصلي اللي انا سويت له ترايسينج وحطه بس وسعه بحيث يشمل المقلع وزيادة».
+   A press on sheet 2 opens that base (data/alt2_base.svg, prep/alt2_base.py): her tracing, the site's own context and relief lines, nothing designed.
+   Straight to a sheet: index.html?alt=1 … ?alt=6; the branch of alternative 1: add &b=1 … 3; the sheets of alternative 2: add &c=1 … 4 (since 22:50 see the list at the foot of this file: ?alt=p, a1, a2)
+   22.12 about 22:40: the sheets of alternative 2 after the base are a DRAFT, Claude's proposal on her words, for her to edit (prep/alt2_draft.py): skeleton, masses as bands, one section, rationale by the numbers of the principles sheet */
 window.Alt1 = (() => {
   /* a number with a space in it (1:5 000) stays in its own order inside Arabic and Hebrew words */
   const L = (ar, en) => (window.Locale ? Locale.L(ar, en) : en).replace(/\d[\d:.]*(?: \d{3})+/g, m => `<bdi dir="ltr">${m}</bdi>`);
@@ -28,18 +31,10 @@ window.Alt1 = (() => {
       'estranged in the new place': 'זרות במקום החדש', 'staying to escape the city': 'נשארים כדי לברוח מהעיר', 'transport, near work': 'תחבורה וקרבה לעבודה',
       'a city within a city': 'עיר בתוך עיר', 'the Islamic city': 'העיר האסלאמית', 'women and the semi-private': 'נשים והחצי־פרטי',
       'one concentrated market': 'שוק מרוכז אחד', 'shops of the residents': 'חנויות של התושבים', 'building around the karyan': 'בנייה סביב הקריאן',
-      'stigma, an aesthetic answer': 'סטיגמה, מענה אסתטי', 'talk with R. Beier': 'שיחה עם ר. בייר', 'the tutors': 'המנחים' };
+      'stigma, an aesthetic answer': 'סטיגמה, מענה אסתטי', 'talk with R. Beier': 'שיחה עם ר. בייר', 'the tutors': 'המנחים', 'rules': 'כללים', 'draft': 'טיוטה', 'why here': 'למה כאן', 'program': 'פרוגרמה', 'design principles': 'עקרונות התכנון', 'alternative 1': 'חלופה 1', 'alternative 2': 'חלופה 2', 'near': 'קרוב', 'thresholds': 'ספים', 'stigma': 'סטיגמה' };
     if (window.Locale && Locale.extendHe && Locale.he) { const add = {}; for (const k in HE) if (Locale.he(k) === k) add[k] = HE[k]; Locale.extendHe(add) } }
 
-  /* img = her own drawings, the same files and versions the concept viewer loads (party.js) */
-  const STEPS = [
-    { n: ['المبادئ', 'principles'], pr: 1 },
-    { n: ['الموقف', 'position'] },
-    { n: ['الهيكل 1:5 000', 'skeleton 1:5 000'] },
-    { n: ['الكتل', 'mass'], img: ['res_carve_9.png?v=2'] },
-    { n: ['المقطع', 'section'] },
-    { n: ['التبرير', 'rationale'], img: ['res_rule_1.svg?v=5', 'res_rule_2.svg?v=5', 'res_rule_3.svg?v=5', 'res_rule_4.svg?v=5'] }
-  ];
+  /* 22.12 about 22:50, her words: «مبادئ التصميم هي المدخل لان البديلين يعتمدن عليه ثم بديل 1 و 2 لكل واحد زر مختلف لكل واحد منهن لديه المطلوب من الاساتذة بدون مليون زر … والتبديل يكون بالضغط مع امكانية العودة من سهم للخلف وسهم للامام»; earlier that night: not the two alternatives side by side, they belong inside the header word's list, like the KARYAN and MAPPING lists. So the header word opens a list in the site's own menu language (secmenu.js #secMenu): design principles, alternative 1, alternative 2. An alternative holds only what Unit 03 asks: skeleton 1:5 000, mass, section, rationale. Inside an entry: a press on the drawing = the next sheet, one arrow back, one arrow forward. The side-by-side sheet and the «position» word are no longer a way in. The lists of sheets are in ENT, below the sheets of alternative 2 */
 
   /* the principles sheet: her ten points (her message of 22.12, «خلينا نستذكر من حديثنا مع رافييل»), her order; the last number is the source */
   const PR = [
@@ -47,14 +42,99 @@ window.Alt1 = (() => {
     ['البقاء هربًا من المدينة', 'staying to escape the city', 0],
     ['المواصلات والقرب من العمل', 'transport, near work', 0],
     ['مدينة داخل مدينة', 'a city within a city', 0],
-    ['المدينة الإسلامية', 'the Islamic city', 1, 1],
-    ['النساء وشبه الخاص', 'women and the semi-private', 0, 1],
+    ['المدينة الإسلامية', 'the Islamic city', 1, 'Casa Rider'],
+    ['النساء وشبه الخاص', 'women and the semi-private', 0, 'Al3omk'],
     ['سوق مركّز بمكان واحد', 'one concentrated market', 0],
-    ['دكاكين السكان', 'shops of the residents', 0, 1],
-    ['البناء حول الكاريان', 'building around the karyan', 0, 1],
-    ['الوصمة وحل جمالي', 'stigma, an aesthetic answer', 0, 1]
+    ['دكاكين السكان', 'shops of the residents', 0, 'Casa Rider'],
+    ['البناء حول الكاريان', 'building around the karyan', 0, 'Casa Rider'],
+    ['الوصمة وحل جمالي', 'stigma, an aesthetic answer', 0, 'Al3omk']
   ];
   const SRC = [['حديث مع ر. باير', 'talk with R. Beier'], ['الأساتذة', 'the tutors']];
+  /* 22.12 about 23:58, her words: «مبادئ التصميم كثيرة وكلها صور … نقللها ل 3-5 الاهم الاهم», «اكيد مبدأ التصميم مو نشر الغسيل ومبدئ اخر الطبخ بالخارج انما semi private وحفاظ على اطباعهم», «وفكر لكل مبدئ ايش الاجمل لتمثيله ايقوني مينمال او رمز او سكيتش». DRAFT, a proposal of Claude's for her to edit: the ten points above folded into four (1 = her 1, 3, 9; 2 = her 2, 4, 7, 8; 3 = her 5, 6; 4 = her 10), each a thin line symbol and one word; the photos stay as evidence behind a press on the symbol, press again to return. Symbol 2 is her own traced limit with the six mosques of Beier's map; 1 and 3 are signs, not measured; 4 is left empty for her hand. No source line (her decision the same night) */
+  const PR4 = [['قريب', 'near', ['pr_9.jpg']], ['مدينة داخل مدينة', 'a city within a city', ['pr_8.jpg']], ['العتبات', 'thresholds', ['pr_6.jpg', 'pr_6b.jpg']], ['الوصمة', 'stigma', ['pr_9.jpg', 'pr_10.jpg']]];
+  const PS = [0, 0, 0, 0];
+  /* 23.12 about 00:10, her words: «حط صورة وحط اداة رسم بخط حلو وانا برسم فوقها بعدين نلغي الاداة ونلغي الصورة». TEMPORARY tool: a press on a frame opens it large with its photo dim, and she draws over it (mouse, touchpad, finger, pen). Every stroke is kept in the browser (localStorage, key SK) the moment it ends, in a 960 x 720 frame = the photo's own. Marks under the drawing, small on purpose: back one stroke (after an erase it brings the erased drawing back), erase, the other photo, save as an SVG file, back to the four. When she says a sketch is done: its SVG goes into the frame as the principle's drawing, the photo and this tool go */
+  const SK = 'casa.principles.strokes.v1', NS = 'http://www.w3.org/2000/svg';
+  let ST = {}; try { ST = JSON.parse(localStorage.getItem(SK) || '{}') || {} } catch (x) { }
+  const stSave = () => { try { localStorage.setItem(SK, JSON.stringify(ST)) } catch (x) { } };
+  let TRC = -1;
+  /* a drawn line: points closer than 3 units dropped, one pass of 1-2-1 averaging, then curves through the middles (no corners) */
+  const sm = pts => {
+    const f = q => q[0].toFixed(1) + ',' + q[1].toFixed(1), z = pts[pts.length - 1]; let q = [pts[0]];
+    for (const a of pts) { const l = q[q.length - 1]; if (Math.hypot(a[0] - l[0], a[1] - l[1]) >= 3) q.push(a) }
+    if (q[q.length - 1] !== z) q.push(z);
+    if (q.length < 3) return 'M' + f(q[0]) + 'L' + f(z);
+    q = q.map((a, k) => k && k < q.length - 1 ? [(q[k - 1][0] + 2 * a[0] + q[k + 1][0]) / 4, (q[k - 1][1] + 2 * a[1] + q[k + 1][1]) / 4] : a);
+    const m = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; let d = 'M' + f(q[0]) + 'L' + f(m(q[0], q[1]));
+    for (let k = 1; k < q.length - 1; k++) d += 'Q' + f(q[k]) + ' ' + f(m(q[k], q[k + 1]));
+    return d + 'L' + f(z);
+  };
+  const stAttr = sw => `fill="none" stroke="#F3F3ED" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round"`;
+  const stSvg = (i, sw) => `<svg viewBox="0 0 960 720">${(ST[i] || []).map(d => `<path d="${d}" ${stAttr(sw)} vector-effect="non-scaling-stroke"/>`).join('')}</svg>`;
+  function prDraw(ap) {
+    const has = i => (ST[i] || []).length > 0;
+    if (TRC < 0) {
+      ap.className = 'ap';
+      ap.innerHTML = `<div class="pd" dir="auto">${L('مسودة', 'draft')}</div>` + PR4.map((p, i) => `<div class="pc" data-p="${i}"><div class="pf${i === 3 && !has(i) ? ' e' : ''}">${has(i) ? stSvg(i, 1.1) : prSym(i)}</div><div class="pt" dir="auto"><b>${i + 1}</b>${L(p[0], p[1])}</div></div>`).join('');
+      ap.onclick = e => { const c = e.target.closest('.pc'); if (!c) return; TRC = +c.dataset.p; prDraw(ap) };
+      if (!EDGE) setTimeout(() => { if (pg && !pg.hidden && TRC < 0 && ENT[E].w[WI].pr) prDraw(ap) }, 400);
+      return
+    }
+    const i = TRC, p = PR4[i];
+    ap.className = 'ap tr';
+    ap.innerHTML = `<div class="ts"><img alt="" draggable="false" src="data/${p[2][PS[i] % p[2].length]}?v=1">${stSvg(i, 2)}</div><div class="tm"><span data-m="u">↶</span><span data-m="c">∅</span>${p[2].length > 1 ? '<span data-m="f">◐</span>' : ''}<span data-m="s">↓</span><span data-m="b">⊞</span></div>`;
+    const svg = ap.querySelector('.ts svg'); let cur = null, pts = null;
+    const at = e => { const r = svg.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * 960, (e.clientY - r.top) / r.height * 720] };
+    svg.onpointerdown = e => {
+      if (e.button || pts) return; e.preventDefault(); try { svg.setPointerCapture(e.pointerId) } catch (x) { }
+      pts = [at(e)]; cur = document.createElementNS(NS, 'path');
+      for (const [k, v] of [['fill', 'none'], ['stroke', '#F3F3ED'], ['stroke-width', '2'], ['stroke-linecap', 'round'], ['stroke-linejoin', 'round'], ['vector-effect', 'non-scaling-stroke']]) cur.setAttribute(k, v);
+      cur.setAttribute('d', sm(pts)); svg.appendChild(cur);
+    };
+    svg.onpointermove = e => { if (!pts) return; const c = e.getCoalescedEvents ? e.getCoalescedEvents() : []; for (const a of c.length ? c : [e]) pts.push(at(a)); cur.setAttribute('d', sm(pts)) };
+    svg.onpointerup = svg.onpointercancel = () => { if (!pts) return; const d = sm(pts); pts = null; cur.setAttribute('d', d); cur = null; (ST[i] = ST[i] || []).push(d); delete ST['x' + i]; stSave() };
+    ap.onclick = e => {
+      const m = e.target.closest('[data-m]'); if (!m) return; const k = m.dataset.m;
+      if (k === 'u') { if (has(i)) ST[i].pop(); else if (ST['x' + i]) { ST[i] = ST['x' + i]; delete ST['x' + i] } stSave() }
+      else if (k === 'c') { if (has(i)) { ST['x' + i] = ST[i]; ST[i] = []; stSave() } }
+      else if (k === 'f') PS[i]++;
+      else if (k === 's') { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([`<svg xmlns="${NS}" viewBox="0 0 960 720" data-principle="${i + 1}">${(ST[i] || []).map(d => `<path d="${d}" ${stAttr(2.4)}/>`).join('')}</svg>`], { type: 'image/svg+xml' })); a.download = `principle-${i + 1}.svg`; document.body.appendChild(a); a.click(); a.remove(); return }
+      else if (k === 'b') TRC = -1;
+      prDraw(ap);
+    };
+  }
+  const prSym = i => {
+    const W = '#F3F3ED', g = 'fill="none" stroke="' + W + '" stroke-width="1" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round"';
+    if (i === 0) return `<svg viewBox="0 0 120 90"><path d="M24,34H36" ${g}/><path d="M24,58H98" ${g} stroke-dasharray="3 4"/><circle cx="24" cy="34" r="2" fill="${W}"/><circle cx="36" cy="34" r="2" fill="${W}"/><circle cx="24" cy="58" r="2" fill="${W}"/><circle cx="98" cy="58" r="2" ${g}/></svg>`;
+    if (i === 1) return EDGE ? `<svg viewBox="${EB.join(' ')}"><path d="${EDGE}" ${g}/>${(MQ || []).map(q => `<circle cx="${q[0].toFixed(0)}" cy="${q[1].toFixed(0)}" r="${(EB[2] / 110).toFixed(1)}" fill="${W}"/>`).join('')}</svg>` : '';
+    if (i === 2) return `<svg viewBox="0 0 120 90"><path d="M14,72H38V57H62V42H86V27H106" ${g}/></svg>`;
+    return '';
+  };
+  /* 22.12 about 21:05, her words: «بتسوي تفرع للبديل الاول الrules + program وبتسوي خيارات ال masses تبعات البيوت والحفظ على علاقات العيلة + الجيران وشوارع الدولة والقوانين اللي هي قررتها تماما تبقى مثل ما هي», «نحافظ على المساجد الموجودة», «المخطط جاهز … موجود بالموقع». A press on sheet 1 opens the branch: three words, each a run of drawings stepped by a press on the drawing or by the arrows. Nothing of the quarry. rules = the karyan as it is (kyn_plan), the State's sheet as it is (inv_state_plan), then her carving from the State's cut on (frames 3 to 9: the grid and the cubes of frames 1 and 2 are left out, the mosques stay, high on the edges); program = her coloured axo; mass = one house of the scheme in three options from her words (a room open to the sky / half a room with no roof / the roof), over the years (prep/residents_modules_alt1.py), then the derb and its neighbours */
+  /* alternative 1 in the four words of Unit 03: skeleton = the karyan as it is, then the State's program carried out on the whole plot, then her coloured program; mass = frame 9 of her carving, the three options of one house over the years, the derb and its neighbours; rationale = her four rule cards on one sheet; no section yet (the word is dim) */
+  const W1 = [
+    /* 22.12 about 21:20, her correction: «قلنا بنمسح الكاريان بنبني مكانه ومعنا مخطط الدولة على الكاريان كامل ما اتحدث عن المربع تبع ال1:1000 هذاك كان بس عشان نشوف المصالح». So the rules stand on the whole karyan, erased: its limit from her tracing, the State's own sheet inside it (the AUC plan d'amenagement of Sidi Moumen, as a negative like the site's plans layer: data/state_pa_rhamna.jpg), the six mosques that stay (Beier's map). The frames of the 400 m square are off this word */
+    { n: ['الهيكل 1:5 000', 'skeleton 1:5 000'], img: ['kyn_plan.svg?v=1', '#state', 'res_program_axo.svg?v=4'] },
+    { n: ['الكتل', 'mass'], img: ['res_carve_9.png?v=2', 'res_alt1_mod_0.svg?v=2', 'res_alt1_mod_1.svg?v=2', 'res_alt1_mod_2.svg?v=2', 'res_alt1_mod_3.svg?v=2', 'res_prog_close_0.svg?v=1', 'res_prog_close_1.svg?v=1', 'res_prog_close_2.svg?v=1'] },
+    { n: ['المقطع', 'section'], img: [] },
+    { n: ['التبرير', 'rationale'], img: [['res_rule_1.svg?v=5', 'res_rule_2.svg?v=5', 'res_rule_3.svg?v=5', 'res_rule_4.svg?v=5']] }
+  ];
+  let E = 0, WI = 0, SJ = 0, EDGE = '', EB = null, MQ = [], PL = null, KY = null;
+  /* the State's sheet over the whole karyan: the image's three corners in atlas metres (its Web Mercator box through CasaGeo) */
+  function stateSvg() {
+    if (!PL || !KY) return '';
+    const a = fr(6820.68, 18503.17), b = fr(8760.74, 18531), c = fr(6844.6, 16823.64), m = [b[0] - a[0], b[1] - a[1], c[0] - a[0], c[1] - a[1], a[0], a[1]].map(v => v.toFixed(2)).join(' ');
+    const im = o => `<image href="data/state_pa_rhamna.jpg?v=1" width="1" height="1" preserveAspectRatio="none" transform="matrix(${m})" opacity="${o}"/>`;
+    /* 22.12 about 21:30, her words: «التأطير لا داعي له الoutline خذ قطعة الارض كاملة لعند الشارع والان مخطط الدولة اذا في شارع سوي شارع بنفس دقة ال plans اللي فالموقع بس هذا للان». So no outline: the whole plot as ground, up to the streets, and the State's streets cut through it (data/alt1_plot.json, prep/alt1_plot.py); the State's sheet stays only as the faint surroundings */
+    /* 22.12 about 21:35, her words: «الشوارع لازم حرفيا شوارع … تخيل مخطط الدولة تنفذ يعني البوليفارد المدارس الخ سوي ال program تبع الدولة على ارض الواقع عشان نلبسه ال grid». The State's sheet as if carried out: roadway, pavements and centre line of each street, the boulevard and its planted strips, the round place, the reserved plots hatched like the site's State sheet with the code the sheet writes on them. Pavement width, the round place's middle and the trees are [value] (prep/alt1_plot.py) */
+    /* 22.12 about 21:40, her words: «اللغة البصرية لازم تطابق اللي استعملانها قبل وليش اخفيت السياق خليه». So the sheet is the site's own karyan plan 1:2000 (data/kyn_plan.svg, same frame as the sheet before it): its city around, pavements, pitches and trees stay as drawn, its mosques stay as drawn, and only what stands on the karyan's ground is taken off. The State's raster is no longer shown */
+    /* 22.12 about 21:45, her words: «لا هذه مو لغتنا ارجع لمخطط 1:1000». The tones and marks are now those of the site's State sheet 1:1000 (data/inv_state_plan.svg): black page and black streets with no pavement or centre line, block ground #161616, reserved plots #101010 under the yellow 45 deg hatch with a yellow line, planted strips #0E0E0E with a #454545 line, white bold codes with a black halo; the city around stays, quieter */
+    const ns = 'vector-effect="non-scaling-stroke"', ky = h => `<svg x="100" y="-720" width="1020" height="666" viewBox="0 0 510 333">${h}</svg>`;
+    /* 22.12 about 21:50, her words: «ايش الهاتش المفروض سور وبداخله مدرسة اذا الprogram مدرسة اذا حديقة سوي حديقة من ناحية لغة الفكرة شوف ال 1:2000 في اضواء على الشارع خطوط الشارع بس مو كرنج وفاقع … والشجر ما سوينا دائرة داخلها نقطة راجع اللغة». So, in the language of the karyan plan 1:2000 (prep/karyan_plan_site.py): the city around at full tone with its own trees and lamps; a street = the black page, a #343434 hairline for the kerb, lamps with the plan's own glow; the tree = the plan's own tree; no hatch and no yellow. A school = its wall and the school inside, taken as drawn from the site's State sheet 1:1000 (inv_state_plan.svg, groups 13, 14, 15b, in its real place); a garden = ground and trees; a parking = its bays; a plot whose code is not decoded (G, P) or has no drawing yet (M) = its wall alone and the code */
+    const T = PL.tree, tr = (q, i, w) => `<g transform="translate(${q[0]} ${q[1]}) rotate(${i * 67 % 360}) scale(${(1.5 + (i * 7 % 5) * .18).toFixed(2)})"><path d="${T.crown}" fill="${w}" fill-opacity=".12" stroke="${w}" stroke-width=".14" stroke-linejoin="round"/><path d="${T.arcs}" fill="none" stroke="${w}" stroke-width=".1" stroke-linecap="round"/></g>`;
+    const wall = q => `<path d="${q.d}" fill="#101010" stroke="#8C8D91" stroke-width=".3" stroke-dasharray="1.2 .8"/>`, gd = PL.plots.filter(q => q.k === 'garden'), pk = PL.plots.filter(q => q.k === 'parking'), rs = PL.plots.filter(q => q.k === 'reserved' || q.k === 'mosque');
+    return `<svg viewBox="100 -720 1020 666" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Alternative 1: the whole plot with the State's program carried out, the mosques kept"><defs><clipPath id="altW"><rect x="100" y="-720" width="1020" height="666"/></clipPath><pattern id="altBay" width="2.5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(4)"><path d="M0,0V5" stroke="#454545" stroke-width=".14"/></pattern>${pk.map((q, i) => `<clipPath id="altP${i}"><path d="${q.d}"/></clipPath>`).join('')}</defs><g clip-path="url(#altW)">${ky(KY[0])}<path d="${PL.plot}" fill="#1B1B1B"/><path d="${PL.walk}${PL.road}" fill="#000"/><path d="${PL.road}" fill="none" stroke="#343434" stroke-width=".14"/>${rs.map(wall).join('')}${pk.map(q => `<path d="${q.d}" fill="#101010"/><path d="${q.d}" fill="url(#altBay)" stroke="#454545" stroke-width=".16"/>`).join('')}${gd.map(q => `<path d="${q.d}" fill="#0E0E0E" stroke="#454545" stroke-width=".16"/>`).join('')}<path d="${PL.belts}${PL.isle}" fill="#0E0E0E" stroke="#454545" stroke-width=".16"/><svg x="551.3" y="-456.8" width="400" height="400" viewBox="577.72 44.12 2214.36 2214.36">${KY[2]}</svg>${PL.trees.map((q, i) => tr(q, i, '#F3F3ED')).join('')}${gd.map((q, j) => [[-6, -12], [5, -2], [-3, 9], [7, 14]].map((o, i) => tr([q.x + o[0], q.y + o[1]], i + j, '#F3F3ED')).join('')).join('')}${PL.lamps.map(q => `<circle cx="${q[0]}" cy="${q[1]}" r="6.4" fill="url(#lampg)"/><circle cx="${q[0]}" cy="${q[1]}" r=".4" fill="#F3F3ED" opacity=".8"/>`).join('')}${ky(KY[1])}<g fill="#A6A7AB" font-family="Arial,Helvetica,sans-serif" text-anchor="middle" font-size="6">${PL.plots.filter(q => q.k !== 'school').map(q => `<text x="${q.x}" y="${q.y}" dy=".35em">${q.c}</text>`).join('')}</g></g></svg>`;
+  }
 
   const F = "'Readex Pro','Noto Kufi Arabic',Arial,sans-serif";
   const css = document.createElement('style'); css.textContent = `
@@ -69,14 +149,30 @@ window.Alt1 = (() => {
 #altPage .ai{display:grid;gap:1vw;grid-auto-rows:minmax(0,1fr)}
 #altPage .ai.g4{grid-template-columns:1fr 1fr}
 #altPage .ai img{display:block;width:100%;height:100%;min-height:0;object-fit:contain;user-select:none;-webkit-user-drag:none}
-#altPage .ap{display:grid;gap:10px 14px;grid-template-columns:repeat(5,minmax(0,1fr));grid-auto-rows:minmax(0,1fr)}
+#altPage .ad svg:first-child,#altPage .ad svg:last-child,#altPage .ai.b img,#altPage .ai.b svg{cursor:pointer}
+#altPage .ai svg{display:block;width:100%;height:100%;min-height:0}
+#altPage .ap{display:grid;gap:10px 14px;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:auto;grid-auto-rows:minmax(0,1fr)}
+#altPage .ap.tr{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+#altPage .ts{position:relative;flex:none;width:min(100%,calc((100vh - 190px)*4/3));aspect-ratio:4/3}
+#altPage .ts img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.38;user-select:none;pointer-events:none;-webkit-user-drag:none}
+#altPage .ts svg{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair;-webkit-user-select:none;user-select:none}
+#altPage .tm{display:flex;gap:4px;color:#8C8D91;font:400 16px ${F};user-select:none;-webkit-user-select:none}#altPage .tm span{cursor:pointer;min-width:38px;height:38px;display:flex;align-items:center;justify-content:center}
+#altPage .pd{grid-column:1/-1;color:#5c5d60;font:400 11px ${F}}#altPage .pc{cursor:pointer}#altPage .pf svg{display:block;width:100%;height:100%}
 #altPage .pc{display:flex;flex-direction:column;justify-content:center;min-width:0;min-height:0}
-#altPage .pf{width:100%;aspect-ratio:4/3;flex:0 1 auto;min-height:0;border:1px dashed rgba(243,243,237,.55)}
+#altPage .pf{width:100%;aspect-ratio:4/3;flex:0 1 auto;min-height:0}#altPage .pf.e{border:1px dashed rgba(243,243,237,.55)}
 #altPage .pt,#altPage .ps{flex:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #altPage .pt{color:#F3F3ED;font:500 13px ${F};padding:8px 0 0}#altPage .pt b{color:#FFFFFF;font-weight:600;margin-inline-end:.7em}
 #altPage .ps{color:#5c5d60;font:400 11px ${F};padding:2px 0 0}
 #altPage nav{display:flex;gap:2px;align-items:center;justify-content:center;padding:8px 0 14px;white-space:nowrap}
-#altPage nav b{color:#F3F3ED;font:600 13px ${F};padding:0 8px 0 0}
+#altPage nav button.t{color:#F3F3ED;font-weight:600;padding:3px 12px 3px 0}
+#altMenu{position:fixed;z-index:950;display:flex;flex-direction:column;align-items:flex-start;max-width:340px;animation:smBox .17s both}
+html[dir=rtl] #altMenu{align-items:flex-end}#altMenu[hidden]{display:none}
+#altMenu button{display:block;background:#0A0A0A;color:#fff;border:0;border-radius:0;margin:0;padding:2px 4px;text-align:start;cursor:pointer;width:max-content;max-width:100%;animation:smIn .18s both;animation-delay:var(--d,0ms)}
+#altMenu button:nth-child(1){margin-inline-start:9px}#altMenu button:nth-child(2){margin-inline-start:18px}#altMenu button:nth-child(3){margin-inline-start:27px}
+#altMenu button b{display:flex;gap:6px;align-items:baseline;font:700 16px/1.2 Arial,sans-serif;letter-spacing:0}
+#altMenu button b small{font:9px 'Readex Pro',Arial;color:#aaa}#altMenu button b em{font-style:normal;font-weight:400;font-family:Arial,sans-serif}
+html[lang=ar] #altMenu button b,html[lang=he] #altMenu button b{font:500 13px/1.55 'Noto Kufi Arabic',Tahoma,sans-serif}
+#altMenu button:hover b,#altMenu button:focus-visible b,#altMenu button.on b{color:#FFC20E}
 #altPage nav button{background:none;border:0;color:#8C8D91;font:500 13px ${F};padding:3px 8px;cursor:pointer;border-bottom:1px solid transparent}
 #altPage nav button.no{color:#5c5d60}#altPage nav button:hover{color:#F3F3ED}#altPage nav button.on{color:#FFFFFF;border-bottom-color:#FFFFFF}
 #altPage nav i{width:1px;height:12px;background:#3a3a3a;margin:0 7px}
@@ -90,7 +186,7 @@ window.Alt1 = (() => {
   const pathOf = (p, z) => 'M' + p.map(q => q[0].toFixed(1) + ',' + q[1].toFixed(1)).join('L') + (z ? 'Z' : '');
   /* the pit's far cliff as Claude read it from SRTM + the aerial (+-35 m), off the sheet since the relief lines show it: frame x, screen y = 1211,250 1105,350 962,325 872,446 639,452 398,454 199,393 */
   const VW = 1240, VH = 1190;   // one sheet in metres: the karyan and the whole Chabou
-  let pg = null, I = 0;
+  let pg = null;
   function draw() {
     Promise.all([
       fetch('data/rhamna_tracing.json?v=1').then(r => r.json()),
@@ -98,7 +194,9 @@ window.Alt1 = (() => {
     ]).then(([t, c5]) => {
       const k = t.scale || 10;
       const dec = a => { let x = a[0], y = a[1]; const o = [fr(x / k, y / k)]; for (let i = 2; i < a.length; i += 2) { x += a[i]; y += a[i + 1]; o.push(fr(x / k, y / k)) } return o };
-      const edge = pathOf(dec(t.layers.edge[0]), 1), now = t.layers.now.map(a => pathOf(dec(a))).join('');
+      const ep = dec(t.layers.edge[0]), edge = pathOf(ep, 1), now = t.layers.now.map(a => pathOf(dec(a))).join('');
+      { const xs = ep.map(q => q[0]), ys = ep.map(q => q[1]), x0 = Math.min(...xs) - 70, y0 = Math.min(...ys) - 70; EDGE = edge; EB = [x0, y0, Math.max(...xs) + 70 - x0, Math.max(...ys) + 70 - y0].map(v => +v.toFixed(0)) }
+      Promise.all([fetch('data/beier.json?v=1').then(r => r.json()), fetch('data/alt1_plot.json?v=3').then(r => r.json()), fetch('data/kyn_plan.svg?v=1').then(r => r.text()), fetch('data/inv_state_plan.svg?v=1').then(r => r.text())]).then(([b, pl, kt, it]) => { MQ = b.mosques.map(q => fr(q[0], q[1])); PL = pl; { const d = new DOMParser().parseFromString(kt, 'image/svg+xml').documentElement, keep = /^(02|03|04 |05 |15|16 )/, mq = /^14/, o = ['', '', '']; for (const g of d.querySelectorAll('defs,g[id]')) { const id = g.getAttribute('id') || ''; if (g.tagName === 'defs' || keep.test(id)) o[0] += g.outerHTML; else if (mq.test(id)) o[1] += g.outerHTML } for (const g of new DOMParser().parseFromString(it, 'image/svg+xml').documentElement.querySelectorAll('g[id]')) if (/^(13|14|15b)/.test(g.getAttribute('id'))) o[2] += g.outerHTML; KY = o } if (pg && !pg.hidden) { pg.querySelector('.ai').dataset.k = ''; sheet() } }).catch(() => { if (pg && !pg.hidden) { pg.querySelector('.ai').dataset.k = ''; sheet() } });
       /* relief: of every line, only the runs that fall inside the sheet */
       let rel = '', lev = '';   /* lev: the level of a line, written once at its middle, on the Chabou side only */
       const keep = (run, v) => { if (run.length < 2) return; rel += pathOf(run); const m = run[run.length >> 1]; if (run.length > 7 && m[0] > 70 && m[0] < 1190 && m[1] > -130 && m[1] < 470) lev += `<text x="${m[0].toFixed(0)}" y="${m[1].toFixed(0)}" dy=".35em">${v}</text>` };
@@ -147,48 +245,80 @@ ${lev ? `<g fill="${W}" font-family="Arial,sans-serif" text-anchor="middle" styl
       const n = s.querySelector('.nn'); n.setAttribute('x', (945 + 20 * u * Math.sin(A)).toFixed(1)); n.setAttribute('y', (452 - 20 * u * Math.cos(A) + 3 * u).toFixed(1));
     });
   }
+  /* the sheets of alternative 2 (the quarry session's own files; the first is the base, the rest its draft) */
+  /* 22.12 about 22:50, her words: «الداتا اللي جمعناها لازم نثبتها انه ليش المقلع وايش لقينا» and «تاريخه»: the first step, the base with one reason lit per press, then its history (prep/alt2_evidence.py) */
+  const B2S = [{ n: ['لماذا هنا', 'why here'], img: Array.from({ length: 12 }, (_, i) => 'alt2_ev_' + String(i + 1).padStart(2, '0') + '.svg?v=1') }, { n: ['الهيكل 1:5 000', 'skeleton 1:5 000'], img: ['alt2_base.svg?v=3', 'alt2_skel.svg?v=1'] }, { n: ['الكتل', 'mass'], img: ['alt2_mass.svg?v=1'] }, { n: ['المقطع', 'section'], img: ['alt2_sec.svg?v=1'] }, { n: ['التبرير', 'rationale'], img: ['alt2_why.svg?v=1'] }];
+  const ENT = [{ n: ['مبادئ التصميم', 'design principles'], w: [{ pr: 1 }] }, { n: ['البديل 1', 'alternative 1'], w: W1 }, { n: ['البديل 2', 'alternative 2'], d: 1, w: B2S }];
+  /* every sheet of the open entry in one line: [word, sheet] */
+  const flat = () => { const o = []; ENT[E].w.forEach((w, i) => { if (w.pr) o.push([i, 0]); else w.img.forEach((x, j) => o.push([i, j])) }); return o };
   function sheet() {
-    const st = STEPS[I], ad = pg.querySelector('.ad'), ai = pg.querySelector('.ai'), ap = pg.querySelector('.ap');
-    ad.hidden = !!st.img || !!st.pr; ai.hidden = !st.img; ap.hidden = !st.pr;
+    const w = ENT[E].w[WI], ad = pg.querySelector('.ad'), ai = pg.querySelector('.ai'), ap = pg.querySelector('.ap');
+    ad.hidden = true; ai.hidden = !!w.pr; ap.hidden = !w.pr;
     /* a frame per point: empty, it waits for her sketch; under it the point and where it came from */
-    if (st.pr) { ap.innerHTML = PR.map((p, i) => `<div class="pc"><div class="pf"${p[3] ? ` style="background:url(data/pr_${i + 1}.jpg?v=1) center/cover no-repeat"` : ''}></div><div class="pt" dir="auto"><b>${i + 1}</b>${L(p[0], p[1])}</div></div>`).join(''); return }
-    if (st.img) { const k = st.img.join('|'); if (ai.dataset.k !== k) { ai.dataset.k = k; ai.className = 'ai' + (st.img.length > 1 ? ' g4' : ''); ai.innerHTML = st.img.map(s => `<img alt="" draggable="false" src="data/${s}">`).join('') } }
-    else fit();
+    if (w.pr) { prDraw(ap); return }
+    const a = [].concat(w.img[SJ] || []), k = a.join('|');
+    if (ai.dataset.k !== k) { ai.dataset.k = k; ai.className = 'ai b' + (a.length > 1 ? ' g4' : ''); ai.innerHTML = a.map(x => x === '#state' ? stateSvg() : `<img alt="" draggable="false" src="data/${x}">`).join('') }
   }
   function nav() {
-    pg.querySelector('nav').innerHTML = `<b>${L('البديلين', 'alternatives')}</b><button type="button" data-c="p">‹</button>`
-      + STEPS.map((st, i) => `<button type="button" dir="auto" data-c="${i}"${i === I ? ' class="on"' : st.img || st.pr ? '' : ' class="no"'}>${L(st.n[0], st.n[1])}</button>`).join('')
-      + `<button type="button" data-c="n">›</button><i></i><button type="button" data-c="x">${L('رجوع', 'back')} ✕</button>`;
+    const e = ENT[E], f = flat(), at = f.findIndex(q => q[0] === WI && q[1] === SJ);
+    pg.querySelector('nav').innerHTML = `<button type="button" class="t" dir="auto" data-c="m">${L(e.n[0], e.n[1])}${e.d ? ' · ' + L('مسودة', 'draft') : ''}</button><button type="button" data-c="p"${at <= 0 ? ' class="no"' : ''}>‹</button>`
+      + e.w.map((w, i) => w.n ? `<button type="button" dir="auto" data-c="${i}"${i === WI ? ' class="on"' : w.img.length ? '' : ' class="no"'}>${L(w.n[0], w.n[1])}</button>` : '').join('')
+      + `<button type="button" data-c="n"${at >= f.length - 1 ? ' class="no"' : ''}>›</button><i></i><button type="button" data-c="x">✕</button>`;
     const o = pg.querySelector('nav .on'); if (o && innerWidth <= 700) o.scrollIntoView({ inline: 'center', block: 'nearest' });
+  }
+  /* the list of the header word, in the language of the site's section lists; it opens under the header word, and above the entry's name at the foot of the page */
+  let mn = null;
+  function menuClose() { if (mn) mn.hidden = true; document.querySelectorAll('#d17sec [data-s=alt].open').forEach(b => b.classList.remove('open')) }
+  function menu(btn, up) {
+    if (!mn) { mn = document.createElement('nav'); mn.id = 'altMenu'; mn.hidden = true; document.body.appendChild(mn); mn.addEventListener('click', e => { e.stopPropagation(); const b = e.target.closest('button'); if (!b) return; menuClose(); open(+b.dataset.i) }); document.addEventListener('click', e => { if (mn && !mn.hidden && !e.target.closest('#altMenu,[data-s=alt],#altPage nav .t')) menuClose() }, true) }
+    if (!mn.hidden) { menuClose(); return }
+    try { window.SecMenu && SecMenu.close() } catch (e) { }
+    const on = pg && !pg.hidden ? E : -1;
+    mn.innerHTML = ENT.map((e, i) => `<button type="button" data-i="${i}"${i === on ? ' class="on"' : ''} style="--d:${i * 85}ms"><b><small>0${i + 1}</small>${L(e.n[0], e.n[1])}<em>↗</em></b></button>`).join('');
+    mn.hidden = false; const r = btn.getBoundingClientRect(), rtl = document.documentElement.dir === 'rtl';
+    mn.style.top = up ? 'auto' : (r.bottom + 4) + 'px'; mn.style.bottom = up ? (innerHeight - r.top + 4) + 'px' : 'auto';
+    if (rtl) { mn.style.right = (innerWidth - r.right) + 'px'; mn.style.left = 'auto' } else { mn.style.left = r.left + 'px'; mn.style.right = 'auto' }
+    const m = mn.getBoundingClientRect(); if (m.right > innerWidth - 12) { mn.style.left = Math.max(12, innerWidth - 12 - m.width) + 'px'; mn.style.right = 'auto' } if (m.left < 12) { mn.style.left = '12px'; mn.style.right = 'auto' }
+    if (!up) btn.classList.add('open');
   }
   function build() {
     pg = document.createElement('div'); pg.id = 'altPage'; pg.hidden = true;
-    pg.innerHTML = '<div class="as"><div class="ad r"></div><div class="ai" hidden></div><div class="ap" hidden></div></div><nav></nav>'; document.body.appendChild(pg);
+    pg.innerHTML = '<div class="as"><div class="ad r" hidden></div><div class="ai" hidden></div><div class="ap" hidden></div></div><nav></nav>'; document.body.appendChild(pg);
     pg.addEventListener('click', e => {
-      const b = e.target.closest('button'); e.stopPropagation(); if (!b) return;
-      const c = b.dataset.c; if (c === 'x') close(); else go(c === 'p' ? I - 1 : c === 'n' ? I + 1 : +c);
+      const b = e.target.closest('button'); e.stopPropagation();
+      if (!b) { if (e.target.closest('.ai')) step(1); return }
+      const c = b.dataset.c;
+      if (c === 'm') menu(b, true); else if (c === 'x') close(); else if (c === 'p' || c === 'n') step(c === 'p' ? -1 : 1); else show(E, +c, 0);
     });
     addEventListener('keydown', e => {
       if (!pg || pg.hidden) return; const k = e.key;
-      if (k === 'Escape') close(); else if (k === 'ArrowRight' || k === 'PageDown') go(I + 1); else if (k === 'ArrowLeft' || k === 'PageUp') go(I - 1); else return;
+      if (k === 'Escape') { if (mn && !mn.hidden) menuClose(); else close() } else if (k === 'ArrowRight' || k === 'PageDown') step(1); else if (k === 'ArrowLeft' || k === 'PageUp') step(-1); else return;
       e.preventDefault(); e.stopImmediatePropagation();
     }, true);
     draw();
   }
-  function go(i) { I = Math.max(0, Math.min(STEPS.length - 1, i)); sheet(); nav() }
-  function open(i) { if (!pg) build(); try { window.SecMenu && SecMenu.close() } catch (e) { } pg.hidden = false; go(i || 0) }
-  function close() { if (pg) pg.hidden = true }
+  /* an entry, a word in it, a sheet in the word; a word with no sheet yet sends to the nearest one that has */
+  function show(e, w, j) {
+    E = Math.max(0, Math.min(ENT.length - 1, e || 0)); const ws = ENT[E].w; WI = Math.max(0, Math.min(ws.length - 1, w || 0));
+    if (!ws[WI].pr && !ws[WI].img.length) { const f = flat(); WI = (f.find(q => q[0] > WI) || f[f.length - 1])[0]; j = 0 }
+    SJ = ws[WI].pr ? 0 : Math.max(0, Math.min(ws[WI].img.length - 1, j || 0)); sheet(); nav();
+  }
+  /* one sheet on or back, through the words of the entry; it stops at the entry's ends */
+  function step(d) { const f = flat(), q = f[f.findIndex(q => q[0] === WI && q[1] === SJ) + d]; if (q) show(E, q[0], q[1]) }
+  function open(e, w, j) { if (!pg) build(); try { window.SecMenu && SecMenu.close() } catch (x) { } menuClose(); pg.hidden = false; show(e, w, j) }
+  function close() { menuClose(); if (pg) pg.hidden = true }
   addEventListener('resize', () => { if (pg && !pg.hidden) fit() });
 
   /* the word in the header, after KARYAN; kept there if the header is rebuilt, and it follows the language */
   function word() {
     const seg = document.querySelector('#d17sec'); if (!seg) return;
     let b = seg.querySelector('[data-s=alt]');
-    if (!b) { b = document.createElement('button'); b.type = 'button'; b.dataset.s = 'alt'; seg.appendChild(b); b.addEventListener('click', e => { e.stopPropagation(); open(0) }) }
+    if (!b) { b = document.createElement('button'); b.type = 'button'; b.dataset.s = 'alt'; seg.appendChild(b); b.addEventListener('click', e => { e.stopPropagation(); menu(b) }) }
     const v = L('البديلين', 'ALTERNATIVES'); if (b.innerHTML !== v) b.innerHTML = v;
   }
   word(); setInterval(word, 1200);
   addEventListener('casa:lang', () => { word(); if (pg && !pg.hidden) { nav(); sheet() } });
-  { const q = new URLSearchParams(location.search).get('alt'); if (q !== null) { const f = () => open((+q || 1) - 1); if (document.readyState === 'loading') addEventListener('DOMContentLoaded', f); else f() } }
+  /* straight to a sheet: index.html?alt=p (design principles), ?alt=a1 (alternative 1), ?alt=a2 (alternative 2); add &w=1…4 for the word and &s=1… for the sheet inside it. The earlier links still open: ?alt=<number> alone = the principles, with &b=1…3 = alternative 1 (rules, program, mass), with &c=1…4 = that word of alternative 2 */
+  { const u = new URLSearchParams(location.search), q = u.get('alt'); if (q !== null) { const f = () => { const b = +u.get('b'), c = +u.get('c'), w = (+u.get('w') || 1) - 1, j = (+u.get('s') || 1) - 1; if (q === 'a1') open(1, w, j); else if (q === 'a2') open(2, w, j); else if (b) open(1, b === 3 ? 1 : 0, b === 2 ? 2 : b === 3 ? 1 : 0); else if (c) open(2, c - 1, 0); else open(0) }; if (document.readyState === 'loading') addEventListener('DOMContentLoaded', f); else f() } }
   return { open, close, get on() { return !!pg && !pg.hidden } };
 })();
