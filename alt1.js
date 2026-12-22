@@ -247,7 +247,7 @@ ${lev ? `<g fill="${W}" font-family="Arial,sans-serif" text-anchor="middle" styl
   }
   /* the sheets of alternative 2 (the quarry session's own files; the first is the base, the rest its draft) */
   /* 22.12 about 22:50, her words: «الداتا اللي جمعناها لازم نثبتها انه ليش المقلع وايش لقينا» and «تاريخه»: the first step, the base with one reason lit per press, then its history (prep/alt2_evidence.py) */
-  const B2S = [{ n: ['لماذا هنا', 'why here'], img: Array.from({ length: 12 }, (_, i) => 'alt2_ev_' + String(i + 1).padStart(2, '0') + '.svg?v=1') }, { n: ['الهيكل 1:5 000', 'skeleton 1:5 000'], img: ['alt2_base.svg?v=3', 'alt2_skel.svg?v=1'] }, { n: ['الكتل', 'mass'], img: ['alt2_mass.svg?v=1'] }, { n: ['المقطع', 'section'], img: ['alt2_sec.svg?v=1'] }, { n: ['التبرير', 'rationale'], img: ['alt2_why.svg?v=1'] }];
+  const B2S = [{ n: ['لماذا هنا', 'why here'], img: Array.from({ length: 12 }, (_, i) => 'alt2_ev_' + String(i + 1).padStart(2, '0') + '.svg?v=1') }, { n: ['الهيكل 1:5 000', 'skeleton 1:5 000'], img: ['alt2_base.svg?v=3', 'alt2_skel.svg?v=1'] }, { n: ['الكتل', 'mass'], img: ['alt2_mass.svg?v=1'] }, { n: ['المقطع', 'section'], img: ['alt2_sec.svg?v=1'] }, { n: ['التبرير', 'rationale'], img: ['alt2_why.svg?v=2'] }];
   const ENT = [{ n: ['مبادئ التصميم', 'design principles'], w: [{ pr: 1 }] }, { n: ['البديل 1', 'alternative 1'], w: W1 }, { n: ['البديل 2', 'alternative 2'], d: 1, w: B2S }];
   /* every sheet of the open entry in one line: [word, sheet] */
   const flat = () => { const o = []; ENT[E].w.forEach((w, i) => { if (w.pr) o.push([i, 0]); else w.img.forEach((x, j) => o.push([i, j])) }); return o };
