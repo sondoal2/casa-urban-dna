@@ -14,17 +14,26 @@
    On the Chabou side each line carries its level once. The pit's far wall shows as the 95 and 105 lines running close together,
    so Claude's own dashed reading of the cliff (+-35 m) is no longer drawn.
    What exists from her earlier work still stands under mass (frame 9 of the carving) and rationale (her four rule cards): both belong to 1.
-   Straight to a sheet: index.html?alt=1 … ?alt=5 */
+   22.12 about 20:45, her words: «صفحة مشتركة עקרונות התכנון فيها السكتشات يعني من وين استمديناها والمصدر ان كان صورة او نص او سكيتش تعبيري … بايدي»,
+   then «ثم الانقسام». So the row opens with PRINCIPLES, shared by both alternatives: her ten points from the talk with R. Beier, in her
+   order and her words (shortened), each with a dashed frame that waits for her own sketch or the photo, and its source under it.
+   Nothing is drawn inside a frame here: the sketches are hers.
+   Straight to a sheet: index.html?alt=1 … ?alt=6 */
 window.Alt1 = (() => {
   /* a number with a space in it (1:5 000) stays in its own order inside Arabic and Hebrew words */
   const L = (ar, en) => (window.Locale ? Locale.L(ar, en) : en).replace(/\d[\d:.]*(?: \d{3})+/g, m => `<bdi dir="ltr">${m}</bdi>`);
   /* Hebrew for the new English words; a word the site already translates keeps its own Hebrew */
   { const HE = { 'ALTERNATIVES': 'חלופות', 'alternatives': 'חלופות', 'position': 'עמדה', 'skeleton 1:5 000': 'שלד 1:5 000', 'mass': 'מסות',
-      'section': 'חתך', 'rationale': 'נימוק', 'back': 'חזרה' };
+      'section': 'חתך', 'rationale': 'נימוק', 'back': 'חזרה', 'principles': 'עקרונות התכנון',
+      'estranged in the new place': 'זרות במקום החדש', 'staying to escape the city': 'נשארים כדי לברוח מהעיר', 'transport, near work': 'תחבורה וקרבה לעבודה',
+      'a city within a city': 'עיר בתוך עיר', 'the Islamic city': 'העיר האסלאמית', 'women and the semi-private': 'נשים והחצי־פרטי',
+      'one concentrated market': 'שוק מרוכז אחד', 'shops of the residents': 'חנויות של התושבים', 'building around the karyan': 'בנייה סביב הקריאן',
+      'stigma, an aesthetic answer': 'סטיגמה, מענה אסתטי', 'talk with R. Beier': 'שיחה עם ר. בייר', 'the tutors': 'המנחים' };
     if (window.Locale && Locale.extendHe && Locale.he) { const add = {}; for (const k in HE) if (Locale.he(k) === k) add[k] = HE[k]; Locale.extendHe(add) } }
 
   /* img = her own drawings, the same files and versions the concept viewer loads (party.js) */
   const STEPS = [
+    { n: ['المبادئ', 'principles'], pr: 1 },
     { n: ['الموقف', 'position'] },
     { n: ['الهيكل 1:5 000', 'skeleton 1:5 000'] },
     { n: ['الكتل', 'mass'], img: ['res_carve_9.png?v=2'] },
@@ -32,12 +41,27 @@ window.Alt1 = (() => {
     { n: ['التبرير', 'rationale'], img: ['res_rule_1.svg?v=5', 'res_rule_2.svg?v=5', 'res_rule_3.svg?v=5', 'res_rule_4.svg?v=5'] }
   ];
 
+  /* the principles sheet: her ten points (her message of 22.12, «خلينا نستذكر من حديثنا مع رافييل»), her order; the last number is the source */
+  const PR = [
+    ['الغربة بالمكان الجديد', 'estranged in the new place', 0],
+    ['البقاء هربًا من المدينة', 'staying to escape the city', 0],
+    ['المواصلات والقرب من العمل', 'transport, near work', 0],
+    ['مدينة داخل مدينة', 'a city within a city', 0],
+    ['المدينة الإسلامية', 'the Islamic city', 1],
+    ['النساء وشبه الخاص', 'women and the semi-private', 0],
+    ['سوق مركّز بمكان واحد', 'one concentrated market', 0],
+    ['دكاكين السكان', 'shops of the residents', 0],
+    ['البناء حول الكاريان', 'building around the karyan', 0],
+    ['الوصمة وحل جمالي', 'stigma, an aesthetic answer', 0]
+  ];
+  const SRC = [['حديث مع ر. باير', 'talk with R. Beier'], ['الأساتذة', 'the tutors']];
+
   const F = "'Readex Pro','Noto Kufi Arabic',Arial,sans-serif";
   const css = document.createElement('style'); css.textContent = `
 #altPage{position:fixed;inset:0;z-index:900;background:#000;display:flex;flex-direction:column;direction:ltr}
-#altPage[hidden],#altPage .ad[hidden],#altPage .ai[hidden]{display:none}
+#altPage[hidden],#altPage .ad[hidden],#altPage .ai[hidden],#altPage .ap[hidden]{display:none}
 #altPage .as{flex:1;min-height:0;padding:22px 2vw 0}
-#altPage .ad,#altPage .ai{width:100%;height:100%}
+#altPage .ad,#altPage .ai,#altPage .ap{width:100%;height:100%}
 #altPage .ad{display:grid;gap:12px}
 #altPage .ad.c{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
 #altPage .ad.r{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,1fr)}
@@ -45,12 +69,18 @@ window.Alt1 = (() => {
 #altPage .ai{display:grid;gap:1vw;grid-auto-rows:minmax(0,1fr)}
 #altPage .ai.g4{grid-template-columns:1fr 1fr}
 #altPage .ai img{display:block;width:100%;height:100%;min-height:0;object-fit:contain;user-select:none;-webkit-user-drag:none}
+#altPage .ap{display:grid;gap:10px 14px;grid-template-columns:repeat(5,minmax(0,1fr));grid-auto-rows:minmax(0,1fr)}
+#altPage .pc{display:flex;flex-direction:column;justify-content:center;min-width:0;min-height:0}
+#altPage .pf{width:100%;aspect-ratio:4/3;flex:0 1 auto;min-height:0;border:1px dashed rgba(243,243,237,.55)}
+#altPage .pt,#altPage .ps{flex:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#altPage .pt{color:#F3F3ED;font:500 13px ${F};padding:8px 0 0}#altPage .pt b{color:#FFFFFF;font-weight:600;margin-inline-end:.7em}
+#altPage .ps{color:#5c5d60;font:400 11px ${F};padding:2px 0 0}
 #altPage nav{display:flex;gap:2px;align-items:center;justify-content:center;padding:8px 0 14px;white-space:nowrap}
 #altPage nav b{color:#F3F3ED;font:600 13px ${F};padding:0 8px 0 0}
 #altPage nav button{background:none;border:0;color:#8C8D91;font:500 13px ${F};padding:3px 8px;cursor:pointer;border-bottom:1px solid transparent}
 #altPage nav button.no{color:#5c5d60}#altPage nav button:hover{color:#F3F3ED}#altPage nav button.on{color:#FFFFFF;border-bottom-color:#FFFFFF}
 #altPage nav i{width:1px;height:12px;background:#3a3a3a;margin:0 7px}
-@media (max-width:700px){#altPage .as{padding:14px 14px 0}#altPage .ai.g4{grid-template-columns:1fr}
+@media (max-width:700px){#altPage .as{padding:14px 14px 0}#altPage .ai.g4{grid-template-columns:1fr}#altPage .ap{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 12px}
 #altPage nav{justify-content:flex-start;overflow-x:auto;padding:8px 10px 14px;scrollbar-width:none}}`;
   document.head.appendChild(css);
 
@@ -118,20 +148,22 @@ ${lev ? `<g fill="${W}" font-family="Arial,sans-serif" text-anchor="middle" styl
     });
   }
   function sheet() {
-    const st = STEPS[I], ad = pg.querySelector('.ad'), ai = pg.querySelector('.ai');
-    ad.hidden = !!st.img; ai.hidden = !st.img;
+    const st = STEPS[I], ad = pg.querySelector('.ad'), ai = pg.querySelector('.ai'), ap = pg.querySelector('.ap');
+    ad.hidden = !!st.img || !!st.pr; ai.hidden = !st.img; ap.hidden = !st.pr;
+    /* a frame per point: empty, it waits for her sketch; under it the point and where it came from */
+    if (st.pr) { ap.innerHTML = PR.map((p, i) => `<div class="pc"><div class="pf"></div><div class="pt" dir="auto"><b>${i + 1}</b>${L(p[0], p[1])}</div><div class="ps" dir="auto">${L(SRC[p[2]][0], SRC[p[2]][1])}</div></div>`).join(''); return }
     if (st.img) { const k = st.img.join('|'); if (ai.dataset.k !== k) { ai.dataset.k = k; ai.className = 'ai' + (st.img.length > 1 ? ' g4' : ''); ai.innerHTML = st.img.map(s => `<img alt="" draggable="false" src="data/${s}">`).join('') } }
     else fit();
   }
   function nav() {
     pg.querySelector('nav').innerHTML = `<b>${L('البديلين', 'alternatives')}</b><button type="button" data-c="p">‹</button>`
-      + STEPS.map((st, i) => `<button type="button" dir="auto" data-c="${i}"${i === I ? ' class="on"' : st.img ? '' : ' class="no"'}>${L(st.n[0], st.n[1])}</button>`).join('')
+      + STEPS.map((st, i) => `<button type="button" dir="auto" data-c="${i}"${i === I ? ' class="on"' : st.img || st.pr ? '' : ' class="no"'}>${L(st.n[0], st.n[1])}</button>`).join('')
       + `<button type="button" data-c="n">›</button><i></i><button type="button" data-c="x">${L('رجوع', 'back')} ✕</button>`;
     const o = pg.querySelector('nav .on'); if (o && innerWidth <= 700) o.scrollIntoView({ inline: 'center', block: 'nearest' });
   }
   function build() {
     pg = document.createElement('div'); pg.id = 'altPage'; pg.hidden = true;
-    pg.innerHTML = '<div class="as"><div class="ad r"></div><div class="ai" hidden></div></div><nav></nav>'; document.body.appendChild(pg);
+    pg.innerHTML = '<div class="as"><div class="ad r"></div><div class="ai" hidden></div><div class="ap" hidden></div></div><nav></nav>'; document.body.appendChild(pg);
     pg.addEventListener('click', e => {
       const b = e.target.closest('button'); e.stopPropagation(); if (!b) return;
       const c = b.dataset.c; if (c === 'x') close(); else go(c === 'p' ? I - 1 : c === 'n' ? I + 1 : +c);
@@ -156,7 +188,7 @@ ${lev ? `<g fill="${W}" font-family="Arial,sans-serif" text-anchor="middle" styl
     const v = L('البديلين', 'ALTERNATIVES'); if (b.innerHTML !== v) b.innerHTML = v;
   }
   word(); setInterval(word, 1200);
-  addEventListener('casa:lang', () => { word(); if (pg && !pg.hidden) nav() });
+  addEventListener('casa:lang', () => { word(); if (pg && !pg.hidden) { nav(); sheet() } });
   { const q = new URLSearchParams(location.search).get('alt'); if (q !== null) { const f = () => open((+q || 1) - 1); if (document.readyState === 'loading') addEventListener('DOMContentLoaded', f); else f() } }
   return { open, close, get on() { return !!pg && !pg.hidden } };
 })();
