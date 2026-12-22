@@ -47,12 +47,12 @@ window.Alt1 = (() => {
     ['البقاء هربًا من المدينة', 'staying to escape the city', 0],
     ['المواصلات والقرب من العمل', 'transport, near work', 0],
     ['مدينة داخل مدينة', 'a city within a city', 0],
-    ['المدينة الإسلامية', 'the Islamic city', 1],
-    ['النساء وشبه الخاص', 'women and the semi-private', 0],
+    ['المدينة الإسلامية', 'the Islamic city', 1, 1],
+    ['النساء وشبه الخاص', 'women and the semi-private', 0, 1],
     ['سوق مركّز بمكان واحد', 'one concentrated market', 0],
-    ['دكاكين السكان', 'shops of the residents', 0],
-    ['البناء حول الكاريان', 'building around the karyan', 0],
-    ['الوصمة وحل جمالي', 'stigma, an aesthetic answer', 0]
+    ['دكاكين السكان', 'shops of the residents', 0, 1],
+    ['البناء حول الكاريان', 'building around the karyan', 0, 1],
+    ['الوصمة وحل جمالي', 'stigma, an aesthetic answer', 0, 1]
   ];
   const SRC = [['حديث مع ر. باير', 'talk with R. Beier'], ['الأساتذة', 'the tutors']];
 
@@ -151,7 +151,7 @@ ${lev ? `<g fill="${W}" font-family="Arial,sans-serif" text-anchor="middle" styl
     const st = STEPS[I], ad = pg.querySelector('.ad'), ai = pg.querySelector('.ai'), ap = pg.querySelector('.ap');
     ad.hidden = !!st.img || !!st.pr; ai.hidden = !st.img; ap.hidden = !st.pr;
     /* a frame per point: empty, it waits for her sketch; under it the point and where it came from */
-    if (st.pr) { ap.innerHTML = PR.map((p, i) => `<div class="pc"><div class="pf"></div><div class="pt" dir="auto"><b>${i + 1}</b>${L(p[0], p[1])}</div><div class="ps" dir="auto">${L(SRC[p[2]][0], SRC[p[2]][1])}</div></div>`).join(''); return }
+    if (st.pr) { ap.innerHTML = PR.map((p, i) => `<div class="pc"><div class="pf"${p[3] ? ` style="background:url(data/pr_${i + 1}.jpg?v=1) center/cover no-repeat"` : ''}></div><div class="pt" dir="auto"><b>${i + 1}</b>${L(p[0], p[1])}</div></div>`).join(''); return }
     if (st.img) { const k = st.img.join('|'); if (ai.dataset.k !== k) { ai.dataset.k = k; ai.className = 'ai' + (st.img.length > 1 ? ' g4' : ''); ai.innerHTML = st.img.map(s => `<img alt="" draggable="false" src="data/${s}">`).join('') } }
     else fit();
   }
