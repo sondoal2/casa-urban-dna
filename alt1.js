@@ -31,7 +31,7 @@ window.Alt1 = (() => {
       'estranged in the new place': 'זרות במקום החדש', 'staying to escape the city': 'נשארים כדי לברוח מהעיר', 'transport, near work': 'תחבורה וקרבה לעבודה',
       'a city within a city': 'עיר בתוך עיר', 'the Islamic city': 'העיר האסלאמית', 'women and the semi-private': 'נשים והחצי־פרטי',
       'one concentrated market': 'שוק מרוכז אחד', 'shops of the residents': 'חנויות של התושבים', 'building around the karyan': 'בנייה סביב הקריאן',
-      'stigma, an aesthetic answer': 'סטיגמה, מענה אסתטי', 'talk with R. Beier': 'שיחה עם ר. בייר', 'the tutors': 'המנחים', 'rules': 'כללים', 'draft': 'טיוטה', 'why here': 'למה כאן', 'program': 'פרוגרמה', 'design principles': 'עקרונות התכנון', 'alternative 1': 'חלופה 1', 'alternative 2': 'חלופה 2', 'near': 'קרוב', 'thresholds': 'ספים', 'stigma': 'סטיגמה' };
+      'stigma, an aesthetic answer': 'סטיגמה, מענה אסתטי', 'talk with R. Beier': 'שיחה עם ר. בייר', 'the tutors': 'המנחים', 'rules': 'כללים', 'draft': 'טיוטה', 'why here': 'למה כאן', 'V1 · lifted': 'V1 · מסות מורמות', 'program': 'פרוגרמה', 'design principles': 'עקרונות התכנון', 'alternative 1': 'חלופה 1', 'alternative 2': 'חלופה 2', 'near': 'קרוב', 'thresholds': 'ספים', 'stigma': 'סטיגמה' };
     if (window.Locale && Locale.extendHe && Locale.he) { const add = {}; for (const k in HE) if (Locale.he(k) === k) add[k] = HE[k]; Locale.extendHe(add) } }
 
   /* 22.12 about 22:50, her words: «مبادئ التصميم هي المدخل لان البديلين يعتمدن عليه ثم بديل 1 و 2 لكل واحد زر مختلف لكل واحد منهن لديه المطلوب من الاساتذة بدون مليون زر … والتبديل يكون بالضغط مع امكانية العودة من سهم للخلف وسهم للامام»; earlier that night: not the two alternatives side by side, they belong inside the header word's list, like the KARYAN and MAPPING lists. So the header word opens a list in the site's own menu language (secmenu.js #secMenu): design principles, alternative 1, alternative 2. An alternative holds only what Unit 03 asks: skeleton 1:5 000, mass, section, rationale. Inside an entry: a press on the drawing = the next sheet, one arrow back, one arrow forward. The side-by-side sheet and the «position» word are no longer a way in. The lists of sheets are in ENT, below the sheets of alternative 2 */
@@ -122,9 +122,9 @@ window.Alt1 = (() => {
      section. */
   const W1 = [
     { n: ['التبرير', 'rationale'], img: ['kyn_plan.svg?v=1', '#state', 'res_rule_1.svg?v=5', 'res_rule_2.svg?v=5', 'res_rule_3.svg?v=5', 'res_rule_4.svg?v=5'] },
-    { n: ['الهيكل 1:5 000', 'skeleton 1:5 000'], img: ['#sys1', '#sys2', '#sys3', '#sys4', '#sys5'] },
-    { n: ['الكتل', 'mass'], img: ['#blk1', '#blk2', '#blk3', '#blk4', '#blk5', '#blk6', '#blk7', '#lot', 'alt1_mass.png?v=3', 'alt1_program_axo.svg?v=1', 'alt1_prog_close_0.svg?v=2', 'alt1_prog_close_1.svg?v=2', 'alt1_prog_close_2.svg?v=2', 'alt1_opt_1.svg?v=3', 'alt1_opt_2.svg?v=3', 'alt1_opt_3.svg?v=3', 'alt1_why.svg?v=3'] },
-    { n: ['المقطع', 'section'], img: ['alt1_sec.svg?v=6'] }
+    { n: ['الهيكل 1:5 000', 'skeleton 1:5 000'], img: ['#sys1', '#sys2', '#sys3', '#sys4'] },
+    { n: ['الكتل', 'mass'], img: ['#blk1', '#blk2', '#blk3', '#blk4', '#blk5', '#blk6', '#blk7', '#lot', 'alt1_mass.png?v=4', 'alt1_program_axo.svg?v=2', 'alt1_prog_close_0.svg?v=4', 'alt1_prog_close_1.svg?v=4', 'alt1_prog_close_2.svg?v=4', 'alt1_opt_1.svg?v=4', 'alt1_opt_2.svg?v=4', 'alt1_opt_3.svg?v=4', 'alt1_why.svg?v=4'] },
+    { n: ['المقطع', 'section'], img: ['alt1_sec.svg?v=7'] }
   ];
   /* 23:05, her words through the mother session: «لما نتحدث عن 1:5000 ما تظهر غرف». Each sheet carries only what its scale carries, and the scale is written on it.
      1:5 000 (#sys1 … #sys5, on the State's sheet): no rooms, no houses. The blocks as one figure, the streets by their weight (main heavier than second-order), the derbs that end closed in her yellow, the anchors (the mosques that stay, the market by the middle one) with a reach of 130 m [ours, the value alternative 2 uses], the heights as a tone a block (edge high, middle low).
@@ -132,17 +132,17 @@ window.Alt1 = (() => {
      closer: the 19.12 program drawings run on this plan (prep/alt1_system_draw.py): the general axo, one derb at year 0 / year 1 / later, the three ways of the open half room. */
   let SY = null;
   const sysTag = (x, y, z, n, t) => `<g font-family="'Readex Pro',Arial,sans-serif" font-size="${z}" letter-spacing="${z * .08}" style="paint-order:stroke;stroke:#000;stroke-width:${z * .4}px"><text x="${x}" y="${y}" fill="#FFC20E" font-weight="600">${n}<tspan dx="${z * .8}" fill="#A6A7AB" font-weight="400">${t}</tspan></text></g>`;
+  /* night pass 1 (mother session, on her «شوارع منطقية ازقة منطقية اكثر»): three weights at 1:5 000 and no more: the State's streets (the sheet's own, widest), her MAIN ways (straight, each passes a mosque), her SECOND ways (they step one room aside at every crossing). The alleys and the closed derbs are inside the blocks and show only at the closer scales (#blk, #lot). 1 main ways, 2 second ways, 3 anchors (mosques, the one market, 130 m), 4 heights */
   function sysSvg(n) {
     if (!SY) return stateSvg();
-    const Y = '#FFC20E', W = '#F3F3ED', N = SY.numbers, on = k => n === k;
-    let h = `<path d="${SY.land}" fill="#242424"/>`;
-    h += `<path d="${SY.house}${n < 2 ? SY.second : ''}${n < 3 ? SY.derb : ''}" fill="${W}" opacity=".42" filter="url(#frost)"/><path d="${SY.house}${n < 2 ? SY.second : ''}${n < 3 ? SY.derb : ''}" fill="${W}" fill-opacity=".88"/>`;
-    if (n >= 5) h += `<path d="${SY.f3}" fill="#000" fill-opacity=".5"/><path d="${SY.f4}" fill="#000" fill-opacity=".24"/>`;
-    h += `<path d="${SY.main}${SY.square}" fill="${on(1) ? Y : '#000'}" stroke="${on(1) ? Y : '#000'}" stroke-width="2.4"/>`;
+    const Y = '#FFC20E', W = '#F3F3ED', N = SY.numbers, on = k => n === k, sp = v => String(v).replace(/\B(?=(\d{3})+$)/g, ' ');
+    const fig = SY.house + SY.alley + SY.derb + (n < 2 ? SY.second : '');
+    let h = `<path d="${SY.land}" fill="#242424"/><path d="${fig}" fill="${W}" opacity=".42" filter="url(#frost)"/><path d="${fig}" fill="${W}" fill-opacity=".88"/>`;
+    if (n >= 4) h += `<path d="${SY.f3}" fill="#000" fill-opacity=".5"/><path d="${SY.f4}" fill="#000" fill-opacity=".24"/>`;
     if (n >= 2) h += `<path d="${SY.second}" fill="${on(2) ? Y : '#000'}"/>`;
-    if (n >= 3) h += `<path d="${SY.derb}" fill="${Y}" fill-opacity="${on(3) ? 1 : .6}"/>`;
-    if (n >= 4) h += `<path d="${SY.market}" fill="${on(4) ? Y : W}" stroke="${on(4) ? Y : W}" stroke-width="1"/>` + SY.mosques.map(q => `<circle cx="${q[0]}" cy="${q[1]}" r="${N.anchor_radius_m}" fill="none" stroke="${on(4) ? Y : '#A6A7AB'}" stroke-opacity="${on(4) ? .9 : .45}" stroke-width=".7" stroke-dasharray="3 3"/>`).join('');
-    const t = ['', `MAIN STREETS · A BLOCK ${N.block_m[0]} × ${N.block_m[1]} M`, 'SECOND-ORDER STREETS', 'DERBS · CLOSED', `ANCHORS · MOSQUES · MARKET · R ${N.anchor_radius_m} M`, 'HEIGHTS · 5 · 4 · 3 FLOORS'][n];
+    h += `<path d="${SY.main}${SY.square}" fill="${on(1) ? Y : '#000'}" stroke="${on(1) ? Y : '#000'}" stroke-width="3.2"/>`;
+    if (n >= 3) h += `<path d="${SY.market}" fill="${on(3) ? Y : W}" stroke="${on(3) ? Y : W}" stroke-width="1"/>` + SY.mosques.map(q => `<circle cx="${q[0]}" cy="${q[1]}" r="${N.anchor_radius_m}" fill="none" stroke="${on(3) ? Y : '#A6A7AB'}" stroke-opacity="${on(3) ? .9 : .45}" stroke-width=".7" stroke-dasharray="3 3"/>`).join('');
+    const t = ['', 'MAIN WAYS · EACH PASSES A MOSQUE', 'SECOND WAYS · A JOG AT EVERY CROSSING', `ANCHORS · MOSQUES · ONE MARKET ${sp(N.market_m2)} M² · R ${N.anchor_radius_m} M`, 'HEIGHTS · 5 · 4 · 3 FLOORS'][n];
     return stateSvg(h + sysTag(116, -70, 10, '1:5 000', t));
   }
   const lotLab = (x, y, t) => `<text x="${x}" y="${y}" fill="#A6A7AB" font-family="'Readex Pro',Arial,sans-serif" font-size="3.2" letter-spacing=".5" text-anchor="middle" style="paint-order:stroke;stroke:#000;stroke-width:1.4px">${t}</text>`;
@@ -152,16 +152,17 @@ window.Alt1 = (() => {
     const Y = '#FFC20E', W = '#F3F3ED', B = SY.blk, H = B.houses, hh = 80, ww = hh * 1020 / 666, x0 = B.box[0] + B.box[2] / 2 - ww / 2, y0 = B.box[1] + B.box[3] / 2 - hh / 2;
     const K = [0, 0, 1, 3, 6, 12, H.length][n - 1], K0 = [0, 0, 0, 1, 3, 6, 12][n - 1];
     let h = `<path d="${SY.land}" fill="#242424"/><path d="${SY.grid}" fill="none" stroke="${n === 1 ? Y : '#4A4A4A'}" stroke-width="${n === 1 ? .16 : .1}"/><path d="${SY.main}${SY.square}" fill="#000"/>`;
-    if (n >= 2) h += `<path d="${SY.second}" fill="#000"/><path d="${SY.derb}" fill="${Y}" fill-opacity="${n === 2 ? 1 : .6}"/>`;
+    h += `<path d="${SY.second}" fill="#000"/>`;
+    if (n >= 2) h += `<path d="${SY.alley}" fill="#000"/><path d="${SY.derb}" fill="${Y}" fill-opacity="${n === 2 ? 1 : .6}"/>`;
     H.slice(0, K).forEach((q, k) => { h += `<path d="${q.d}" fill="${k >= K0 ? Y : W}" fill-opacity="${k >= K0 ? 1 : .9}" stroke="#111111" stroke-width=".3"/><path d="${q.p}" fill="#161616"/>`; });
-    const t = ['GRID · ROOM 4 × 4 M', 'LANES · ONE THROUGH · ONE CLOSED', 'A HOUSE · 2 × 3 ROOMS · OPEN HALF ROOM', 'FATHER · SON · SON', 'ONE SIDE OF THE LANE', 'A LANE', `THE BLOCK · ${SY.numbers.block_m[0]} × ${SY.numbers.block_m[1]} M · ${H.length} HOUSES`][n - 1];
+    const t = ['GRID · ROOM 4 × 4 M', 'AN ALLEY THROUGH · A DERB CLOSED · A JOG AFTER 6', 'A HOUSE · 2 × 3 ROOMS · OPEN HALF ROOM', 'FATHER · SON · SON', 'ONE SIDE OF THE LANE', 'A LANE', `THE BLOCK · ${SY.numbers.block_m[0]} × ${SY.numbers.block_m[1]} M · ${H.length} HOUSES`][n - 1];
     return stateSvg(h + sysTag(x0 + 2, y0 + hh - 2.4, 1.5, '1:500', t)).replace('viewBox="100 -720 1020 666"', `viewBox="${x0} ${y0} ${ww} ${hh}"`);
   }
   /* 1:1 000: the same plan, a piece of 300 x 196 m round the middle mosque: lots, derbs, courts as voids */
   function lotSvg() {
     if (!SY) return stateSvg();
     const Y = '#FFC20E', W = '#F3F3ED', c = SY.mk || SY.mosques[0], x0 = Math.round(c[0] - 150), y0 = Math.round(c[1] - 98);
-    const h = `<path d="${SY.land}" fill="#242424"/><path d="${SY.house}" fill="${W}" opacity=".42" filter="url(#frost)"/><path d="${SY.house}" fill="${W}" fill-opacity=".88"/><path d="${SY.patio}" fill="#161616"/><path d="${SY.main}${SY.square}${SY.second}" fill="#000"/><path d="${SY.derb}" fill="${Y}"/><path d="${SY.market}" fill="${W}"/><path d="${SY.walls}" fill="none" stroke="#111111" stroke-width=".32"/>` + lotLab(c[0], c[1] - 14, 'MARKET') + (m => lotLab(m[0], m[1] + 22, 'MOSQUE · SQUARE'))(SY.mosques.slice().sort((p, q) => Math.hypot(p[0] - c[0], p[1] - c[1]) - Math.hypot(q[0] - c[0], q[1] - c[1]))[0]) + sysTag(x0 + 5, y0 + 190, 3.4, '1:1 000', 'LOTS · DERBS · COURTS');
+    const h = `<path d="${SY.land}" fill="#242424"/><path d="${SY.house}" fill="${W}" opacity=".42" filter="url(#frost)"/><path d="${SY.house}" fill="${W}" fill-opacity=".88"/><path d="${SY.patio}" fill="#161616"/><path d="${SY.main}${SY.square}${SY.second}${SY.alley}" fill="#000"/><path d="${SY.derb}" fill="${Y}"/><path d="${SY.market}" fill="${W}"/><path d="${SY.walls}" fill="none" stroke="#111111" stroke-width=".32"/>` + lotLab(c[0], c[1] - 14, 'MARKET') + (m => lotLab(m[0], m[1] + 22, 'MOSQUE · SQUARE'))(SY.mosques.slice().sort((p, q) => Math.hypot(p[0] - c[0], p[1] - c[1]) - Math.hypot(q[0] - c[0], q[1] - c[1]))[0]) + sysTag(x0 + 5, y0 + 190, 3.4, '1:1 000', 'LOTS · DERBS · COURTS');
     return stateSvg(h).replace('viewBox="100 -720 1020 666"', `viewBox="${x0} ${y0} 300 196"`);
   }
   let E = 0, WI = 0, SJ = 0, EDGE = '', EB = null, MQ = [], PL = null, KY = null;
@@ -242,7 +243,7 @@ html[lang=ar] #altMenu button b,html[lang=he] #altMenu button b{font:500 13px/1.
       const dec = a => { let x = a[0], y = a[1]; const o = [fr(x / k, y / k)]; for (let i = 2; i < a.length; i += 2) { x += a[i]; y += a[i + 1]; o.push(fr(x / k, y / k)) } return o };
       const ep = dec(t.layers.edge[0]), edge = pathOf(ep, 1), now = t.layers.now.map(a => pathOf(dec(a))).join('');
       { const xs = ep.map(q => q[0]), ys = ep.map(q => q[1]), x0 = Math.min(...xs) - 70, y0 = Math.min(...ys) - 70; EDGE = edge; EB = [x0, y0, Math.max(...xs) + 70 - x0, Math.max(...ys) + 70 - y0].map(v => +v.toFixed(0)) }
-      Promise.all([fetch('data/beier.json?v=1').then(r => r.json()), fetch('data/alt1_plot.json?v=4').then(r => r.json()), fetch('data/kyn_plan.svg?v=1').then(r => r.text()), fetch('data/inv_state_plan.svg?v=1').then(r => r.text()), fetch('data/alt1_sys.json?v=5').then(r => r.ok ? r.json() : null).catch(() => null)]).then(([b, pl, kt, it, sy]) => { SY = sy; MQ = b.mosques.map(q => fr(q[0], q[1])); PL = pl; { const d = new DOMParser().parseFromString(kt, 'image/svg+xml').documentElement, keep = /^(02|03|04 |05 |15|16 )/, mq = /^14/, o = ['', '', '']; for (const g of d.querySelectorAll('defs,g[id]')) { const id = g.getAttribute('id') || ''; if (g.tagName === 'defs' || keep.test(id)) o[0] += g.outerHTML; else if (mq.test(id)) o[1] += g.outerHTML } for (const g of new DOMParser().parseFromString(it, 'image/svg+xml').documentElement.querySelectorAll('g[id]')) if (/^(13|14|15b)/.test(g.getAttribute('id'))) o[2] += g.outerHTML; KY = o } if (pg && !pg.hidden) { pg.querySelector('.ai').dataset.k = ''; sheet() } }).catch(() => { if (pg && !pg.hidden) { pg.querySelector('.ai').dataset.k = ''; sheet() } });
+      Promise.all([fetch('data/beier.json?v=1').then(r => r.json()), fetch('data/alt1_plot.json?v=4').then(r => r.json()), fetch('data/kyn_plan.svg?v=1').then(r => r.text()), fetch('data/inv_state_plan.svg?v=1').then(r => r.text()), fetch('data/alt1_sys.json?v=6').then(r => r.ok ? r.json() : null).catch(() => null)]).then(([b, pl, kt, it, sy]) => { SY = sy; MQ = b.mosques.map(q => fr(q[0], q[1])); PL = pl; { const d = new DOMParser().parseFromString(kt, 'image/svg+xml').documentElement, keep = /^(02|03|04 |05 |15|16 )/, mq = /^14/, o = ['', '', '']; for (const g of d.querySelectorAll('defs,g[id]')) { const id = g.getAttribute('id') || ''; if (g.tagName === 'defs' || keep.test(id)) o[0] += g.outerHTML; else if (mq.test(id)) o[1] += g.outerHTML } for (const g of new DOMParser().parseFromString(it, 'image/svg+xml').documentElement.querySelectorAll('g[id]')) if (/^(13|14|15b)/.test(g.getAttribute('id'))) o[2] += g.outerHTML; KY = o } if (pg && !pg.hidden) { pg.querySelector('.ai').dataset.k = ''; sheet() } }).catch(() => { if (pg && !pg.hidden) { pg.querySelector('.ai').dataset.k = ''; sheet() } });
       /* relief: of every line, only the runs that fall inside the sheet */
       let rel = '', lev = '';   /* lev: the level of a line, written once at its middle, on the Chabou side only */
       const keep = (run, v) => { if (run.length < 2) return; rel += pathOf(run); const m = run[run.length >> 1]; if (run.length > 7 && m[0] > 70 && m[0] < 1190 && m[1] > -130 && m[1] < 470) lev += `<text x="${m[0].toFixed(0)}" y="${m[1].toFixed(0)}" dy=".35em">${v}</text>` };
@@ -293,7 +294,7 @@ ${lev ? `<g fill="${W}" font-family="Arial,sans-serif" text-anchor="middle" styl
   }
   /* the sheets of alternative 2 (the quarry session's own files; the first is the base, the rest its draft) */
   /* 22.12 about 22:50, her words: «الداتا اللي جمعناها لازم نثبتها انه ليش المقلع وايش لقينا» and «تاريخه»: the first step, the base with one reason lit per press, then its history (prep/alt2_evidence.py) */
-  const B2S = [{ n: ['لماذا هنا', 'why here'], img: Array.from({ length: 12 }, (_, i) => 'alt2_ev_' + String(i + 1).padStart(2, '0') + '.svg?v=1') }, { n: ['الهيكل 1:5 000', 'skeleton 1:5 000'], img: ['alt2_skel.svg?v=6'] }, { n: ['الكتل', 'mass'], img: ['alt2_plan.svg?v=3', 'alt2_mass.svg?v=6'] }, { n: ['المقطع', 'section'], img: ['alt2_sec.svg?v=7'] }, { n: ['التبرير', 'rationale'], img: ['alt2_why.svg?v=6'] }];
+  const B2S = [{ n: ['لماذا هنا', 'why here'], img: Array.from({ length: 12 }, (_, i) => 'alt2_ev_' + String(i + 1).padStart(2, '0') + '.svg?v=2') }, { n: ['الهيكل 1:5 000', 'skeleton 1:5 000'], img: ['alt2_skel.svg?v=7'] }, { n: ['الكتل', 'mass'], img: ['alt2_plan.svg?v=4', 'alt2_mass.svg?v=7'] }, { n: ['المقطع', 'section'], img: ['alt2_sec.svg?v=8'] }, { n: ['التبرير', 'rationale'], img: ['alt2_why.svg?v=7'] }, { n: ['V1 · كتل مرفوعة', 'V1 · lifted'], img: ['alt2_v1_plan.svg?v=1', 'alt2_v1_sec.svg?v=1'] }];
   const ENT = [{ n: ['مبادئ التصميم', 'design principles'], w: [{ pr: 1 }] }, { n: ['البديل 1', 'alternative 1'], w: W1 }, { n: ['البديل 2', 'alternative 2'], d: 1, w: B2S }];
   /* her section A-A in the frame of alternative 2's section (data/alt2_sec.svg: 1440 m wide, 1 unit = 1 m, the true-scale strip stands on y 470), with that sheet's scale bar */
   const SEC = `<svg viewBox="-720 60 1440 450" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Alternative 1: section A-A of the scheme, in the frame and at the scale of alternative 2's section"><image href="data/res_sec_A.svg?v=2" x="-245.5" y="444.2" width="491" height="32.5"/><g stroke="#A6A7AB" stroke-width="1" fill="none" vector-effect="non-scaling-stroke"><path d="M470,494V500H670V494M570,496V500"/></g><g fill="#8C8D91" font-family="Arial,sans-serif" font-size="13" text-anchor="middle"><text x="470" y="488">0</text><text x="570" y="488">100</text><text x="670" y="488">200 m</text><text x="714" y="462" text-anchor="end">z × 1</text></g></svg>`;
