@@ -77,7 +77,7 @@ window.Alt1 = (() => {
     const has = i => (ST[i] || []).length > 0;
     if (TRC < 0) {
       ap.className = 'ap';
-      ap.innerHTML = `<div class="pd" dir="auto">${L('مسودة', 'draft')}</div>` + PR4.map((p, i) => `<div class="pc" data-p="${i}"><div class="pf">${has(i) ? stSvg(i, 1.1) : i === 3 ? '<img alt="" draggable="false" src="data/pr_4_sketch5.svg?v=1">' : prSym(i)}</div><div class="pt" dir="auto"><b>${i + 1}</b>${L(p[0], p[1])}</div></div>`).join('');
+      ap.innerHTML = `<div class="pd" dir="auto">${L('مسودة', 'draft')}</div>` + PR4.map((p, i) => `<div class="pc" data-p="${i}"><div class="pf">${i === 3 ? '<img alt="" draggable="false" src="data/pr_4_sketch5.svg?v=1">' : prSym(i)}</div><div class="pt" dir="auto"><b>${i + 1}</b>${L(p[0], p[1])}</div></div>`).join('');
       ap.onclick = e => { const c = e.target.closest('.pc'); if (!c) return; TRC = +c.dataset.p; prDraw(ap) };
       if (!EDGE) setTimeout(() => { if (pg && !pg.hidden && TRC < 0 && ENT[E].w[WI].pr) prDraw(ap) }, 400);
       return
