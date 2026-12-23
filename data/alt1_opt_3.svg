@@ -358,11 +358,11 @@
 <line x1="1330.8" y1="746.1" x2="1435.8" y2="782.8" stroke="#55534D" stroke-width="6.8" stroke-linecap="square"/>
 <polygon points="1648.2,766.4 1568.2,838.1 1568.2,931.7 1648.2,860.0" fill="#948F80" stroke="#000000" stroke-width="1.4" stroke-linejoin="round"/><polygon points="1440.1,793.3 1568.2,838.1 1568.2,931.7 1440.1,886.9" fill="#C2BBA7" stroke="#000000" stroke-width="1.4" stroke-linejoin="round"/><polygon points="1520.2,721.6 1648.2,766.4 1568.2,838.1 1440.1,793.3" fill="#F4F4F0" stroke="#000000" stroke-width="1.4" stroke-linejoin="round"/>
 <line x1="1629.5" y1="768.8" x2="1563.9" y2="827.6" stroke="#55534D" stroke-width="6.8" stroke-linecap="square"/><line x1="1458.9" y1="790.9" x2="1563.9" y2="827.6" stroke="#55534D" stroke-width="6.8" stroke-linecap="square"/>
-<text x="1480.1" y="653.0" font-family="Bahnschrift, Arial" font-weight="600" font-size="36.24247273155924" fill="#F4F4F0" text-anchor="middle" paint-order="stroke" stroke="#000000" stroke-width="10.6">586</text>
-<text x="1400.1" y="724.7" font-family="Bahnschrift, Arial" font-weight="600" font-size="36.24247273155924" fill="#F4F4F0" text-anchor="middle" paint-order="stroke" stroke="#000000" stroke-width="10.6">587</text>
-<text x="1240.0" y="868.2" font-family="Bahnschrift, Arial" font-weight="600" font-size="36.24247273155924" fill="#F4F4F0" text-anchor="middle" paint-order="stroke" stroke="#000000" stroke-width="10.6">588</text>
-<text x="1400.1" y="724.7" font-family="Bahnschrift, Arial" font-weight="600" font-size="36.24247273155924" fill="#F4F4F0" text-anchor="middle" paint-order="stroke" stroke="#000000" stroke-width="10.6">590</text>
-<text x="1240.0" y="868.2" font-family="Bahnschrift, Arial" font-weight="600" font-size="36.24247273155924" fill="#F4F4F0" text-anchor="middle" paint-order="stroke" stroke="#000000" stroke-width="10.6">591</text>
+<text x="1480.1" y="653.0" font-family="Bahnschrift, Arial" font-weight="600" font-size="36.24247273155924" fill="#F4F4F0" text-anchor="middle" paint-order="stroke" stroke="#000000" stroke-width="10.6">581</text>
+<text x="1400.1" y="724.7" font-family="Bahnschrift, Arial" font-weight="600" font-size="36.24247273155924" fill="#F4F4F0" text-anchor="middle" paint-order="stroke" stroke="#000000" stroke-width="10.6">582</text>
+<text x="1240.0" y="868.2" font-family="Bahnschrift, Arial" font-weight="600" font-size="36.24247273155924" fill="#F4F4F0" text-anchor="middle" paint-order="stroke" stroke="#000000" stroke-width="10.6">583</text>
+<text x="1400.1" y="724.7" font-family="Bahnschrift, Arial" font-weight="600" font-size="36.24247273155924" fill="#F4F4F0" text-anchor="middle" paint-order="stroke" stroke="#000000" stroke-width="10.6">585</text>
+<text x="1240.0" y="868.2" font-family="Bahnschrift, Arial" font-weight="600" font-size="36.24247273155924" fill="#F4F4F0" text-anchor="middle" paint-order="stroke" stroke="#000000" stroke-width="10.6">586</text>
 <text x="70.0" y="132.0" font-family="Bahnschrift, Arial" font-weight="600" font-size="64" fill="#FFC20E" text-anchor="start" >3</text>
 <circle cx="150" cy="118" r="8" fill="#3A3A37"/><circle cx="180" cy="118" r="8" fill="#3A3A37"/><circle cx="210" cy="118" r="8" fill="#FFC20E"/>
 </svg>
