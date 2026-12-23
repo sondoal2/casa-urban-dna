@@ -131,7 +131,7 @@ window.Alt1 = (() => {
      1:1 000 (#lot, a piece round the middle mosque): blocks, derbs, the lots, the courts as voids.
      closer: the 19.12 program drawings run on this plan (prep/alt1_system_draw.py): the general axo, one derb at year 0 / year 1 / later, the three ways of the open half room. */
   let SY = null;
-  const sysTag = (x, y, z, n, t) => `<g font-family="'Readex Pro',Arial,sans-serif" font-size="${z}" letter-spacing="${z * .08}" style="paint-order:stroke;stroke:#000;stroke-width:${z * .4}px"><text x="${x}" y="${y}" fill="#FFC20E" font-weight="600">${n}<tspan dx="${z * .8}" fill="#A6A7AB" font-weight="400">${t}</tspan></text></g>`;
+  const sysTag = (x, y, z, n, t, ar) => `<g class="cap" data-c="#FFC20E" data-a="${n}" data-t="${t}" data-ar="${ar || ''}" font-family="'Readex Pro',Arial,sans-serif" font-size="${z}" letter-spacing="${z * .08}" style="paint-order:stroke;stroke:#000;stroke-width:${z * .4}px"><text x="${x}" y="${y}" fill="#FFC20E" font-weight="600">${n}<tspan dx="${z * .8}" fill="#A6A7AB" font-weight="400">${t}</tspan></text></g>`;
   /* night pass 1 (mother session, on her «شوارع منطقية ازقة منطقية اكثر»): three weights at 1:5 000 and no more: the State's streets (the sheet's own, widest), her MAIN ways (straight, each passes a mosque), her SECOND ways (they step one room aside at every crossing). The alleys and the closed derbs are inside the blocks and show only at the closer scales (#blk, #lot). 1 main ways, 2 second ways, 3 anchors (mosques, the one market, 130 m), 4 heights */
   function sysSvg(n) {
     if (!SY) return stateSvg();
@@ -143,7 +143,7 @@ window.Alt1 = (() => {
        as recorded in the studio log (streets of 16 m and more, no dead ends): her ways are one room wide, 4 m, and the 86 derbs end closed. The article's number was
        NOT found (the regulation here is an 11-page scan), so none is written. Capacity written as it is. */
     if (n === 5) {
-      const G = '#8C8D91', F = "font-family=\"'Readex Pro',Arial,sans-serif\" font-weight=\"600\" text-anchor=\"end\" style=\"paint-order:stroke;stroke:#000;stroke-width:4px\"";
+      const spA = v => String(v).replace(/\B(?=(\d{3})+$)/g, ','), G = '#8C8D91', F = "font-family=\"'Readex Pro',Arial,sans-serif\" font-weight=\"600\" text-anchor=\"end\" style=\"paint-order:stroke;stroke:#000;stroke-width:4px\"";
       const fg = SY.house + SY.alley + SY.derb, tx = (y, t, c, z) => `<text x="1000" y="${y}" fill="${c}" font-size="${z}" letter-spacing="${z * .09}" ${F}>${t}</text>`;
       let q = `<path d="${SY.land}" fill="#242424"/><path d="${fg}" fill="${G}" fill-opacity=".34"/><path d="${SY.second}" fill="#000"/>`;
       q += `<path d="${SY.main}${SY.square}" fill="${W}" stroke="${W}" stroke-width="7"/><path d="${SY.market}" fill="${W}"/>`;
@@ -153,10 +153,10 @@ window.Alt1 = (() => {
       q += `<path d="M880,-84v20M872,-72l8,10l8,-10" fill="none" stroke="${G}" stroke-width="1.6"/><text x="894" y="-66" fill="${G}" font-size="10" letter-spacing="1" font-family="'Readex Pro',Arial,sans-serif" font-weight="600" style="paint-order:stroke;stroke:#000;stroke-width:3px">QUARRY</text>`;
       /* night pass 5: the plan is the hero and the reason sits in the corner («على الزاوية المبرر»). Both lists are off the plan, in the black band at the bottom left
          where every 1:5 000 sheet has its caption: CONNECTED white, LEFT OUT grey, a line each, the capacity under them. The plan is untouched */
-      const cap = (y, a, t, c) => `<text x="116" y="${y}" fill="${c}" font-size="12" letter-spacing=".9" font-family="'Readex Pro',Arial,sans-serif" style="paint-order:stroke;stroke:#000;stroke-width:4px"><tspan font-weight="700">${a}</tspan><tspan dx="9" font-weight="400">${t}</tspan></text>`;
-      q += cap(-100, 'CONNECTED', `MOSQUES ${N.mosques_kept} · MARKET 1 · STATE STREETS · BUS · FAMILIES ${sp(N.families)}`, W)
-        + cap(-84, 'LEFT OUT', `QUARRY · TIN FABRIC · 16 m STREETS: WAYS ${SY.cell} m · NO DEAD ENDS: DERBS ${N.derbs}`, G);
-      return stateSvg(q + sysTag(116, -68, 11, 'YEAR 1', `${sp(N.households_year1)} OF ${sp(N.households_today)} HOUSEHOLDS · FULL ${sp(N.households_full)}`));
+      const cap = (y, a, t, c, ar) => `<text class="cap" data-c="${c}" data-a="${a}" data-t="${t}" data-ar="${ar}" x="116" y="${y}" fill="${c}" font-size="12" letter-spacing=".9" font-family="'Readex Pro',Arial,sans-serif" style="paint-order:stroke;stroke:#000;stroke-width:4px"><tspan font-weight="700">${a}</tspan><tspan dx="9" font-weight="400">${t}</tspan></text>`;
+      q += cap(-100, 'CONNECTED', `MOSQUES ${N.mosques_kept} · MARKET 1 · STATE STREETS · BUS · FAMILIES ${sp(N.families)}`, W, `موصول · ${N.mosques_kept} مساجد · سوق واحد · شوارع الدولة · الباص · ${spA(N.families)} عائلة`)
+        + cap(-84, 'LEFT OUT', `QUARRY · TIN FABRIC · 16 m STREETS: WAYS ${SY.cell} m · NO DEAD ENDS: DERBS ${N.derbs}`, G, `مُخرَج · المقلع · نسيج الصفيح · شوارع 16 م: طرقها ${SY.cell} م · بلا طرق مسدودة: ${N.derbs} درب`);
+      return stateSvg(q + sysTag(116, -68, 11, 'YEAR 1', `${sp(N.households_year1)} OF ${sp(N.households_today)} HOUSEHOLDS · FULL ${sp(N.households_full)}`, `السنة 1 · ${spA(N.households_year1)} من ${spA(N.households_today)} أسرة · عند الامتلاء ${spA(N.households_full)}`));
     }
     const fig = SY.house + SY.alley + SY.derb + (n < 2 ? SY.second : '');
     let h = `<path d="${SY.land}" fill="#242424"/><path d="${fig}" fill="${W}" opacity=".42" filter="url(#frost)"/><path d="${fig}" fill="${W}" fill-opacity=".88"/>`;
@@ -246,7 +246,18 @@ html[lang=ar] #altMenu button b,html[lang=he] #altMenu button b{font:500 13px/1.
 #altPage nav button.no{color:#5c5d60}#altPage nav button:hover{color:#F3F3ED}#altPage nav button.on{color:#FFFFFF;border-bottom-color:#FFFFFF}
 #altPage nav i{width:1px;height:12px;background:#3a3a3a;margin:0 7px}
 @media (max-width:700px){#altPage .as{padding:14px 14px 0}#altPage .ai.g4{grid-template-columns:1fr}#altPage .ap{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 12px}
-#altPage nav{justify-content:flex-start;overflow-x:auto;padding:8px 10px 14px;scrollbar-width:none}}`;
+#altPage nav{justify-content:flex-start;overflow-x:auto;padding:8px 10px 14px;scrollbar-width:none}}
+#altPage .ws{display:contents}#altPage .ac{display:none}
+#altPage.ph .as{padding:10px 10px 0;display:flex;flex-direction:column}
+#altPage.ph .ai{display:block;flex:0 1 auto;min-height:0;height:auto;overflow:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+#altPage.ph .ai img,#altPage.ph .ai svg{width:100%;height:auto}#altPage.ph .ai .wd{max-width:none}
+#altPage.ph .ai svg .cap{display:none}
+#altPage.ph .ac{display:block;flex:none;padding:8px 2px 4px;font:400 12px/1.55 ${F};color:#A6A7AB}#altPage.ph .ac:empty{display:none}
+#altPage.ph .ac p{margin:0}#altPage.ph .ac b{font-weight:600;margin-inline-end:.6em}
+#altPage.ph nav{justify-content:space-between;overflow:hidden;padding:6px 6px 12px;gap:0}
+#altPage.ph nav .ws{display:flex;flex:1 1 auto;min-width:0;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+#altPage.ph nav .ws::-webkit-scrollbar,#altPage.ph .ai::-webkit-scrollbar{display:none}
+#altPage.ph nav button{flex:none;padding:9px 9px}#altPage.ph nav button.t{padding:9px 8px 9px 4px}#altPage.ph nav i{display:none}`;
   document.head.appendChild(css);
 
   /* atlas metres -> her frame (the karyan square lies flat), y down for the screen */
@@ -316,26 +327,47 @@ ${lev ? `<g fill="${W}" font-family="Arial,sans-serif" text-anchor="middle" styl
   }
   /* the sheets of alternative 2 (the quarry session's own files; the first is the base, the rest its draft) */
   /* 22.12 about 22:50, her words: «الداتا اللي جمعناها لازم نثبتها انه ليش المقلع وايش لقينا» and «تاريخه»: the first step, the base with one reason lit per press, then its history (prep/alt2_evidence.py) */
-  const B2S = [{ n: ['لماذا هنا', 'why here'], img: Array.from({ length: 12 }, (_, i) => 'alt2_ev_' + String(i + 1).padStart(2, '0') + '.svg?v=3') }, { n: ['الهيكل 1:5 000', 'skeleton 1:5 000'], img: ['alt2_skel.svg?v=9'] }, { n: ['الكتل', 'mass'], img: ['alt2_plan.svg?v=6', 'alt2_mass.svg?v=8'] }, { n: ['المقطع', 'section'], img: ['alt2_sec.svg?v=11'] }, { n: ['التبرير', 'rationale'], img: ['alt2_why.svg?v=9'] }, { n: ['خيارات', 'options'], img: ['alt2_v1_plan.svg?v=4', 'alt2_v1_sec.svg?v=5', 'alt2_v2_plan.svg?v=3', 'alt2_v2_sec.svg?v=4', 'alt2_v3_plan.svg?v=3', 'alt2_v3_sec.svg?v=3', 'alt2_v4_plan.svg?v=2', 'alt2_v4_sec.svg?v=2'] }];
+  const B2S = [{ n: ['لماذا هنا', 'why here'], img: Array.from({ length: 12 }, (_, i) => 'alt2_ev_' + String(i + 1).padStart(2, '0') + '.svg?v=3') }, { n: ['الهيكل 1:5 000', 'skeleton 1:5 000'], img: ['alt2_skel.svg?v=11'] }, { n: ['الكتل', 'mass'], img: ['alt2_plan.svg?v=6', 'alt2_mass.svg?v=8'] }, { n: ['المقطع', 'section'], img: ['alt2_sec.svg?v=11'] }, { n: ['التبرير', 'rationale'], img: ['alt2_why.svg?v=9'] }, { n: ['خيارات', 'options'], img: ['alt2_v1_plan.svg?v=4', 'alt2_v1_sec.svg?v=5', 'alt2_v2_plan.svg?v=3', 'alt2_v2_sec.svg?v=4', 'alt2_v3_plan.svg?v=3', 'alt2_v3_sec.svg?v=3', 'alt2_v4_plan.svg?v=2', 'alt2_v4_sec.svg?v=2'] }];
   const ENT = [{ n: ['مبادئ التصميم', 'design principles'], w: [{ pr: 1 }] }, { n: ['البديل 1', 'alternative 1'], w: W1 }, { n: ['البديل 2', 'alternative 2'], d: 1, w: B2S }];
   /* her section A-A in the frame of alternative 2's section (data/alt2_sec.svg: 1440 m wide, 1 unit = 1 m, the true-scale strip stands on y 470), with that sheet's scale bar */
   const SEC = `<svg viewBox="-720 60 1440 450" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Alternative 1: section A-A of the scheme, in the frame and at the scale of alternative 2's section"><image href="data/res_sec_A.svg?v=2" x="-245.5" y="444.2" width="491" height="32.5"/><g stroke="#A6A7AB" stroke-width="1" fill="none" vector-effect="non-scaling-stroke"><path d="M470,494V500H670V494M570,496V500"/></g><g fill="#8C8D91" font-family="Arial,sans-serif" font-size="13" text-anchor="middle"><text x="470" y="488">0</text><text x="570" y="488">100</text><text x="670" y="488">200 m</text><text x="714" y="462" text-anchor="end">z × 1</text></g></svg>`;
   /* every sheet of the open entry in one line: [word, sheet] */
   const flat = () => { const o = []; ENT[E].w.forEach((w, i) => { if (w.pr) o.push([i, 0]); else w.img.forEach((x, j) => o.push([i, j])) }); return o };
+  /* night pass 6 of the mother session (23.12), the shell on a phone, by device rule (narrow, or touch and not wide), never by shrinking type; a laptop is untouched.
+     1 the bar always fits: the entry's name, back, forward and close stand still, the words between them are one row that slides under the finger, the current word in view.
+     2 the sheet uses the height: a drawing fills the width and sits at the top; a wide one (wider than 1.7 : 1, the sections) takes the height and is panned sideways.
+     3 the captions of a drawing (every element of class cap: its words are in data-a, data-t, data-ar) leave the drawing and are page text under it, through Locale.
+       A word of ENT may also carry cap: { <sheet index>: [[ar, en, colour], …] } for drawings that are image files (the quarry session's sheets) */
+  const PH = () => matchMedia('(max-width:700px)').matches || (matchMedia('(pointer:coarse)').matches && matchMedia('(max-width:900px)').matches);
+  function phone() {
+    const ai = pg.querySelector('.ai'); let ac = pg.querySelector('.ac');
+    if (!ac) { ac = document.createElement('div'); ac.className = 'ac'; ac.dir = 'auto'; ai.after(ac) }
+    ai.querySelectorAll('.wd').forEach(x => { x.classList.remove('wd'); x.style.width = x.style.height = '' });
+    if (!pg.classList.contains('ph') || ai.hidden) { ac.innerHTML = ''; return }
+    const w = ENT[E].w[WI], line = (c, ar, en) => `<p style="color:${c}">${L(ar || en, en)}</p>`;
+    ac.innerHTML = [...ai.querySelectorAll('svg .cap')].map(g => line(g.dataset.c === '#FFC20E' ? '#A6A7AB' : g.dataset.c, g.dataset.ar, `<b${g.dataset.c === '#FFC20E' ? ' style="color:#FFC20E"' : ''}>${g.dataset.a}</b>${g.dataset.t}`)).join('')
+      + ((w.cap && w.cap[SJ]) || []).map(q => line(q[2] || '#A6A7AB', q[0], q[1])).join('');
+    const els = [...ai.children]; if (els.length !== 1) return;
+    const el = els[0], wide = r => { if (!(r > 1.7)) return; const as = ai.parentNode, H = Math.round(Math.max(180, Math.min(as.clientHeight - ac.offsetHeight - 12, innerHeight * .56))); el.classList.add('wd'); el.style.height = H + 'px'; el.style.width = Math.round(H * r) + 'px' };
+    if (el.tagName === 'IMG') { if (el.complete && el.naturalHeight) wide(el.naturalWidth / el.naturalHeight); else el.addEventListener('load', () => { if (el.isConnected && pg.classList.contains('ph')) wide(el.naturalWidth / el.naturalHeight) }, { once: true }) }
+    else if (el.viewBox && el.viewBox.baseVal && el.viewBox.baseVal.height) wide(el.viewBox.baseVal.width / el.viewBox.baseVal.height);
+  }
   function sheet() {
     const w = ENT[E].w[WI], ad = pg.querySelector('.ad'), ai = pg.querySelector('.ai'), ap = pg.querySelector('.ap');
+    pg.classList.toggle('ph', PH());
     ad.hidden = true; ai.hidden = !!w.pr; ap.hidden = !w.pr;
     /* a frame per point: empty, it waits for her sketch; under it the point and where it came from */
-    if (w.pr) { prDraw(ap); return }
+    if (w.pr) { prDraw(ap); phone(); return }
     const a = [].concat(w.img[SJ] || []), k = a.join('|');
-    if (ai.dataset.k !== k) { ai.dataset.k = k; ai.className = 'ai b' + (a.length > 1 ? ' g4' : ''); ai.innerHTML = a.map(x => x === '#state' ? stateSvg() : x === '#sec' ? SEC : x.slice(0, 4) === '#sys' ? sysSvg(+x.slice(4)) : x === '#lot' ? lotSvg() : x.slice(0, 4) === '#blk' ? blkSvg(+x.slice(4)) : `<img alt="" draggable="false" src="data/${x}">`).join('') }
+    if (ai.dataset.k !== k) { ai.dataset.k = k; ai.className = 'ai b' + (a.length > 1 ? ' g4' : ''); ai.innerHTML = a.map(x => x === '#state' ? stateSvg() : x === '#sec' ? SEC : x.slice(0, 4) === '#sys' ? sysSvg(+x.slice(4)) : x === '#lot' ? lotSvg() : x.slice(0, 4) === '#blk' ? blkSvg(+x.slice(4)) : `<img alt="" draggable="false" src="data/${x}">`).join(''); ai.scrollLeft = ai.scrollTop = 0 }
+    phone();
   }
   function nav() {
     const e = ENT[E], f = flat(), at = f.findIndex(q => q[0] === WI && q[1] === SJ);
-    pg.querySelector('nav').innerHTML = `<button type="button" class="t" dir="auto" data-c="m">${L(e.n[0], e.n[1])}${e.d ? ' · ' + L('مسودة', 'draft') : ''}</button><button type="button" data-c="p"${at <= 0 ? ' class="no"' : ''}>‹</button>`
+    pg.querySelector('nav').innerHTML = `<button type="button" class="t" dir="auto" data-c="m">${L(e.n[0], e.n[1])}${e.d ? ' · ' + L('مسودة', 'draft') : ''}</button><button type="button" data-c="p"${at <= 0 ? ' class="no"' : ''}>‹</button><span class="ws">`
       + e.w.map((w, i) => w.n ? `<button type="button" dir="auto" data-c="${i}"${i === WI ? ' class="on"' : w.img.length ? '' : ' class="no"'}>${L(w.n[0], w.n[1])}</button>` : '').join('')
-      + `<button type="button" data-c="n"${at >= f.length - 1 ? ' class="no"' : ''}>›</button><i></i><button type="button" data-c="x">✕</button>`;
-    const o = pg.querySelector('nav .on'); if (o && innerWidth <= 700) o.scrollIntoView({ inline: 'center', block: 'nearest' });
+      + `</span><button type="button" data-c="n"${at >= f.length - 1 ? ' class="no"' : ''}>›</button><i></i><button type="button" data-c="x">✕</button>`;
+    const o = pg.querySelector('nav .on'), ws = pg.querySelector('nav .ws'); if (o && ws && pg.classList.contains('ph')) { const a = o.getBoundingClientRect(), b = ws.getBoundingClientRect(); ws.scrollLeft += a.left - b.left - (b.width - a.width) / 2 }
   }
   /* the list of the header word, in the language of the site's section lists; it opens under the header word, and above the entry's name at the foot of the page */
   let mn = null;
@@ -378,7 +410,7 @@ ${lev ? `<g fill="${W}" font-family="Arial,sans-serif" text-anchor="middle" styl
   function step(d) { const f = flat(), q = f[f.findIndex(q => q[0] === WI && q[1] === SJ) + d]; if (q) show(E, q[0], q[1]) }
   function open(e, w, j) { if (!pg) build(); try { window.SecMenu && SecMenu.close() } catch (x) { } menuClose(); pg.hidden = false; show(e, w, j) }
   function close() { menuClose(); if (pg) pg.hidden = true }
-  addEventListener('resize', () => { if (pg && !pg.hidden) fit() });
+  addEventListener('resize', () => { if (pg && !pg.hidden) { fit(); const was = pg.classList.contains('ph'); pg.classList.toggle('ph', PH()); phone(); if (was !== pg.classList.contains('ph')) nav() } });
 
   /* the word in the header, after KARYAN; kept there if the header is rebuilt, and it follows the language */
   function word() {
