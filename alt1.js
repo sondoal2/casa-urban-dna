@@ -31,7 +31,7 @@ window.Alt1 = (() => {
       'estranged in the new place': 'זרות במקום החדש', 'staying to escape the city': 'נשארים כדי לברוח מהעיר', 'transport, near work': 'תחבורה וקרבה לעבודה',
       'a city within a city': 'עיר בתוך עיר', 'the Islamic city': 'העיר האסלאמית', 'women and the semi-private': 'נשים והחצי־פרטי',
       'one concentrated market': 'שוק מרוכז אחד', 'shops of the residents': 'חנויות של התושבים', 'building around the karyan': 'בנייה סביב הקריאן',
-      'stigma, an aesthetic answer': 'סטיגמה, מענה אסתטי', 'talk with R. Beier': 'שיחה עם ר. בייר', 'the tutors': 'המנחים', 'rules': 'כללים', 'draft': 'טיוטה', 'why here': 'למה כאן', 'V1 · lifted': 'V1 · מסות מורמות', 'V2 · cliff homes': 'V2 · בתי המצוק', 'V3 · bridges': 'V3 · גשרים מיושבים', 'program': 'פרוגרמה', 'design principles': 'עקרונות התכנון', 'alternative 1': 'חלופה 1', 'alternative 2': 'חלופה 2', 'near': 'קרוב', 'thresholds': 'ספים', 'stigma': 'סטיגמה' };
+      'stigma, an aesthetic answer': 'סטיגמה, מענה אסתטי', 'talk with R. Beier': 'שיחה עם ר. בייר', 'the tutors': 'המנחים', 'rules': 'כללים', 'draft': 'טיוטה', 'why here': 'למה כאן', 'V1 · lifted': 'V1 · מסות מורמות', 'V2 · cliff homes': 'V2 · בתי המצוק', 'V3 · bridges': 'V3 · גשרים מיושבים', 'V4 · high edge': 'V4 · שוליים גבוהים', 'program': 'פרוגרמה', 'design principles': 'עקרונות התכנון', 'alternative 1': 'חלופה 1', 'alternative 2': 'חלופה 2', 'near': 'קרוב', 'thresholds': 'ספים', 'stigma': 'סטיגמה' };
     if (window.Locale && Locale.extendHe && Locale.he) { const add = {}; for (const k in HE) if (Locale.he(k) === k) add[k] = HE[k]; Locale.extendHe(add) } }
 
   /* 22.12 about 22:50, her words: «مبادئ التصميم هي المدخل لان البديلين يعتمدن عليه ثم بديل 1 و 2 لكل واحد زر مختلف لكل واحد منهن لديه المطلوب من الاساتذة بدون مليون زر … والتبديل يكون بالضغط مع امكانية العودة من سهم للخلف وسهم للامام»; earlier that night: not the two alternatives side by side, they belong inside the header word's list, like the KARYAN and MAPPING lists. So the header word opens a list in the site's own menu language (secmenu.js #secMenu): design principles, alternative 1, alternative 2. An alternative holds only what Unit 03 asks: skeleton 1:5 000, mass, section, rationale. Inside an entry: a press on the drawing = the next sheet, one arrow back, one arrow forward. The side-by-side sheet and the «position» word are no longer a way in. The lists of sheets are in ENT, below the sheets of alternative 2 */
@@ -121,7 +121,7 @@ window.Alt1 = (() => {
      mass = one block on its own (#blk1 … #blk7: the grid, the lanes, the houses laid on the grid one by one), the piece round the mosque and the market, the whole land, the 19.12 program drawings run on this plan (general, then the derb year 0 / year 1 / later = the timeline), the open half room, the counts;
      section. */
   const W1 = [
-    { n: ['التبرير', 'rationale'], img: ['kyn_plan.svg?v=1', '#state', 'res_rule_1.svg?v=5', 'res_rule_2.svg?v=5', 'res_rule_3.svg?v=5', 'res_rule_4.svg?v=5'] },
+    { n: ['التبرير', 'rationale'], img: ['kyn_plan.svg?v=1', '#state', 'res_rule_1.svg?v=5', 'res_rule_2.svg?v=5', 'res_rule_3.svg?v=5', 'res_rule_4.svg?v=5', '#sys5'] },
     { n: ['الهيكل 1:5 000', 'skeleton 1:5 000'], img: ['#sys1', '#sys2', '#sys3', '#sys4'] },
     { n: ['الكتل', 'mass'], img: ['#blk1', '#blk2', '#blk3', '#blk4', '#blk5', '#blk6', '#blk7', '#lot', 'alt1_mass.png?v=4', 'alt1_program_axo.svg?v=2', 'alt1_prog_close_0.svg?v=4', 'alt1_prog_close_1.svg?v=4', 'alt1_prog_close_2.svg?v=4', 'alt1_opt_1.svg?v=4', 'alt1_opt_2.svg?v=4', 'alt1_opt_3.svg?v=4', 'alt1_why.svg?v=4'] },
     { n: ['المقطع', 'section'], img: ['alt1_sec.svg?v=15'] }
@@ -136,6 +136,25 @@ window.Alt1 = (() => {
   function sysSvg(n) {
     if (!SY) return stateSvg();
     const Y = '#FFC20E', W = '#F3F3ED', N = SY.numbers, on = k => n === k, sp = v => String(v).replace(/\B(?=(\d{3})+$)/g, ' ');
+    /* #sys5, the last click of the rationale (night pass 4 of the mother session; Unit 03: a rationale names what is CONNECTED and what is LEFT OUT). Same grammar as
+       alternative 2's rationale sheet (prep/alt2_solid.py): white = connected, grey = left out, the two words and their lists top right, rings of 24 m on the anchors.
+       Connected: the mosques that stay (5 on this land; Beier maps 6), the one market, the State's streets, the bus stop on the north (alternative 2's point 525, -640),
+       the families inside the block (a count: not drawable at 1:5 000). Left out: the quarry (off this sheet, south), the tin fabric itself, and the State's street rule
+       as recorded in the studio log (streets of 16 m and more, no dead ends): her ways are one room wide, 4 m, and the 86 derbs end closed. The article's number was
+       NOT found (the regulation here is an 11-page scan), so none is written. Capacity written as it is. */
+    if (n === 5) {
+      const G = '#8C8D91', F = "font-family=\"'Readex Pro',Arial,sans-serif\" font-weight=\"600\" text-anchor=\"end\" style=\"paint-order:stroke;stroke:#000;stroke-width:4px\"";
+      const fg = SY.house + SY.alley + SY.derb, tx = (y, t, c, z) => `<text x="1000" y="${y}" fill="${c}" font-size="${z}" letter-spacing="${z * .09}" ${F}>${t}</text>`;
+      let q = `<path d="${SY.land}" fill="#242424"/><path d="${fg}" fill="${G}" fill-opacity=".34"/><path d="${SY.second}" fill="#000"/>`;
+      q += `<path d="${SY.main}${SY.square}" fill="${W}" stroke="${W}" stroke-width="7"/><path d="${SY.market}" fill="${W}"/>`;
+      q += `<g fill="none" stroke="${W}" stroke-width="1.6">` + SY.mosques.map(m => `<circle cx="${m[0]}" cy="${m[1]}" r="24"/>`).join('') + `<circle cx="525" cy="-640" r="24"/></g><circle cx="525" cy="-640" r="7" fill="#000" stroke="${W}" stroke-width="2"/>`;
+      q += `<text x="525" y="-672" fill="${W}" font-size="10" letter-spacing="1" text-anchor="middle" font-family="'Readex Pro',Arial,sans-serif" font-weight="600" style="paint-order:stroke;stroke:#000;stroke-width:3px">BUS</text>`;
+      q += `<text x="${SY.mk[0]}" y="${SY.mk[1] + 3}" fill="#000" font-size="9" letter-spacing="1" text-anchor="middle" font-family="'Readex Pro',Arial,sans-serif" font-weight="600">MARKET</text>`;
+      q += `<path d="M600,-84v20M592,-72l8,10l8,-10" fill="none" stroke="${G}" stroke-width="1.6"/><text x="614" y="-66" fill="${G}" font-size="10" letter-spacing="1" font-family="'Readex Pro',Arial,sans-serif" font-weight="600" style="paint-order:stroke;stroke:#000;stroke-width:3px">QUARRY</text>`;
+      q += tx(-700, `MOSQUES ${N.mosques_kept} · MARKET 1 · STATE STREETS · BUS · FAMILIES ${sp(N.families)}`, W, 11) + tx(-680, 'CONNECTED', W, 15) + tx(-660, 'LEFT OUT', G, 15)
+        + tx(-643, `QUARRY · TIN FABRIC · 16 m STREETS: WAYS ${SY.cell} m · NO DEAD ENDS: DERBS ${N.derbs}`, G, 11);
+      return stateSvg(q + sysTag(116, -70, 10, 'YEAR 1', `${sp(N.households_year1)} OF ${sp(N.households_today)} HOUSEHOLDS · FULL ${sp(N.households_full)}`));
+    }
     const fig = SY.house + SY.alley + SY.derb + (n < 2 ? SY.second : '');
     let h = `<path d="${SY.land}" fill="#242424"/><path d="${fig}" fill="${W}" opacity=".42" filter="url(#frost)"/><path d="${fig}" fill="${W}" fill-opacity=".88"/>`;
     if (n >= 4) h += `<path d="${SY.f3}" fill="#000" fill-opacity=".5"/><path d="${SY.f4}" fill="#000" fill-opacity=".24"/>`;
@@ -294,7 +313,7 @@ ${lev ? `<g fill="${W}" font-family="Arial,sans-serif" text-anchor="middle" styl
   }
   /* the sheets of alternative 2 (the quarry session's own files; the first is the base, the rest its draft) */
   /* 22.12 about 22:50, her words: «الداتا اللي جمعناها لازم نثبتها انه ليش المقلع وايش لقينا» and «تاريخه»: the first step, the base with one reason lit per press, then its history (prep/alt2_evidence.py) */
-  const B2S = [{ n: ['لماذا هنا', 'why here'], img: Array.from({ length: 12 }, (_, i) => 'alt2_ev_' + String(i + 1).padStart(2, '0') + '.svg?v=2') }, { n: ['الهيكل 1:5 000', 'skeleton 1:5 000'], img: ['alt2_skel.svg?v=8'] }, { n: ['الكتل', 'mass'], img: ['alt2_plan.svg?v=5', 'alt2_mass.svg?v=7'] }, { n: ['المقطع', 'section'], img: ['alt2_sec.svg?v=10'] }, { n: ['التبرير', 'rationale'], img: ['alt2_why.svg?v=7'] }, { n: ['V1 · كتل مرفوعة', 'V1 · lifted'], img: ['alt2_v1_plan.svg?v=2', 'alt2_v1_sec.svg?v=3'] }, { n: ['V2 · بيوت الجرف', 'V2 · cliff homes'], img: ['alt2_v2_plan.svg?v=1', 'alt2_v2_sec.svg?v=2'] }, { n: ['V3 · جسور مسكونة', 'V3 · bridges'], img: ['alt2_v3_plan.svg?v=1', 'alt2_v3_sec.svg?v=1'] }];
+  const B2S = [{ n: ['لماذا هنا', 'why here'], img: Array.from({ length: 12 }, (_, i) => 'alt2_ev_' + String(i + 1).padStart(2, '0') + '.svg?v=2') }, { n: ['الهيكل 1:5 000', 'skeleton 1:5 000'], img: ['alt2_skel.svg?v=9'] }, { n: ['الكتل', 'mass'], img: ['alt2_plan.svg?v=6', 'alt2_mass.svg?v=8'] }, { n: ['المقطع', 'section'], img: ['alt2_sec.svg?v=11'] }, { n: ['التبرير', 'rationale'], img: ['alt2_why.svg?v=8'] }, { n: ['V1 · كتل مرفوعة', 'V1 · lifted'], img: ['alt2_v1_plan.svg?v=3', 'alt2_v1_sec.svg?v=4'] }, { n: ['V2 · بيوت الجرف', 'V2 · cliff homes'], img: ['alt2_v2_plan.svg?v=2', 'alt2_v2_sec.svg?v=3'] }, { n: ['V3 · جسور مسكونة', 'V3 · bridges'], img: ['alt2_v3_plan.svg?v=2', 'alt2_v3_sec.svg?v=2'] }, { n: ['V4 · حافة عالية', 'V4 · high edge'], img: ['alt2_v4_plan.svg?v=1', 'alt2_v4_sec.svg?v=1'] }];
   const ENT = [{ n: ['مبادئ التصميم', 'design principles'], w: [{ pr: 1 }] }, { n: ['البديل 1', 'alternative 1'], w: W1 }, { n: ['البديل 2', 'alternative 2'], d: 1, w: B2S }];
   /* her section A-A in the frame of alternative 2's section (data/alt2_sec.svg: 1440 m wide, 1 unit = 1 m, the true-scale strip stands on y 470), with that sheet's scale bar */
   const SEC = `<svg viewBox="-720 60 1440 450" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Alternative 1: section A-A of the scheme, in the frame and at the scale of alternative 2's section"><image href="data/res_sec_A.svg?v=2" x="-245.5" y="444.2" width="491" height="32.5"/><g stroke="#A6A7AB" stroke-width="1" fill="none" vector-effect="non-scaling-stroke"><path d="M470,494V500H670V494M570,496V500"/></g><g fill="#8C8D91" font-family="Arial,sans-serif" font-size="13" text-anchor="middle"><text x="470" y="488">0</text><text x="570" y="488">100</text><text x="670" y="488">200 m</text><text x="714" y="462" text-anchor="end">z × 1</text></g></svg>`;
