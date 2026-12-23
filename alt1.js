@@ -58,6 +58,8 @@ window.Alt1 = (() => {
   let ST = {}; try { ST = JSON.parse(localStorage.getItem(SK) || '{}') || {} } catch (x) { }
   const stSave = () => { try { localStorage.setItem(SK, JSON.stringify(ST)) } catch (x) { } };
   let TRC = -1; const TOOL = false;
+  /* 23.12 about 16:40: frames 1 and 2 show the sheets made by the alternative 2 session (prep/pr_plans.py) in place of the white line symbols, her words on those: «لازم نكون انظف وادق»; frame 4 keeps the facade sketch */
+  const PIM = ['pr_1_near.svg?v=1', 'pr_2_city.svg?v=1', '', 'pr_4_sketch5.svg?v=1'];
   /* a drawn line: points closer than 3 units dropped, one pass of 1-2-1 averaging, then curves through the middles (no corners) */
   const sm = pts => {
     const f = q => q[0].toFixed(1) + ',' + q[1].toFixed(1), z = pts[pts.length - 1]; let q = [pts[0]];
@@ -77,9 +79,17 @@ window.Alt1 = (() => {
     const has = i => (ST[i] || []).length > 0;
     if (TRC < 0) {
       ap.className = 'ap';
-      ap.innerHTML = `<div class="pd" dir="auto">${L('مسودة', 'draft')}</div>` + PR4.map((p, i) => `<div class="pc" data-p="${i}"><div class="pf">${i === 3 ? '<img alt="" draggable="false" src="data/pr_4_sketch5.svg?v=1">' : prSym(i)}</div><div class="pt" dir="auto"><b>${i + 1}</b>${L(p[0], p[1])}</div></div>`).join('');
+      ap.innerHTML = `<div class="pd" dir="auto">${L('مسودة', 'draft')}</div>` + PR4.map((p, i) => `<div class="pc" data-p="${i}"><div class="pf">${PIM[i] ? '<img alt="" draggable="false" src="data/' + PIM[i] + '">' : prSym(i)}</div><div class="pt" dir="auto"><b>${i + 1}</b>${L(p[0], p[1])}</div></div>`).join('');
       /* 23.12, her words: «اه خلص حط النسخة الاخيرة»: the sketch stays as the drawing of frame 4, and as she said on 23.12 00:10 («بعدين نلغي الاداة ونلغي الصورة») the drawing tool and the photos are off. TOOL = true brings both back; her strokes are still in her browser's storage */
-      ap.onclick = TOOL ? e => { const c = e.target.closest('.pc'); if (!c) return; TRC = +c.dataset.p; prDraw(ap) } : null;
+      ap.onclick = TOOL ? e => { const c = e.target.closest('.pc'); if (!c) return; TRC = +c.dataset.p; prDraw(ap) } : e => {
+        /* 23.12 about 16:40, her words: «المبادئ صفحة وحدة لكن نضغط تتقرب الباقي يصير blur ضغطة خارج الاطار تطلعني مش ضروري x». A click on a frame brings a large copy of it to the middle and blurs the four; a click anywhere else takes it away */
+        const z = ap.querySelector('.pz'), c = e.target.closest('.pc');
+        if (z) { if (!e.target.closest('.pz')) { z.remove(); ap.classList.remove('zz') } return }
+        if (!c) return;
+        /* 23.12 about 17:00, her words: «الصور وين» «اقصد عشان انا ارسم»: frames 3 and 4 are the two she draws herself over photos, so a click on them opens the photo with the drawing tool again; 1 and 2 come close */
+        /* 23.12 17:05, her words: «لاااء ما برسم بالموقع برسم بالايباد»: no drawing tool on the site, all four frames only come close; the photos went to her as a zip on the Desktop */
+        const n = c.cloneNode(true); n.className = 'pz'; ap.appendChild(n); ap.classList.add('zz')
+      };
       if (!EDGE) setTimeout(() => { if (pg && !pg.hidden && TRC < 0 && ENT[E].w[WI].pr) prDraw(ap) }, 400);
       return
     }
@@ -229,7 +239,7 @@ window.Alt1 = (() => {
 #altPage .ts img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.38;user-select:none;pointer-events:none;-webkit-user-drag:none}
 #altPage .ts svg{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair;-webkit-user-select:none;user-select:none}
 #altPage .tm{display:flex;gap:4px;color:#8C8D91;font:400 16px ${F};user-select:none;-webkit-user-select:none}#altPage .tm span{cursor:pointer;min-width:38px;height:38px;display:flex;align-items:center;justify-content:center}
-#altPage .pd{grid-column:1/-1;color:#5c5d60;font:400 11px ${F}}#altPage .pc{cursor:default}#altPage .pf svg,#altPage .pf img{display:block;width:100%;height:100%}
+#altPage .pd{grid-column:1/-1;color:#5c5d60;font:400 11px ${F}}#altPage .pc{cursor:pointer;transition:filter .25s,opacity .25s}#altPage .ap.zz .pc,#altPage .ap.zz .pd{filter:blur(9px);opacity:.4}#altPage .ap{position:relative}#altPage .pz{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(100%,calc((100vh - 190px)*1.333));z-index:3;display:flex;flex-direction:column}#altPage .pf svg,#altPage .pf img{display:block;width:100%;height:100%}
 #altPage .pc{display:flex;flex-direction:column;justify-content:center;min-width:0;min-height:0}
 #altPage .pf{width:100%;aspect-ratio:4/3;flex:0 1 auto;min-height:0}#altPage .pf.e{border:1px dashed rgba(243,243,237,.55)}
 #altPage .pt,#altPage .ps{flex:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
