@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>alternative 2 · process</title>
+<!-- 25.12.2026 (mother session). Her words: «حاليا ارفع بنفس الترتيب حتى لو فاضي وما في دليل عشان ما اضيع ... والمصادر مثلا البحوث حط الرابط او الصور».
+     Alternative 2 as a click-by-click sequence in HER nine points (studio CONTEXT.md, 25.12). What exists is shown; what is missing is a white dashed frame.
+     A source with "?" was reported by a reader and NOT yet checked on the original. Nothing here is a design decision: it is the skeleton of the argument. -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@400;500;600&family=Readex+Pro:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;height:100%;background:#000;color:#F3F3ED;font-family:'Readex Pro','Noto Kufi Arabic',Arial,sans-serif;overflow:hidden}
+#w{position:absolute;inset:0;display:flex;flex-direction:column;padding:2.2vh 5vw 1.4vh}
+#h{display:flex;align-items:baseline;gap:14px;flex:0 0 auto}
+#n{font-weight:300;font-size:13px;letter-spacing:2px;opacity:.55}
+#t{font-weight:600;font-size:clamp(20px,3.2vw,40px);letter-spacing:4px}
+#g{flex:1 1 0;min-height:0;display:grid;gap:12px;padding:1.6vh 0;grid-auto-rows:minmax(0,1fr);overflow:hidden}
+.c{position:relative;min-width:0;min-height:0;display:flex;align-items:flex-end;justify-content:flex-start;overflow:hidden;background:#0b0b0b}
+.c img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(1.08);cursor:zoom-in}
+.c.sv img{object-fit:contain;background:#000;filter:none}
+.c.e{background:none;border:1px dashed rgba(243,243,237,.6);align-items:center;justify-content:center;text-align:center}
+.c.k{background:none;border:1px solid rgba(243,243,237,.28);align-items:center;justify-content:center;text-align:center}
+.l{position:relative;z-index:1;font-size:11px;letter-spacing:2px;font-weight:500;padding:8px 10px;line-height:1.5}
+.c img+.l{background:linear-gradient(transparent,rgba(0,0,0,.82));width:100%;box-sizing:border-box;padding-top:22px}
+.e .l{opacity:.75}
+a{color:#F3F3ED;text-decoration:none;border-bottom:1px solid rgba(243,243,237,.5)}
+.q{opacity:.5}
+#s{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3vh;text-align:center;padding:0 8vw}
+#s .ar{font-family:'Noto Kufi Arabic','Readex Pro',sans-serif;font-weight:600;font-size:clamp(26px,5.2vw,72px);line-height:1.5;direction:rtl}
+#s .en{font-weight:300;font-size:clamp(12px,1.3vw,17px);letter-spacing:4px;opacity:.6}
+#b{flex:0 0 auto;display:flex;align-items:center;justify-content:center;gap:16px;height:34px;user-select:none}
+#b span{cursor:pointer;font-size:11px;letter-spacing:2px;opacity:.35;padding:6px 2px}
+#b span.on{opacity:1;border-bottom:1px solid #F3F3ED}
+#b i{font-style:normal;cursor:pointer;opacity:.6;padding:6px 10px;font-size:15px}
+#z{position:fixed;inset:0;background:#000;display:none;align-items:center;justify-content:center;z-index:9;cursor:zoom-out}
+#z img{max-width:96vw;max-height:96vh}
+@media (max-width:700px){#w{padding:10px 12px 4px}#g{gap:6px;overflow:auto;grid-template-columns:1fr 1fr!important;grid-auto-rows:26vh}#b span{display:none}#b span.on{display:inline}}
+</style></head><body>
+<div id="w"><div id="h"><span id="n"></span><span id="t"></span></div><div id="g"></div><div id="s" hidden></div>
+<div id="b"></div></div><div id="z"><img alt=""></div>
+<script>
+'use strict';
+// I = image, V = drawn sheet (svg), E = missing (dashed), K = a checked fact or link, Q = a link reported by a reader, not yet checked on the original
+const I = (f, l) => ({ k: 'i', f, l }), V = (f, l) => ({ k: 'v', f, l }), E = l => ({ k: 'e', l }), K = (l, u) => ({ k: 'k', l, u }), Q = (l, u) => ({ k: 'k', l, u, q: 1 });
+const S = [
+  { t: 'POSITION', say: ['الدولة بدها الكاريان ما ينشاف. طيب.', 'THE STATE WANTS THE KARYAN UNSEEN. FINE.'] },
+  { t: 'EXISTING', c: 1, a: [V('alt2_existing_plan.svg?v=2', '')] },   // 25.12: her plan of the pit as one document sheet (prep/chabou_existing_sheet.py)
+  // { t: 'EXISTING', c: 3, a: [I('pr_exist.jpg?v=1', 'AERIAL · 22.10.2025 · ESRI WAYBACK'), I('alt2_ph_1.jpg', ''), I('alt2_ph_2.jpg', ''), I('alt2_ph_3.jpg', ''), I('alt2_ph_4.jpg', ''), I('alt2_ph_5.jpg', ''), E('NEWS')] },
+  { t: 'GEOLOGY', c: 3, a: [K('CALCARÉNITE · SIDI MOUMEN QUARRY<br>CLIFFS +20 m<br>Ghalem & Ghalloudi 2009', 'https://energiemines.ma/rehabilitation-des-carrieres'), K('GROUND DATA ON HAND<br>FABDEM 30 m · SITE LINES 5 m<br>FLOOR 79–85 · SOUTH RIM 108–118'), E('DEPTH · 80 / 70 / “30 m” ?'), E('ROCK OF THE CHABOU ITSELF'), E('GROUNDWATER'), E('CLIFF LINE · TRACED')] },
+  { t: 'SITE', c: 5, a: Array.from({ length: 12 }, (_, i) => V('alt2_ev_' + String(i + 1).padStart(2, '0') + '.svg?v=6', '')).concat([E('ENTRANCES'), E('WHO CROSSES · WHERE'), E('STATE SHEET · THE CLAUSE')]) },
+  { t: 'CLIMATE', c: 3, a: [K('SURFACE 51–52°C<br>LANDSAT · LAND SURFACE, NOT AIR'), E('AIR TEMPERATURE'), E('WIND'), E('SUN · SHADE UNDER THE LINE'), E('WATER · RAIN · PONDS'), E('3 QUESTIONS → CLIMATE LECTURERS')] },
+  { t: 'PRINCIPLES', c: 4, a: [I('pr_e1.jpg?v=1', '1 NEAR · 19 m'), I('pr_e2.jpg?v=1', '2 CITY WITHIN A CITY · 170 m'), I('pr_f3.jpg?v=2', '3 THRESHOLDS · 2.0 m'), I('pr_f4.jpg?v=2', '4 STIGMA'), E('1 → BELOW THE LINE'), E('2 → BELOW THE LINE'), E('3 → BELOW THE LINE'), E('4 → THE LINE ITSELF')] },
+  { t: 'TECHNIQUE', c: 3, a: [E('SEPARATOR'), E('MATERIAL'), E('HEIGHT'), E('ACCESS'), E('LIGHT'), E('WATER')] },
+  { t: 'REFERENCES', c: 4, a: [Q('RAIMUND ABRAHAM<br>EARTH-CLOUD HOUSE · 1970', 'https://www.moma.org/collection/works/79'), Q('SUPERSTUDIO<br>THE CONTINUOUS MONUMENT · 1969–71', 'https://www.moma.org/collection/works/938'), Q('BOULLÉE<br>CENOTAPH FOR NEWTON · 1784', 'https://data.bnf.fr/17099449/etienne-louis_boullee_coupe_du_cenotaphe_de_newton___de_nuit/en.pdf'), Q('KOOLHAAS · VRIESENDORP · ZENGHELIS<br>EXODUS · 1972', 'https://www.moma.org/collection/works/104692')] },
+  { t: 'CASE STUDIES', c: 3, a: [K('SEPARATOR<br>KLYDE WARREN PARK · DALLAS<br>322 TREES · 18 in SOIL · GEOFOAM', 'https://landscapeperformance.org/case-study-briefs/klyde-warren-park'), K('LIGHT<br>DIKENGYUAN · SANMENXIA<br>OPEN COURT · 6–7 m DEEP', 'https://baike.baidu.com/en/item/Pit%20Courtyard/1454849'), K('WATER<br>QUARRY HOTEL · SHANGHAI<br>88 m PIT · 2 FLOORS UNDER WATER', 'https://www.designboom.com/architecture/shimao-wonderland-intercontinental-hotel-quarry-china-martin-jochman-01-28-2019/'), K('AIR<br>DERINKUYU · CAPPADOCIA<br>85 m DEEP · VERTICAL SHAFTS', 'https://en.wikipedia.org/wiki/Derinkuyu_underground_city'), K('HEAT<br>COOBER PEDY · AUSTRALIA<br>DUGOUTS · CONSTANT TEMPERATURE', 'https://en.wikipedia.org/wiki/Coober_Pedy'), K('NORTH AFRICA<br>MATMATA · TUNISIA<br>COURT 5–10 m · UNDER 9 m DEEP', 'https://socks-studio.com/2023/03/26/matmata-underground-dwellings-for-an-extreme-climate/')] }
+];
+const $ = i => document.getElementById(i), g = $('g'), s = $('s'), b = $('b'), z = $('z');
+let cur = Math.min(S.length - 1, Math.max(0, (+new URLSearchParams(location.search).get('s') || 1) - 1));
+b.innerHTML = '<i data-d="-1">‹</i>' + S.map((x, i) => '<span data-i="' + i + '">' + x.t + '</span>').join('') + '<i data-d="1">›</i>';
+function show(i) {
+  cur = (i + S.length) % S.length; const x = S[cur];
+  $('n').textContent = (cur + 1) + ' / ' + S.length; $('t').textContent = x.say ? '' : x.t;
+  [...b.querySelectorAll('span')].forEach((e, j) => e.classList.toggle('on', j === cur));
+  s.hidden = !x.say; g.style.visibility = x.say ? 'hidden' : 'visible';
+  if (x.say) { s.innerHTML = '<div class="ar">' + x.say[0] + '</div><div class="en">' + x.say[1] + '</div>'; g.innerHTML = ''; return }
+  g.style.gridTemplateColumns = 'repeat(' + x.c + ',minmax(0,1fr))';
+  g.innerHTML = x.a.map(c => c.k === 'i' || c.k === 'v' ? '<div class="c' + (c.k === 'v' ? ' sv' : '') + '"><img src="data/' + c.f + '" alt="">' + (c.l ? '<div class="l">' + c.l + '</div>' : '') + '</div>'
+    : c.k === 'e' ? '<div class="c e"><div class="l">' + c.l + '</div></div>'
+    : '<div class="c k"><div class="l">' + (c.q ? '<span class="q">? </span>' : '') + (c.u ? '<a target="_blank" rel="noopener" href="' + c.u + '">' + c.l + '</a>' : c.l) + '</div></div>').join('') }
+b.addEventListener('click', e => { const t = e.target; if (t.dataset.i) show(+t.dataset.i); else if (t.dataset.d) show(cur + +t.dataset.d) });
+g.addEventListener('click', e => { if (e.target.tagName === 'IMG') { z.firstChild.src = e.target.src; z.style.display = 'flex' } });
+z.addEventListener('click', () => { z.style.display = 'none' });
+addEventListener('keydown', e => { if (e.key === 'Escape') z.style.display = 'none'; else if (e.key === 'ArrowRight') show(cur + 1); else if (e.key === 'ArrowLeft') show(cur - 1) });
+show(cur);
+</script></body></html>

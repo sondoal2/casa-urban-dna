@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>alternative 2 · three masses</title>
+<!-- 24.12.2026: alternative 2 as three rough 3D mass options on the real ground (data/alt2_3d.json, prep/alt2_3d.py). One shared camera: a drag on any model turns the three.
+     Own small WebGL drawing, no library. Drawn on demand (no animation loop). -->
+<style>
+html,body{margin:0;height:100%;background:#000;overflow:hidden}
+#r{display:flex;height:100%;gap:1vw}
+.m{flex:1 1 0;min-width:0;min-height:0;display:flex;flex-direction:column}
+canvas{flex:1 1 0;min-height:0;width:100%;display:block;touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}
+p{margin:0;padding:8px 0 10px;text-align:center;color:#F3F3ED;font:500 13px 'Readex Pro','Noto Kufi Arabic',Arial,sans-serif;letter-spacing:3px}
+@media (max-width:700px){#r{flex-direction:column;gap:0}p{padding:3px 0 5px;font-size:11px}}
+</style></head><body><div id="r"></div><div style="position:fixed;right:10px;top:8px;color:#F3F3ED;opacity:.45;font:500 10px Arial,sans-serif;letter-spacing:2px">Z ×2.5</div>
+<script>
+'use strict';
+const VS = 'attribute vec3 p;attribute vec3 n;attribute vec4 c;uniform mat4 m;varying vec4 vc;void main(){gl_Position=m*vec4(p,1.);float s=n.z>8.?1.:.22+.78*max(dot(normalize(n),normalize(vec3(-.55,-.6,.58))),0.);vc=vec4(c.rgb*s,c.a);}';
+const FS = 'precision mediump float;varying vec4 vc;void main(){gl_FragColor=vc;}';
+const COL = [[.953, .953, .929, 1], [1, 1, 1, 1], [.36, .36, .35, 1], [.62, .62, .6, 1], [.953, .953, .929, .5]];   // mass, mosque, rock, market, slab (seen through)
+const GRD = [[.2, .2, .2, 1], [.25, .25, .25, 1], [.3, .3, .3, 1], [.5, .5, .5, 1]];   // monochrome, her word 24.12 night                 // around, karyan = park, pit, water
+const ZX = 2.5;   // heights drawn 2.5 times, said on the page: 30 m of relief over 1,240 m does not read at 1:1
+const cam = { yaw: 2.6, el: .5, zoom: 1.7 }, views = [];
+fetch('data/alt2_3d.json?v=4').then(r => r.json()).then(D => {
+  const [fx, fy, fw, fh] = D.frame, cx = 640, cy = 40, cz = 90;   // centred on the pit and the karyan edge, not on the frame
+  D.opts.forEach(o => {
+    const el = document.createElement('div'); el.className = 'm'; el.innerHTML = '<canvas></canvas><p>' + o.n + '</p>'; document.getElementById('r').appendChild(el);
+    const cv = el.firstChild, gl = cv.getContext('webgl', { antialias: true, alpha: false }); if (!gl) return;
+    const A = [], T = [], Ln = [];
+    const tri = (a, b, c, col, out) => { const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2]; let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx; if (nz < 0) { nx = -nx; ny = -ny; nz = -nz } for (const q of [a, b, c]) out.push(q[0], q[1], q[2], nx, ny, nz, col[0], col[1], col[2], col[3]) };
+    const quad = (a, b, c, d, col, out) => { tri(a, b, c, col, out); tri(a, c, d, col, out) };
+    const z = o.cut ? D.z1 : D.z, nx = D.nx, ny = D.ny, st = D.step, V = (i, j) => [fx + i * st, fy + j * st, z[j * nx + i]];
+    for (let j = 0; j < ny - 1; j++) for (let i = 0; i < nx - 1; i++) quad(V(i, j), V(i + 1, j), V(i + 1, j + 1), V(i, j + 1), GRD[D.cls[j * (nx - 1) + i]], A);
+    for (const b of o.b) { const [x0, y0, x1, y1, z0, z1, k] = b, c = COL[k], out = c[3] < 1 ? T : A;
+      quad([x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1], c, out);
+      const side = (ax, ay, bx, by, nx_, ny_) => { for (const q of [[ax, ay, z0], [bx, by, z0], [bx, by, z1], [ax, ay, z0], [bx, by, z1], [ax, ay, z1]]) out.push(q[0], q[1], q[2], nx_, ny_, 0, c[0], c[1], c[2], c[3]) };
+      side(x0, y0, x1, y0, 0, -1); side(x1, y0, x1, y1, 1, 0); side(x1, y1, x0, y1, 0, 1); side(x0, y1, x0, y0, -1, 0) }
+    for (const l of D.lines) for (let i = 1; i + 3 < l.length; i += 2) Ln.push(l[i], l[i + 1], l[0] + .6, 0, 0, 9, .953, .953, .929, .38, l[i + 2], l[i + 3], l[0] + .6, 0, 0, 9, .953, .953, .929, .38);
+    // the ground as a cut block: its four sides drop to level 50, so the relief reads on the edges
+    const SK = [.13, .13, .13, 1], B = (i, j) => [fx + i * st, fy + j * st, 50];
+    for (let i = 0; i < nx - 1; i++) { quad(V(i, 0), V(i + 1, 0), B(i + 1, 0), B(i, 0), SK, A); quad(V(i, ny - 1), V(i + 1, ny - 1), B(i + 1, ny - 1), B(i, ny - 1), SK, A) }
+    for (let j = 0; j < ny - 1; j++) { quad(V(0, j), V(0, j + 1), B(0, j + 1), B(0, j), SK, A); quad(V(nx - 1, j), V(nx - 1, j + 1), B(nx - 1, j + 1), B(nx - 1, j), SK, A) }
+    const sh = (t, s) => { const h = gl.createShader(t); gl.shaderSource(h, s); gl.compileShader(h); return h }, pr = gl.createProgram();
+    gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr); gl.useProgram(pr);
+    const buf = a => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(a), gl.STATIC_DRAW); return [b, a.length / 10] };
+    const bA = buf(A), bT = buf(T), bL = buf(o.cut ? [] : Ln), um = gl.getUniformLocation(pr, 'm'), loc = ['p', 'n', 'c'].map(k => gl.getAttribLocation(pr, k));
+    const use = b => { gl.bindBuffer(gl.ARRAY_BUFFER, b[0]); gl.enableVertexAttribArray(loc[0]); gl.vertexAttribPointer(loc[0], 3, gl.FLOAT, false, 40, 0); gl.enableVertexAttribArray(loc[1]); gl.vertexAttribPointer(loc[1], 3, gl.FLOAT, false, 40, 12); gl.enableVertexAttribArray(loc[2]); gl.vertexAttribPointer(loc[2], 4, gl.FLOAT, false, 40, 24) };
+    const draw = () => {
+      const d = Math.min(devicePixelRatio || 1, 1.5), w = Math.max(2, Math.round(cv.clientWidth * d)), h = Math.max(2, Math.round(cv.clientHeight * d)); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h }
+      gl.viewport(0, 0, w, h); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST);
+      // orthographic: world (x east, y south, z up) -> turned round z by yaw, tipped by el; the model fits the canvas at zoom 1
+      const ca = Math.cos(cam.yaw), sa = Math.sin(cam.yaw), se = Math.sin(cam.el), ce = Math.cos(cam.el), k = cam.zoom * 2 / Math.max(1560, 1180 * w / h), ky = k * w / h, kd = 1 / 1400;
+      const R = [[ca, sa, 0], [sa * se, -ca * se, ce], [sa * ce, -ca * ce, -se]], S = [k, ky, kd], M = new Float32Array(16);
+      for (let r = 0; r < 3; r++) { for (let c = 0; c < 3; c++) M[c * 4 + r] = R[r][c] * S[r] * (c === 2 ? ZX : 1); M[12 + r] = -(R[r][0] * cx + R[r][1] * cy + R[r][2] * cz * ZX) * S[r] } M[15] = 1;
+      gl.uniformMatrix4fv(um, false, M);
+      gl.disable(gl.BLEND); gl.depthMask(true); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1, 1); use(bA); gl.drawArrays(gl.TRIANGLES, 0, bA[1]); gl.disable(gl.POLYGON_OFFSET_FILL);
+      gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); if (bL[1]) { use(bL); gl.drawArrays(gl.LINES, 0, bL[1]) }
+      if (bT[1]) { gl.depthMask(false); use(bT); gl.drawArrays(gl.TRIANGLES, 0, bT[1]); gl.depthMask(true) } };
+    views.push(draw);
+    let last = null;
+    cv.addEventListener('pointerdown', e => { last = [e.clientX, e.clientY]; cv.setPointerCapture(e.pointerId) });
+    cv.addEventListener('pointermove', e => { if (!last) return; cam.yaw += (e.clientX - last[0]) * .008; cam.el = Math.min(1.5, Math.max(.12, cam.el + (e.clientY - last[1]) * .006)); last = [e.clientX, e.clientY]; all() });
+    for (const t of ['pointerup', 'pointercancel']) cv.addEventListener(t, () => { last = null });
+    cv.addEventListener('wheel', e => { e.preventDefault(); cam.zoom = Math.min(6, Math.max(.6, cam.zoom * (e.deltaY < 0 ? 1.12 : 1 / 1.12))); all() }, { passive: false }) });
+  all(); addEventListener('resize', all); window.A23D = { cam, all } }).catch(e => console.error('alt2 3d', e));
+function all() { for (const d of views) d() }
+</script></body></html>
