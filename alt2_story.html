@@ -23,6 +23,7 @@ html,body{margin:0;height:100%;background:#000;color:#F3F3ED;font-family:'Readex
 .e .l{opacity:.75}
 a{color:#F3F3ED;text-decoration:none;border-bottom:1px solid rgba(243,243,237,.5)}
 .q{opacity:.5}
+#s[hidden],#g[hidden]{display:none!important}
 #s{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3vh;text-align:center;padding:0 8vw}
 #s .ar{font-family:'Noto Kufi Arabic','Readex Pro',sans-serif;font-weight:600;font-size:clamp(26px,5.2vw,72px);line-height:1.5;direction:rtl}
 #s .en{font-weight:300;font-size:clamp(12px,1.3vw,17px);letter-spacing:4px;opacity:.6}
@@ -41,7 +42,7 @@ a{color:#F3F3ED;text-decoration:none;border-bottom:1px solid rgba(243,243,237,.5
 // I = image, V = drawn sheet (svg), E = missing (dashed), K = a checked fact or link, Q = a link reported by a reader, not yet checked on the original
 const I = (f, l) => ({ k: 'i', f, l }), V = (f, l) => ({ k: 'v', f, l }), E = l => ({ k: 'e', l }), K = (l, u) => ({ k: 'k', l, u }), Q = (l, u) => ({ k: 'k', l, u, q: 1 });
 const S = [
-  { t: 'POSITION', say: ['الدولة بدها الكاريان ما ينشاف. طيب.', 'THE STATE WANTS THE KARYAN UNSEEN. FINE.'] },
+  { t: 'POSITION', say: ['الدولة تريد الكاريان ما ينشاف؟ طيب.', 'THE STATE WANTS THE KARYAN UNSEEN. FINE.'] },
   { t: 'EXISTING', c: 1, a: [V('alt2_existing_plan.svg?v=2', '')] },   // 25.12: her plan of the pit as one document sheet (prep/chabou_existing_sheet.py)
   // { t: 'EXISTING', c: 3, a: [I('pr_exist.jpg?v=1', 'AERIAL · 22.10.2025 · ESRI WAYBACK'), I('alt2_ph_1.jpg', ''), I('alt2_ph_2.jpg', ''), I('alt2_ph_3.jpg', ''), I('alt2_ph_4.jpg', ''), I('alt2_ph_5.jpg', ''), E('NEWS')] },
   { t: 'GEOLOGY', c: 3, a: [K('CALCARÉNITE · SIDI MOUMEN QUARRY<br>CLIFFS +20 m<br>Ghalem & Ghalloudi 2009', 'https://energiemines.ma/rehabilitation-des-carrieres'), K('GROUND DATA ON HAND<br>FABDEM 30 m · SITE LINES 5 m<br>FLOOR 79–85 · SOUTH RIM 108–118'), E('DEPTH · 80 / 70 / “30 m” ?'), E('ROCK OF THE CHABOU ITSELF'), E('GROUNDWATER'), E('CLIFF LINE · TRACED')] },

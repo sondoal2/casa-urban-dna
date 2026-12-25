@@ -379,7 +379,7 @@ ${lev ? `<g fill="${W}" font-family="Arial,sans-serif" text-anchor="middle" styl
     /* a frame per point: empty, it waits for her sketch; under it the point and where it came from */
     if (w.pr) { prDraw(ap); phone(); return }
     const a = [].concat(w.img[SJ] || []), k = a.join('|');
-    if (ai.dataset.k !== k) { ai.dataset.k = k; ai.className = 'ai b' + (a.length > 1 ? ' g4' : ''); ai.innerHTML = a.map(x => x === '#a23d' ? '<iframe src="alt2_story.html?v=4" title="" style="display:block;width:100%;height:100%;min-height:72vh;border:0;background:#000"></iframe>' : x === '#state' ? stateSvg() : x === '#sec' ? SEC : x.slice(0, 4) === '#sys' ? sysSvg(+x.slice(4)) : x === '#lot' ? lotSvg() : x.slice(0, 4) === '#blk' ? blkSvg(+x.slice(4)) : `<img alt="" draggable="false" src="data/${x}">`).join(''); ai.scrollLeft = ai.scrollTop = 0 }
+    if (ai.dataset.k !== k) { ai.dataset.k = k; ai.className = 'ai b' + (a.length > 1 ? ' g4' : ''); ai.innerHTML = a.map(x => x === '#a23d' ? '<iframe src="alt2_story.html?v=6" title="" style="display:block;width:100%;height:100%;min-height:72vh;border:0;background:#000"></iframe>' : x === '#state' ? stateSvg() : x === '#sec' ? SEC : x.slice(0, 4) === '#sys' ? sysSvg(+x.slice(4)) : x === '#lot' ? lotSvg() : x.slice(0, 4) === '#blk' ? blkSvg(+x.slice(4)) : `<img alt="" draggable="false" src="data/${x}">`).join(''); ai.scrollLeft = ai.scrollTop = 0 }
     phone();
   }
   function nav() {
